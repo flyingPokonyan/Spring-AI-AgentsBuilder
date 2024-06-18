@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: AI-Agent
+  ai:
+    zhipuai:
+      api-key: 63c352d65b97d94335c7b3071043e94b.ZOwVzA8kH25oHvB7
+      chat:
+        options:
+          model: glm-4
+      embedding:
+        options:
+          model: embedding-2
+  elasticsearch:
+    uris: https://localhost:9200
+    username: es
+    password: 123456
+
+
+server:
+  port: 9998

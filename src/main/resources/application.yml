@@ -7,6 +7,7 @@ spring:
       chat:
         options:
           model: glm-4
+          temperature: 0.3
       embedding:
         options:
           model: embedding-2
@@ -16,7 +17,14 @@ spring:
     password: 123456
 ai:
   agent:
-    docPath: D:\文档\ainx\dealmethod.md
+    docPath: D:\文档\ainx
+    maxSegmentSize: 1000
+    minScore: 0.6
+    maxResults: 1
+  zhipu:
+    apiKey: 63c352d65b97d94335c7b3071043e94b.ZOwVzA8kH25oHvB7
+  qwen:
+    apiKey: sk-ba8730661beb4e01b3ec42787860ed1d
 
 server:
   port: 9998

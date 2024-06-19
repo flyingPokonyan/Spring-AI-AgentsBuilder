@@ -11,15 +11,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/v1/chat")
+@RequestMapping("/v2/chat")
 @RequiredArgsConstructor
-public class ChatController {
+public class V2ChatController {
 
-    private final ChatService chatService;
+    private final ChatService v2ChatService;
 
     @PostMapping("/message")
     public R<?> chat(@RequestBody ConditionDTO dto) {
 
-        return R.ok(chatService.chat(dto));
+        return R.ok(v2ChatService.chat(dto));
     }
 }

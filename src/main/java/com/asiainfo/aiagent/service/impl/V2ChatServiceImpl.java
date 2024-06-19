@@ -5,18 +5,13 @@ import com.asiainfo.aiagent.common.ConditionDTO;
 import com.asiainfo.aiagent.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.ai.zhipuai.ZhiPuAiChatModel;
 import org.springframework.ai.zhipuai.ZhiPuAiEmbeddingModel;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -25,10 +20,10 @@ import java.util.Map;
 
 import static java.util.stream.Collectors.joining;
 
-@Service
+@Service("v2ChatService")
 @RequiredArgsConstructor
 @Slf4j
-public class ChatServiceImpl implements ChatService {
+public class V2ChatServiceImpl implements ChatService {
 
     private final ZhiPuAiChatModel chatModel;
 
@@ -68,30 +63,29 @@ public class ChatServiceImpl implements ChatService {
         log.info("question: {}",dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
-        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion()));
+        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
+                );
 
         String information = documents.stream().map(Document::getContent).collect(joining(System.lineSeparator()));
 
 
 
-//        Map<String, Object> variables = new HashMap<>();
-//        variables.put("question", dto.getQuestion());
-//        variables.put("data", information);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("question", dto.getQuestion());
+        variables.put("data", information);
+
+        AssistantPromptTemplate template = new AssistantPromptTemplate(promptDefault);
+
+        Prompt prompt = template.create(variables);
+//        var systemMessage = new SystemPromptTemplate(promptDefault)
+//                .createMessage(Map.of("data", information,"question",dto.getQuestion()));
 //
-//        AssistantPromptTemplate template = new AssistantPromptTemplate(promptDefault);
+////        var userMessage = new UserMessage(dto.getQuestion());
 //
-//        Prompt prompt = template.create(variables);
-        var systemMessage = new SystemPromptTemplate(promptDefault)
-                .createMessage(Map.of("data", information,"question",dto.getQuestion()));
-
-//        var userMessage = new UserMessage(dto.getQuestion());
-
-        var prompt = new Prompt(List.of(systemMessage));
-
-        ChatResponse response = chatModel.call(prompt);
+//        var prompt = new Prompt(List.of(systemMessage));
 
         log.info("问题：{}",prompt.getContents());
+        return chatModel.call(prompt.getContents());
 
-        return response.getResult().getOutput().getContent();
     }
 }

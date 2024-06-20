@@ -37,7 +37,7 @@ public class V2ChatServiceImpl implements ChatService {
 //    @Value("${ai.agent.minScore}")
 //    private Double minScore;
 
-    private static final String docPrompt = "您是一个乐于助人的助手，与用户就一组文档中包含的主题进行对话。" +
+    private static final String docPrompt = "判断以下问题中是否包含告警信息" +
             "使用“文档”部分中的信息提供准确的答案。" +
             "如果不确定或在“文档”部分找不到答案，只需说明您不知道答案，并且不要提及“文档”部分。\n" +
             "问题：\n" +
@@ -58,17 +58,17 @@ public class V2ChatServiceImpl implements ChatService {
             "问题：\n" +
             "{question}";
 
+
+
+
     @Override
     public String chat(ConditionDTO dto) {
         log.info("question: {}",dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
-        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
-                );
+        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion()));
 
         String information = documents.stream().map(Document::getContent).collect(joining(System.lineSeparator()));
-
-
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("question", dto.getQuestion());

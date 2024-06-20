@@ -29,6 +29,7 @@ public class ChatModelConfig {
     public ChatLanguageModel qwenChatmodel(){
         return QwenChatModel.builder()
                 .apiKey(qwenKey)
+                .temperature(Float.valueOf("0.0"))
                 .modelName("qwen2-7b-instruct")
                 .build();
     }

@@ -1,7 +1,11 @@
 package com.asiainfo.aiagent.service.impl;
 
 
+import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.common.ConditionDTO;
+import com.asiainfo.aiagent.constants.AlarmConts;
+import com.asiainfo.aiagent.es.domain.AlarmKeywords;
+import com.asiainfo.aiagent.es.mapper.ESAlarmKeyRepository;
 import com.asiainfo.aiagent.service.ChatService;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
@@ -13,12 +17,15 @@ import dev.langchain4j.model.input.PromptTemplate;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.xm.Similarity;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,27 +43,47 @@ public class V1ChatServiceImpl implements ChatService {
 
     private final ChatLanguageModel chatLanguageModel;
 
+    private final ESAlarmKeyRepository esAlarmKeyRepository;
+
+    private static List<AlarmKeywords> keywordsList = new ArrayList<>();
+
     @Value("${ai.agent.maxResults}")
     private Integer maxResults;
 
     @Value("${ai.agent.minScore}")
     private Double minScore;
 
-    private static final String promptDefault = "已知信息：\n" +
+    private static  String promptDefault = "已知信息：\n" +
             "{{data}}\n" +
             "回答要求：\n" +
+            "- 如果已知信息中没有相关知识，请回答并且只能是“没有在知识库中查找到相关信息，建议咨询相关技术支持”。\n" +
             "- 请不要过度推理，尽量使用已知信息的原文来回答用户的问题。\n" +
-            "- 如果你不知道答案，请回答“没有在知识库中查找到相关信息，建议咨询相关技术支持或参考官方文档进行操作”。\n" +
-            "- 避免提及你是从已知信息中获得的知识。\n" +
             "- 请保证答案与已知信息中描述的一致。\n" +
             "- 请使用 Markdown 语法优化答案的格式。\n" +
             "- 已知信息中的图片、链接地址和脚本语言请直接返回。\n" +
-            "- 请使用与问题相同的语言来回答。\n" +
+            "- 请使用中文来回答。\n" +
             "问题：\n" +
-            "{{question}}";
+            "{{question}} \n";
+
+    private static final String add = "问题中告警的名称是：%s,你回答时需要带上这个名称";
+
+    @PostConstruct
+    public void init() {
+        String fileName = "D:\\文档\\ainms\\alarm-keywords.xlsx";
+        keywordsList = EasyExcel.read(fileName).head(AlarmKeywords.class).sheet().doReadSync();
+    }
 
     @Override
     public String chat(ConditionDTO dto) {
+
+        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
+
+        if (similarity>0.6){
+            AlarmKeywords keywords = matchKeys(dto.getQuestion());
+            String format = String.format(add, keywords.getType());
+            log.info("拼接提示词：{}===============》",format);
+            promptDefault = promptDefault +format;
+        }
 
         log.info("question: {}",dto.getQuestion());
         Embedding questionEmbedding = embeddingModel.embed(dto.getQuestion()).content();
@@ -72,17 +99,34 @@ public class V1ChatServiceImpl implements ChatService {
                 })
                 .collect(joining("\n\n"));
 
-        log.info("匹配到知识库信息：{}",information);
 
         PromptTemplate promptTemplate = PromptTemplate.from(StringUtils.hasText(dto.getPromptTemplate())?dto.getPromptTemplate():promptDefault);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("question", dto.getQuestion());
-        variables.put("data", information);
+        variables.put("data", !StringUtils.hasText(information)?"没有相关知识":information);
 
         Prompt prompt = promptTemplate.apply(variables);
-
+        log.info("提示词：{}",prompt.toUserMessage().text());
         AiMessage content = chatLanguageModel.generate(prompt.toUserMessage()).content();
         return content.text();
+    }
+
+    private AlarmKeywords matchKeys(String question) {
+        long start = System.currentTimeMillis();
+
+        List<AlarmKeywords> similarKeys = new ArrayList<>();
+
+        for (AlarmKeywords item : keywordsList) {
+            String keywords = item.getKeywords();
+            if (question.matches(keywords)){
+                log.info("匹配到关键字：{} ",keywords);
+
+                similarKeys.add(item);
+            }
+        }
+
+        log.info("耗时：{} ",System.currentTimeMillis()-start);
+        return similarKeys.get(0);
     }
 }

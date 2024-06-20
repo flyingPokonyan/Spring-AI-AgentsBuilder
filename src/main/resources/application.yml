@@ -28,7 +28,7 @@ spring:
 
 ai:
   agent:
-    docPath: D:\文档\ainx
+    docPath: D:\文档\ainms\doc
     maxSegmentSize: 1000
     minScore: 0.6
     maxResults: 1

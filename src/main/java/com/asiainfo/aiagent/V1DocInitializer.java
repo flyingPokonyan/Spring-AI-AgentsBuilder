@@ -39,7 +39,7 @@ public class V1DocInitializer {
     @Value("${ai.agent.maxSegmentSize}")
     private Integer maxSegmentSize;
 
-    @PostConstruct
+//    @PostConstruct
     public void init(){
 
         log.info("正在加载文档=============》");

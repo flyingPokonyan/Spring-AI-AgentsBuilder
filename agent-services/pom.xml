@@ -10,6 +10,13 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>agent-services</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>ai-agent-service-prompt</module>
+        <module>ai-agent-service-knowledge</module>
+        <module>ai-agent-service-app</module>
+        <module>ai-agent-service-llm</module>
+    </modules>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>

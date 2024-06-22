@@ -7,13 +7,13 @@ spring:
       chat:
         options:
           model: qwen2
-          temperature: 0.1
+          temperature: 0.0
       embedding:
         options:
           model: smartcreation/bge-large-zh-v1.5
       base-url: http://10.1.249.65:11434
-      readTimeout: 1000 * 60 * 60 * 10
-      connectTimeout: 1000 * 60 * 60 * 10
+      readTimeout: 36000000
+      connectTimeout: 36000000
 
 
 

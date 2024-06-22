@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.main;
 
+import com.asiainfo.aiagent.main.spliter.MarkDownSplitter;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -8,6 +9,7 @@ import org.springframework.ai.document.ContentFormatter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.ContentFormatTransformer;
+import org.springframework.ai.transformer.KeywordMetadataEnricher;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,7 +44,9 @@ public class V2DocInitializer {
 
 //        KeywordMetadataEnricher splitter = new KeywordMetadataEnricher(chatModel,500);
 
-        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
+//        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
+
+        MarkDownSplitter splitter = new MarkDownSplitter();
 
         List<Document> documents = splitter.apply(textReader.get());
         // 使用默认的向量模型

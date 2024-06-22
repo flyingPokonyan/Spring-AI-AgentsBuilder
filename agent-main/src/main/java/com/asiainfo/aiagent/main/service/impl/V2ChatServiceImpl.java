@@ -60,9 +60,11 @@ public class V2ChatServiceImpl implements ChatService {
         log.info("question: {}",dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
-        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion()));
+        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion()).withTopK(1));
 
-        String information = documents.stream().map(Document::getContent).collect(joining(System.lineSeparator()));
+        String information = documents.stream()
+                .map(Document::getContent)
+                .collect(joining(System.lineSeparator()));
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("question", dto.getQuestion());

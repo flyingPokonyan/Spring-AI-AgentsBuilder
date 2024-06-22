@@ -1,16 +1,31 @@
 spring:
   application:
     name: AI-Agent
+
   ai:
-    zhipuai:
-      api-key: 63c352d65b97d94335c7b3071043e94b.ZOwVzA8kH25oHvB7
+    ollama:
       chat:
         options:
-          model: glm-4
-          temperature: 0.3
+          model: qwen2
+          temperature: 0.1
       embedding:
         options:
-          model: embedding-2
+          model: smartcreation/bge-large-zh-v1.5
+      base-url: http://10.1.249.65:11434
+      readTimeout: 1000 * 60 * 60 * 10
+      connectTimeout: 1000 * 60 * 60 * 10
+
+
+
+  #    zhipuai:
+#      api-key: 63c352d65b97d94335c7b3071043e94b.ZOwVzA8kH25oHvB7
+#      chat:
+#        options:
+#          model: glm-4
+#          temperature: 0.3
+#      embedding:
+#        options:
+#          model: embedding-2
   cloud:
     ai:
       tongyi:

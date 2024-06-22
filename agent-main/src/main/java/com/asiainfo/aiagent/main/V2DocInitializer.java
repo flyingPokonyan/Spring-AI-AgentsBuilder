@@ -4,14 +4,13 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.document.ContentFormatter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
+import org.springframework.ai.transformer.ContentFormatTransformer;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.zhipuai.ZhiPuAiChatModel;
-import org.springframework.ai.zhipuai.ZhiPuAiEmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
-
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +22,6 @@ import java.util.List;
 @Slf4j
 public class V2DocInitializer {
 
-    private final ZhiPuAiChatModel chatModel;
-
-    private final ZhiPuAiEmbeddingModel embeddingModel;
 
     private final VectorStore embeddingStore;
 
@@ -38,7 +34,7 @@ public class V2DocInitializer {
     @Value("classpath:dealmethod.md")
     private Resource dealmethod;
 
-//    @PostConstruct
+    @PostConstruct
     @SneakyThrows
     public void init(){
         TextReader textReader = new TextReader(dealmethod);
@@ -46,7 +42,7 @@ public class V2DocInitializer {
 
 //        KeywordMetadataEnricher splitter = new KeywordMetadataEnricher(chatModel,500);
 
-        TokenTextSplitter splitter = new TokenTextSplitter(500,500,5,1000,true);
+        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
 
         List<Document> documents = splitter.apply(textReader.get());
         // 使用默认的向量模型

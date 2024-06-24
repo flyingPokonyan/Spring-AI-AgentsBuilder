@@ -6,6 +6,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders;
 import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
 import com.asiainfo.aiagent.main.es.mapper.ESAlarmKeyRepository;
+import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -40,8 +41,26 @@ class AiAgentApplicationTests {
     @Autowired
     private OllamaEmbeddingModel embeddingModel;
 
+    @Autowired
+    private  ChatLanguageModel chatLanguageModel;
 
     @Test
+    void testChat() {
+        String prompt = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警信息。\n" +
+                "现在你需要按照如下要求回答以下问题:\n" +
+                "1、描述告警发生的时间、发生告警的设备类型及ip、告警类型、以及具体的告警描述详情信息\n" +
+                "2、列出发生此告警所有的可能情况\n" +
+                "3、给出此告警的处理建议和方法\n" +
+                "问题：\n";
+
+
+        String generate = chatLanguageModel.generate(prompt + "Mar  8 14:56:17 218.158.1.60 LC/0/0/CPU0:Mar  8 06:55:49.834 : ifmgr[211]: %PKT_INFRA-LINK-3-UPDOWN : Interface GigabitEthernet0/0/0/2, changed state to Down ，这条告警什么意思？");
+
+        System.out.println(generate);
+    }
+
+
+//    @Test
     void testSimilarity() {
         String s1 = "Jun 11 17:49:15 219.158.1.47 1080482: RP/0/RP1/CPU0:Jun 11 17:48:09.953 : bgp[1053]: %ROUTING-BGP-5-ADJCHANGE_DETAIL : neighbor 142.250.172.0 Down - BGP Notification received, administrative shutdown (VRF: default; AFI/SAFI: 1/1) (AS: 15169) , 这条告警什么意思？";
 

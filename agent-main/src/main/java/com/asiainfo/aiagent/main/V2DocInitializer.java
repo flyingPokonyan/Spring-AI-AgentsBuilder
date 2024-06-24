@@ -11,6 +11,7 @@ import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.transformer.ContentFormatTransformer;
 import org.springframework.ai.transformer.KeywordMetadataEnricher;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -51,6 +52,8 @@ public class V2DocInitializer {
         List<Document> documents = splitter.apply(textReader.get());
         // 使用默认的向量模型
         embeddingStore.add(documents);
+
+        // todo
 
         log.info("加载文档: {}结束=============》", textReader.getCustomMetadata().get("name"));
 

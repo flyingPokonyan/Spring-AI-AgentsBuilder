@@ -20,6 +20,7 @@ import dev.langchain4j.store.embedding.EmbeddingStore;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
 
@@ -76,7 +78,16 @@ public class V1ChatServiceImpl implements ChatService {
     @Override
     public String chat(ConditionDTO dto) {
 
-        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
+//        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
+
+        List<Double> embed1 = embeddingModel.embed(AlarmConts.ALARM_DEMO).content().vectorAsList().stream()
+                .map(Float::doubleValue).collect(Collectors.toList());
+
+
+        List<Double> embed2 = embeddingModel.embed(dto.getQuestion()).content().vectorAsList().stream()
+                .map(Float::doubleValue).collect(Collectors.toList());
+
+        double similarity = SimpleVectorStore.EmbeddingMath.cosineSimilarity(embed1,embed2);
 
         if (similarity>0.6){
             AlarmKeywords keywords = matchKeys(dto.getQuestion());
@@ -109,6 +120,12 @@ public class V1ChatServiceImpl implements ChatService {
         Prompt prompt = promptTemplate.apply(variables);
         log.info("提示词：{}",prompt.toUserMessage().text());
         AiMessage content = chatLanguageModel.generate(prompt.toUserMessage()).content();
+        String answer = content.text();
+        if(answer.contains("没有在知识库")){
+            return "没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题";
+
+        }
+
         return content.text();
     }
 

@@ -62,7 +62,9 @@ public class V2ChatServiceImpl implements ChatService {
 
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
+                                .withSimilarityThreshold(0.6)
                 .withTopK(1));
+
 
         String information = documents.stream()
                 .map(Document::getContent)
@@ -83,7 +85,11 @@ public class V2ChatServiceImpl implements ChatService {
 //        var prompt = new Prompt(List.of(systemMessage));
 
         log.info("问题：{}",prompt.getContents());
-        return chatModel.call(prompt.getContents());
+        String answer = chatModel.call(prompt.getContents());
+        if(answer.contains("没有在知识库")){
+            return "没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题";
+        }
+        return answer;
 
     }
 }

@@ -1,0 +1,105 @@
+package com.asiainfo.aiagent.knowledge.controller;
+
+import java.util.List;
+
+import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.constraints.*;
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+import com.asiainfo.aiagent.common.idempotent.annotation.RepeatSubmit;
+import com.asiainfo.aiagent.common.log.annotation.Log;
+import com.asiainfo.aiagent.common.web.core.BaseController;
+import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.common.core.domain.R;
+import com.asiainfo.aiagent.common.core.validate.AddGroup;
+import com.asiainfo.aiagent.common.core.validate.EditGroup;
+import com.asiainfo.aiagent.common.log.enums.BusinessType;
+import com.asiainfo.aiagent.common.excel.utils.ExcelUtil;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+
+/**
+ * 知识库文档
+ *
+ * @author Yang chao
+ * @date 2024-06-25
+ */
+@Validated
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/knowledge/doc")
+public class StoreDocController extends BaseController {
+
+    private final IStoreDocService storeDocService;
+
+    /**
+     * 查询知识库文档列表
+     */
+    @SaCheckPermission("knowledge:doc:list")
+    @GetMapping("/list")
+    public TableDataInfo<StoreDocVo> list(StoreDocBo bo, PageQuery pageQuery) {
+        return storeDocService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 导出知识库文档列表
+     */
+    @SaCheckPermission("knowledge:doc:export")
+    @Log(title = "知识库文档", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(StoreDocBo bo, HttpServletResponse response) {
+        List<StoreDocVo> list = storeDocService.queryList(bo);
+        ExcelUtil.exportExcel(list, "知识库文档", StoreDocVo.class, response);
+    }
+
+    /**
+     * 获取知识库文档详细信息
+     *
+     * @param id 主键
+     */
+    @SaCheckPermission("knowledge:doc:query")
+    @GetMapping("/{id}")
+    public R<StoreDocVo> getInfo(@NotNull(message = "主键不能为空")
+                                     @PathVariable Long id) {
+        return R.ok(storeDocService.queryById(id));
+    }
+
+    /**
+     * 新增知识库文档
+     */
+    @SaCheckPermission("knowledge:doc:add")
+    @Log(title = "知识库文档", businessType = BusinessType.INSERT)
+    @RepeatSubmit()
+    @PostMapping()
+    public R<Void> add(@Validated(AddGroup.class) @RequestBody StoreDocBo bo) {
+        return toAjax(storeDocService.insertByBo(bo));
+    }
+
+    /**
+     * 修改知识库文档
+     */
+    @SaCheckPermission("knowledge:doc:edit")
+    @Log(title = "知识库文档", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping()
+    public R<Void> edit(@Validated(EditGroup.class) @RequestBody StoreDocBo bo) {
+        return toAjax(storeDocService.updateByBo(bo));
+    }
+
+    /**
+     * 删除知识库文档
+     *
+     * @param ids 主键串
+     */
+    @SaCheckPermission("knowledge:doc:remove")
+    @Log(title = "知识库文档", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+                          @PathVariable Long[] ids) {
+        return toAjax(storeDocService.deleteWithValidByIds(List.of(ids), true));
+    }
+}

@@ -1,0 +1,49 @@
+package com.asiainfo.aiagent.knowledge.service;
+
+import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
+import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 知识库文档Service接口
+ *
+ * @author Yang chao
+ * @date 2024-06-25
+ */
+public interface IStoreDocService {
+
+    /**
+     * 查询知识库文档
+     */
+    StoreDocVo queryById(Long id);
+
+    /**
+     * 查询知识库文档列表
+     */
+    TableDataInfo<StoreDocVo> queryPageList(StoreDocBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询知识库文档列表
+     */
+    List<StoreDocVo> queryList(StoreDocBo bo);
+
+    /**
+     * 新增知识库文档
+     */
+    Boolean insertByBo(StoreDocBo bo);
+
+    /**
+     * 修改知识库文档
+     */
+    Boolean updateByBo(StoreDocBo bo);
+
+    /**
+     * 校验并批量删除知识库文档信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+}

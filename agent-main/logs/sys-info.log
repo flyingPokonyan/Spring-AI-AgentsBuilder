@@ -1,0 +1,11 @@
+2024-06-25 15:48:59 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-25 15:48:59 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 31164 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-25 15:48:59 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-25 15:52:44 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-25 15:52:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 11028 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-25 15:52:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-25 15:54:54 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-25 15:54:54 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 14768 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-25 15:54:54 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-25 15:55:01 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-25 15:55:03 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》

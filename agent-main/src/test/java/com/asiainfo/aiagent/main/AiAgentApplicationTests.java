@@ -1,8 +1,6 @@
 package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
-import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
-import co.elastic.clients.elasticsearch._types.query_dsl.QueryBuilders;
 import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
 import dev.langchain4j.model.chat.ChatLanguageModel;
@@ -11,9 +9,6 @@ import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.elasticsearch.client.elc.NativeQueryBuilder;
-import org.springframework.data.elasticsearch.core.SearchHits;
-import org.springframework.data.elasticsearch.core.mapping.IndexCoordinates;
 import org.xm.Similarity;
 
 import java.io.BufferedWriter;

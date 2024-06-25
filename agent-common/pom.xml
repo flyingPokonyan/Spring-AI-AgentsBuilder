@@ -21,6 +21,8 @@
         <module>agent-common-satoken</module>
         <module>agent-common-mybatis</module>
         <module>agent-common-log</module>
+        <module>agent-common-excel</module>
+        <module>agent-common-idempotent</module>
     </modules>
 
     <properties>

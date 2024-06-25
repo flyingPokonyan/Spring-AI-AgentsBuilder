@@ -9,8 +9,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class StoreConfig {
 
-    @Bean
-    VectorStore vectorStore(EmbeddingModel embeddingModel) {
-        return new SimpleVectorStore(embeddingModel);
-    }
+//    @Bean
+//    VectorStore vectorStore(EmbeddingModel embeddingModel) {
+//        return new SimpleVectorStore(embeddingModel);
+//    }
 }

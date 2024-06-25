@@ -34,7 +34,7 @@ public class V2DocInitializer {
 //    @Value("${ai.agent.maxSegmentSize}")
 //    private Integer maxSegmentSize;
 
-    @Value("classpath:dealmethod.md")
+    @Value("classpath:alarm-knowledge.md")
     private Resource dealmethod;
 
 //    @PostConstruct
@@ -50,6 +50,10 @@ public class V2DocInitializer {
         MarkDownSplitter splitter = new MarkDownSplitter();
 
         List<Document> documents = splitter.apply(textReader.get());
+
+        documents.forEach(document -> {
+            document.getMetadata().put("title",document.getContent().split("\n")[0]);
+        });
         // 使用默认的向量模型
         embeddingStore.add(documents);
 

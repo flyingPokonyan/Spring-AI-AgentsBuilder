@@ -1,0 +1,74 @@
+package com.asiainfo.aiagent.knowledge.domain.vo;
+
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
+import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+
+
+
+/**
+ * 文档片段视图对象 store_doc_seg
+ *
+ * @author Yang chao
+ * @date 2024-06-25
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = StoreDocSeg.class)
+public class StoreDocSegVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * id
+     */
+    @ExcelProperty(value = "id")
+    private Long id;
+
+    /**
+     * 标题
+     */
+    @ExcelProperty(value = "标题")
+    private String title;
+
+    /**
+     * 字符数
+     */
+    @ExcelProperty(value = "字符数")
+    private Long charCount;
+
+    /**
+     * 内容
+     */
+    @ExcelProperty(value = "内容")
+    private String content;
+
+    /**
+     * 文档id
+     */
+    @ExcelProperty(value = "文档id")
+    private Long docId;
+
+    /**
+     * 是否启用
+     */
+    @ExcelProperty(value = "是否启用")
+    private Integer enabled;
+
+    /**
+     * 备注
+     */
+    @ExcelProperty(value = "备注")
+    private String remark;
+
+
+}

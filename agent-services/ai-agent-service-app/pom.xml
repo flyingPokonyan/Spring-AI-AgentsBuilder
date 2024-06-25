@@ -19,6 +19,12 @@
     <dependencies>
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-websocket</artifactId>
+            <version>0.0.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>ai-agent-service-prompt</artifactId>
             <version>0.0.1</version>
         </dependency>

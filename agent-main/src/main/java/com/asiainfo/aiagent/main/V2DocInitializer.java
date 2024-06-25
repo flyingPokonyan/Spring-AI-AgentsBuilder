@@ -37,7 +37,7 @@ public class V2DocInitializer {
     @Value("classpath:dealmethod.md")
     private Resource dealmethod;
 
-    @PostConstruct
+//    @PostConstruct
     @SneakyThrows
     public void init(){
         TextReader textReader = new TextReader(dealmethod);

@@ -1,12 +1,14 @@
 package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
+import com.asiainfo.aiagent.main.spliter.MDSplitter;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.parser.TextDocumentParser;
 import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.dashscope.QwenTokenizer;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import jakarta.annotation.PostConstruct;
@@ -39,6 +41,9 @@ public class V1DocInitializer {
     @Value("${ai.agent.maxSegmentSize}")
     private Integer maxSegmentSize;
 
+    @Value("${ai.qwen.apiKey}")
+    private String qwenKey;
+
     @PostConstruct
     public void init(){
 
@@ -47,10 +52,12 @@ public class V1DocInitializer {
 
 
         for (Document document : documents) {
-            DocumentSplitter splitter = DocumentSplitters.recursive(
-                    maxSegmentSize,
-                    0
-            );
+//            DocumentSplitter splitter = DocumentSplitters.recursive(
+//                    maxSegmentSize,
+//                    0);
+
+            MDSplitter splitter = new MDSplitter(maxSegmentSize, 0);
+
 
             List<TextSegment> segments = splitter.split(document);
 

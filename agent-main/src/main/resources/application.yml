@@ -43,7 +43,7 @@ spring:
 ai:
   agent:
     docPath: D:\文档\ainms\doc
-    maxSegmentSize: 1000
+    maxSegmentSize: 2000
     minScore: 0.6
     maxResults: 1
   zhipu:

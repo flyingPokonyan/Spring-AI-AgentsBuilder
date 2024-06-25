@@ -3,7 +3,7 @@ package com.asiainfo.aiagent.main.service.impl;
 
 import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.main.constants.AlarmConts;
-import com.asiainfo.aiagent.main.es.mapper.ESAlarmKeyRepository;
+
 import com.asiainfo.aiagent.main.common.ConditionDTO;
 import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
 import com.asiainfo.aiagent.main.service.ChatService;
@@ -45,7 +45,6 @@ public class V1ChatServiceImpl implements ChatService {
 
     private final ChatLanguageModel chatLanguageModel;
 
-    private final ESAlarmKeyRepository esAlarmKeyRepository;
 
     private static List<AlarmKeywords> keywordsList = new ArrayList<>();
 
@@ -55,19 +54,32 @@ public class V1ChatServiceImpl implements ChatService {
     @Value("${ai.agent.minScore}")
     private Double minScore;
 
-    private static  String promptDefault = "已知信息：\n" +
+    private static String promptDefault = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警信息。\n" +
+            "现在你需要按照以下给出的文档和要求回答问题\n" +
+            "要求：\n" +
+            "1、描述告警发生的时间、发生告警的设备类型及ip、告警类型、以及具体的告警描述详情信息\n" +
+            "2、列出发生此告警所有的可能情况\n" +
+            "3、给出此告警的处理建议和方法\n" +
+            "4、请保证答案与已知信息中的格式与信息一致。\n" +
+            "5、请使用中文来回答。\n" +
+            "文档：\n" +
             "{{data}}\n" +
-            "回答要求：\n" +
-            "- 如果已知信息中没有相关知识，请回答并且只能是“没有在知识库中查找到相关信息，建议咨询相关技术支持”。\n" +
-            "- 请不要过度推理，尽量使用已知信息的原文来回答用户的问题。\n" +
-            "- 请保证答案与已知信息中描述的一致。\n" +
-            "- 请使用 Markdown 语法优化答案的格式。\n" +
-            "- 已知信息中的图片、链接地址和脚本语言请直接返回。\n" +
-            "- 请使用中文来回答。\n" +
             "问题：\n" +
-            "{{question}} \n";
+            "{{question}}\n";
 
-    private static final String add = "问题中告警的名称是：%s,你回答时需要带上这个名称";
+//    private static  String promptDefault = "已知信息：\n" +
+//            "{{data}}\n" +
+//            "回答要求：\n" +
+//            "- 如果已知信息中没有相关知识，请回答并且只能是“没有在知识库中查找到相关信息，建议咨询相关技术支持”。\n" +
+//            "- 请不要过度推理，尽量使用已知信息的原文来回答用户的问题。\n" +
+//            "- 请保证答案与已知信息中的格式与信息一致。\n" +
+//
+//            "- 已知信息中的图片、链接地址和脚本语言请直接返回。\n" +
+//            "- 请使用中文来回答。\n" +
+//            "问题：\n" +
+//            "{{question}} \n";
+
+    private static final String add = "问题中告警类型是：%s，你回答时需要将告警类型替换为'%s'";
 
     @PostConstruct
     public void init() {
@@ -89,9 +101,9 @@ public class V1ChatServiceImpl implements ChatService {
 
         double similarity = SimpleVectorStore.EmbeddingMath.cosineSimilarity(embed1,embed2);
 
-        if (similarity>0.6){
+        if (similarity>0.5){
             AlarmKeywords keywords = matchKeys(dto.getQuestion());
-            String format = String.format(add, keywords.getType());
+            String format = String.format(add, keywords.getType(), keywords.getType());
             log.info("拼接提示词：{}===============》",format);
             promptDefault = promptDefault +format;
         }

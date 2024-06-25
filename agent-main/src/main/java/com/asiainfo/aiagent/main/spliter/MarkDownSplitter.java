@@ -11,12 +11,12 @@ import java.util.stream.Collectors;
 public class MarkDownSplitter extends TextSplitter {
 
 
-    private static final String TITLE_KEY = "##";
+    public static final String DEFAULT_SPLIT_KEY = "---";
 
     @Override
     protected List<String> splitText(String text) {
-        return Arrays.stream(text.split(TITLE_KEY))
-                .map(item->TITLE_KEY + item)
+        return Arrays.stream(text.split(DEFAULT_SPLIT_KEY))
+                .map(item-> DEFAULT_SPLIT_KEY + item)
                 .collect(Collectors.toList());
     }
 }

@@ -7,6 +7,7 @@ import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
@@ -27,7 +28,7 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
-public class StoreDocSegServiceImpl implements IStoreDocSegService {
+public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreDocSeg> implements IStoreDocSegService {
 
     private final StoreDocSegMapper baseMapper;
 

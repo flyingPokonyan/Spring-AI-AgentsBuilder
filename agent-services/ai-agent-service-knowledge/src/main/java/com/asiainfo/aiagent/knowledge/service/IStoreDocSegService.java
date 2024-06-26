@@ -5,6 +5,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.List;
  * @author Yang chao
  * @date 2024-06-25
  */
-public interface IStoreDocSegService {
+public interface IStoreDocSegService extends IService<StoreDocSeg> {
 
     /**
      * 查询文档片段

@@ -4,10 +4,13 @@ import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+
+import java.util.List;
 
 /**
  * 知识库文档业务对象 store_doc
@@ -55,6 +58,11 @@ public class StoreDocBo extends BaseEntity {
      */
     @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String descr;
+
+
+    @NotNull(message = "文本段不能为空", groups = { AddGroup.class })
+    @NotEmpty(message = "文本段不能为空", groups = { AddGroup.class })
+    private List<StoreDocSeg> segList;
 
 
 }

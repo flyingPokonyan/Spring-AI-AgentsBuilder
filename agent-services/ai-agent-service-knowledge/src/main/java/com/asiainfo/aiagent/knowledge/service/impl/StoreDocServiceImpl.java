@@ -1,9 +1,11 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -14,6 +16,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +33,8 @@ import java.util.Collection;
 public class StoreDocServiceImpl implements IStoreDocService {
 
     private final StoreDocMapper baseMapper;
+
+    private final IStoreDocSegService storeDocSegService;
 
     /**
      * 查询知识库文档
@@ -73,6 +78,7 @@ public class StoreDocServiceImpl implements IStoreDocService {
      * 新增知识库文档
      */
     @Override
+    @Transactional
     public Boolean insertByBo(StoreDocBo bo) {
         StoreDoc add = MapstructUtils.convert(bo, StoreDoc.class);
         validEntityBeforeSave(add);
@@ -80,7 +86,13 @@ public class StoreDocServiceImpl implements IStoreDocService {
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+
+        bo.getSegList().forEach(item->{
+            item.setDocId(bo.getId());
+            item.setEnabled(EnableStatus.ENABLE.getCode());
+        });
+
+        return flag && storeDocSegService.saveBatch(bo.getSegList());
     }
 
     /**

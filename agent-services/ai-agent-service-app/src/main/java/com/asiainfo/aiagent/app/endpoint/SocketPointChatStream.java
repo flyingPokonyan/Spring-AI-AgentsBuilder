@@ -2,13 +2,19 @@ package com.asiainfo.aiagent.app.endpoint;
 
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSON;
+import cn.hutool.json.JSONUtil;
 import com.asiainfo.aiagent.app.UserSocketPool;
 import com.asiainfo.aiagent.app.config.WebSocketServerConfig;
+import com.asiainfo.aiagent.app.domain.dto.WebsocketMessageDTO;
 import com.asiainfo.aiagent.common.core.utils.DateUtils;
 import jakarta.websocket.*;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import java.io.BufferedReader;
@@ -16,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Date;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
@@ -27,8 +34,17 @@ import java.util.concurrent.CompletableFuture;
  */
 @Component
 @Slf4j
-@ServerEndpoint(value = "/ws/chat/stream/{userId}", configurator = WebSocketServerConfig.class)
-public class SockPointChatStream {
+@ServerEndpoint(value = "/ws/chat/stream", configurator = WebSocketServerConfig.class)
+@RequiredArgsConstructor
+public class SocketPointChatStream {
+
+    public static final String PING = "ping";
+
+    public static final String PONG = "pong";
+
+    public static final String CHAT = "chat";
+
+    private final ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     private Session session;
 
@@ -40,20 +56,23 @@ public class SockPointChatStream {
 
     private InputStream inputStream;
 
+
     /**
      * 连接建立成功调用的方法
      */
     @OnOpen
-    public void onOpen(Session session, @PathParam("userId") String userId) throws IOException {
+    public void onOpen(Session session, EndpointConfig conf) throws IOException {
         if (StrUtil.isEmpty(userId)) {
             session.close();
             return;
         }
+        Map<String, Object> userProperties = conf.getUserProperties();
         this.session = session;
-        this.userId = userId;
+        this.userId = (String) userProperties.get(WebSocketServerConfig.USER_ID);
         this.connectDate = DateUtils.getNowDate();
         this.connectCreateTime = DateUtils.getNowDate();
-        UserSocketPool.add(this.userId,this);
+        UserSocketPool.add(this.userId, this);
+        sendMessage("connect success!");
     }
 
     /**
@@ -61,47 +80,59 @@ public class SockPointChatStream {
      */
     @OnMessage
     public void onMessage(String message, Session session) {
-        //心跳机制
-        if (message.equals("ping")) {
 
+        WebsocketMessageDTO messageDTO = JSONUtil.parseObj(message).toBean(WebsocketMessageDTO.class);
+
+        switch (messageDTO.getType()){
+            // 心跳消息
+            case PING:
+                sendMessage(PONG);
+                break;
+            case CHAT:
+
+
+                // todo 处理消息
+//                sendStreamMessage();
+                // 保存记录
+                break;
+            default:
+                break;
         }
+
+
     }
 
+    private void sendStreamMessage(InputStream is) throws IOException {
+        SocketPointChatStream websocket = UserSocketPool.get(userId).get(session.getId());
+        websocket.inputStream = is;
+        CompletableFuture.runAsync(websocket::sendMessageWithInputSteam, threadPoolTaskExecutor);
+    }
 
-    private void sendMessage(String userId , String message ,Boolean continuous , InputStream is) throws IOException {
-        SockPointChatStream websocket = UserSocketPool.get(userId).get(session.getId());
-        if(Objects.isNull(websocket)){
+    @SneakyThrows
+    private void sendMessage(String message) {
+        SocketPointChatStream websocket = UserSocketPool.get(userId).get(session.getId());
+        if (Objects.isNull(websocket)) {
             throw new RuntimeException("The websocket does not exists or has been closed.");
         }
-        if(continuous){
-            if(Objects.isNull(is)){
-                throw new RuntimeException("InputStream can not be null when continuous is true.");
-            }else{
-                websocket.inputStream = is;
-                CompletableFuture.runAsync(websocket::sendMessageWithInputSteam);
-            }
-        }else{
-            websocket.session.getBasicRemote().sendText(message);
-        }
+        websocket.session.getBasicRemote().sendText(message);
     }
 
 
-    private void sendMessageWithInputSteam(){
+    private void sendMessageWithInputSteam() {
         String message;
         BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(this.inputStream));
         try {
-            while ((message = bufferedReader.readLine()) !=null){
-                if(UserSocketPool.get(userId)!=null){
+            while ((message = bufferedReader.readLine()) != null) {
+                if (UserSocketPool.get(userId) != null) {
                     this.session.getBasicRemote().sendText(message);
                 }
             }
-        }catch(IOException e){
-            log.warn("SendMessage failed {}",e.getMessage());
-        }finally {
+        } catch (IOException e) {
+            log.warn("SendMessage failed {}", e.getMessage());
+        } finally {
             this.closeInputStream();
         }
     }
-
 
 
     /**
@@ -111,7 +142,6 @@ public class SockPointChatStream {
     public void onClose() {
         this.closeSession();
     }
-
 
 
     @OnError
@@ -136,13 +166,12 @@ public class SockPointChatStream {
     }
 
 
-
-    private void closeInputStream(){
-        if(Objects.nonNull(inputStream)){
+    private void closeInputStream() {
+        if (Objects.nonNull(inputStream)) {
             try {
                 inputStream.close();
             } catch (Exception e) {
-                log.warn("websocket close failed {}",e.getMessage());
+                log.warn("websocket close failed {}", e.getMessage());
             }
         }
     }

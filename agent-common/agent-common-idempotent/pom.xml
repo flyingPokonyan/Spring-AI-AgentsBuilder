@@ -5,7 +5,7 @@
     <parent>
         <artifactId>agent-common</artifactId>
         <groupId>com.asiainfo</groupId>
-        <version>0.0.1</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -20,13 +20,13 @@
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-json</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-redis</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>

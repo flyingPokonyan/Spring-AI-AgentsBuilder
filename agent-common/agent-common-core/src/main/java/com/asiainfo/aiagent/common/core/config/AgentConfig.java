@@ -7,13 +7,13 @@ import org.springframework.stereotype.Component;
 /**
  * 读取项目相关配置
  *
- * 
+ *
  */
 
 @Data
 @Component
 @ConfigurationProperties(prefix = "agent")
-public class RuoYiConfig {
+public class AgentConfig {
 
     /**
      * 项目名称

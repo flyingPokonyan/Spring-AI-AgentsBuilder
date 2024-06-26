@@ -11,7 +11,7 @@
 
     <groupId>com.asiainfo</groupId>
     <artifactId>AI-Agent</artifactId>
-    <version>0.0.1</version>
+    <version>${revision}</version>
     <name>AI-Agent</name>
     <description>AI-Agent</description>
     <properties>

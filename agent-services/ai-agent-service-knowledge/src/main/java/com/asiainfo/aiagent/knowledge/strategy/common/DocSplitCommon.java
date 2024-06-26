@@ -3,6 +3,7 @@ package com.asiainfo.aiagent.knowledge.strategy.common;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.strategy.DocSplitStrategy;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,19 +29,10 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
             document.getMetadata().put(METADATA_TITLE,document.getContent().split("\n")[0]);
         });
 
-        return documents2StoreDocSegVo(dto,documents);
+        return DocUtil.documents2StoreDocSegVo(documents);
     }
 
-    private List<StoreDocSegVo> documents2StoreDocSegVo(SplitDto dto,List<Document> documents) {
-        return documents.stream().map(doc->{
-            StoreDocSegVo storeDocSegVo = new StoreDocSegVo();
-            storeDocSegVo.setBlockId(doc.getId());
-            storeDocSegVo.setContent(doc.getContent());
-            storeDocSegVo.setTitle((String) doc.getMetadata().get(METADATA_TITLE));
 
-            return storeDocSegVo;
-        }).collect(Collectors.toList());
-    }
 
     protected abstract List<Document> getDocuments(TextReader textReader);
 

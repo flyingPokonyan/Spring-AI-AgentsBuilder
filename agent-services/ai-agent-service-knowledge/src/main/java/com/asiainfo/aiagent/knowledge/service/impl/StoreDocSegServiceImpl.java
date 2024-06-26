@@ -1,24 +1,31 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
+import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import jakarta.validation.constraints.Max;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 文档片段Service业务层处理
@@ -31,6 +38,9 @@ import java.util.Collection;
 public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreDocSeg> implements IStoreDocSegService {
 
     private final StoreDocSegMapper baseMapper;
+
+    private final VectorStore vectorStore;
+
 
     /**
      * 查询文档片段
@@ -74,13 +84,21 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      * 新增文档片段
      */
     @Override
+    @Transactional
     public Boolean insertByBo(StoreDocSegBo bo) {
         StoreDocSeg add = MapstructUtils.convert(bo, StoreDocSeg.class);
         validEntityBeforeSave(add);
+
+        Document document = DocUtil.createDocument(bo.getContent());
+
+        add.setBlockId(document.getId());
+
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
+
+        vectorStore.add(List.of(document));
         return flag;
     }
 
@@ -89,6 +107,18 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      */
     @Override
     public Boolean updateByBo(StoreDocSegBo bo) {
+        StoreDocSeg docSeg = baseMapper.selectById(bo.getId());
+
+        Assert.notNull(docSeg, "文档片段不存在");
+
+        // 更新向量库文档
+        if (!docSeg.getContent().equals(bo.getContent())){
+            vectorStore.delete(List.of(docSeg.getBlockId()));
+            Document document = DocUtil.createDocument(bo.getContent());
+            bo.setBlockId(document.getId());
+            vectorStore.add(List.of(document));
+        }
+
         StoreDocSeg update = MapstructUtils.convert(bo, StoreDocSeg.class);
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
@@ -109,6 +139,28 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        List<String> blockIds = baseMapper.selectBatchIds(ids).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
+
+        vectorStore.delete(blockIds);
+
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean deleteByDocId(Collection<Long> ids) {
+        List<StoreDocSeg> docSegList = getByDocIds(ids);
+
+        List<String> blockIds = docSegList.stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
+
+        vectorStore.delete(blockIds);
+
+        List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
+
+        return baseMapper.deleteBatchIds(segIds) > 0;
+    }
+
+    private List<StoreDocSeg> getByDocIds(Collection<Long> ids) {
+        return baseMapper.selectList(new LambdaQueryWrapper<StoreDocSeg>().in(StoreDocSeg::getDocId, ids));
+
     }
 }

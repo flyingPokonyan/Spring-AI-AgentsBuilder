@@ -47,4 +47,6 @@ public interface IStoreDocSegService extends IService<StoreDocSeg> {
      * 校验并批量删除文档片段信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean deleteByDocId(Collection<Long> ids);
 }

@@ -6,10 +6,12 @@ import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
@@ -35,6 +37,8 @@ public class StoreDocServiceImpl implements IStoreDocService {
     private final StoreDocMapper baseMapper;
 
     private final IStoreDocSegService storeDocSegService;
+
+    private final VectorStore vectorStore;
 
     /**
      * 查询知识库文档
@@ -82,15 +86,22 @@ public class StoreDocServiceImpl implements IStoreDocService {
     public Boolean insertByBo(StoreDocBo bo) {
         StoreDoc add = MapstructUtils.convert(bo, StoreDoc.class);
         validEntityBeforeSave(add);
+
+        // 存储到向量库
+        vectorStore.add(DocUtil.storeDocSeg2Documents(bo.getSegList()));
+
+        // 存储文档
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
 
+        // 默认值
         bo.getSegList().forEach(item->{
             item.setDocId(bo.getId());
             item.setEnabled(EnableStatus.ENABLE.getCode());
         });
+
 
         return flag && storeDocSegService.saveBatch(bo.getSegList());
     }
@@ -116,10 +127,14 @@ public class StoreDocServiceImpl implements IStoreDocService {
      * 批量删除知识库文档
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+
+        storeDocSegService.deleteByDocId(ids);
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 }

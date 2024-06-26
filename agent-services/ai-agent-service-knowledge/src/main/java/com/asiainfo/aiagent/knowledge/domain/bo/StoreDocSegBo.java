@@ -27,6 +27,11 @@ public class StoreDocSegBo extends BaseEntity {
     private Long id;
 
     /**
+     * block id
+     */
+    private String blockId;
+
+    /**
      * 标题
      */
     @NotBlank(message = "标题不能为空", groups = { AddGroup.class, EditGroup.class })

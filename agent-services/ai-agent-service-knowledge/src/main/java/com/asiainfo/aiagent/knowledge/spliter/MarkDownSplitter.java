@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.spliter;
+package com.asiainfo.aiagent.knowledge.spliter;
 
 import org.springframework.ai.transformer.splitter.TextSplitter;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,6 @@ public class MarkDownSplitter extends TextSplitter {
     @Override
     protected List<String> splitText(String text) {
         return Arrays.stream(text.split(DEFAULT_SPLIT_KEY))
-                .map(item-> DEFAULT_SPLIT_KEY + item)
                 .collect(Collectors.toList());
     }
 }

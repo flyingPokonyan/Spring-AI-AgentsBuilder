@@ -71,7 +71,7 @@ class AiAgentApplicationTests {
     }
 
 
-//    @Test
+    @Test
     void testSimilarity() {
         String s1 = "Jun 11 17:49:15 219.158.1.47 1080482: RP/0/RP1/CPU0:Jun 11 17:48:09.953 : bgp[1053]: %ROUTING-BGP-5-ADJCHANGE_DETAIL : neighbor 142.250.172.0 Down - BGP Notification received, administrative shutdown (VRF: default; AFI/SAFI: 1/1) (AS: 15169) , 这条告警什么意思？";
 
@@ -79,6 +79,7 @@ class AiAgentApplicationTests {
 
         List<Double> embed1 = embeddingModel.embed(s1);
 
+        System.out.println(embed1);
         List<Double> embed2 = embeddingModel.embed(s2);
 
         double similarity = SimpleVectorStore.EmbeddingMath.cosineSimilarity(embed1, embed2);

@@ -34,6 +34,12 @@ public class StoreDocSegVo implements Serializable {
     @ExcelProperty(value = "id")
     private Long id;
 
+
+    /**
+     * block id
+     */
+    private String blockId;
+
     /**
      * 标题
      */

@@ -1,11 +1,13 @@
 package com.asiainfo.aiagent.main;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
 @ComponentScan(basePackages = "com.asiainfo.aiagent")
+@MapperScan(basePackages = "com.asiainfo.**.mapper")
 public class AiAgentApplication {
 
     public static void main(String[] args) {

@@ -2,6 +2,12 @@ package com.asiainfo.aiagent.knowledge.controller;
 
 import java.util.List;
 
+import cn.hutool.core.io.FileUtil;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
+import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
+import com.asiainfo.aiagent.knowledge.strategy.DocSplitStrategy;
+import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -21,6 +27,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 知识库文档
@@ -35,6 +42,16 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 public class StoreDocController extends BaseController {
 
     private final IStoreDocService storeDocService;
+
+    private final DocSplitContext docSplitContext;
+
+
+    @PostMapping("/split")
+    public R<List<StoreDocSegVo>> split(@RequestBody SplitDto bo, @RequestParam("file") MultipartFile file) {
+        return R.ok(docSplitContext.getService(FileUtil.getSuffix(file.getOriginalFilename()),
+                ()-> new ServiceException("暂不支持此文件类型"))
+                .split(bo,file));
+    }
 
     /**
      * 查询知识库文档列表

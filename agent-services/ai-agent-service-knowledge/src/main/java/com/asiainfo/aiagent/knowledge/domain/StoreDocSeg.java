@@ -38,6 +38,11 @@ public class StoreDocSeg extends BaseEntity {
     private Long charCount;
 
     /**
+     * block id
+     */
+    private String blockId;
+
+    /**
      * 内容
      */
     private String content;

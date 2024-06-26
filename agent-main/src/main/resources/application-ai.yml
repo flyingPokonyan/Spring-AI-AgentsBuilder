@@ -1,6 +1,7 @@
 spring:
   elasticsearch:
-    uris: http://10.1.249.146:9200
+#    uris: http://10.1.249.146:9200
+    uris: http://localhost:9200
   ai:
     ollama:
       chat:
@@ -10,12 +11,14 @@ spring:
       embedding:
         options:
           model: smartcreation/bge-large-zh-v1.5
+
       base-url: http://10.1.249.65:11434
       readTimeout: 36000000
       connectTimeout: 36000000
     vectorstore:
       elasticsearch:
         index-name: alarm-knowledge
+        dimensions: 1024
 
 
     #    zhipuai:
@@ -27,13 +30,13 @@ spring:
     #      embedding:
     #        options:
     #          model: embedding-2
-    cloud:
-      ai:
-        tongyi:
-          chat:
-            options:
-              # Replace the following key with a valid API-KEY.
-              api-key: sk-a3d73b1709bf4a178c28ed7c8b3b5axx
+  cloud:
+    ai:
+      tongyi:
+        chat:
+          options:
+            # Replace the following key with a valid API-KEY.
+            api-key: sk-a3d73b1709bf4a178c28ed7c8b3b5axx
 
 
 ai:

@@ -1,6 +1,6 @@
 package com.asiainfo.aiagent.main;
 
-import com.asiainfo.aiagent.main.spliter.MarkDownSplitter;
+import com.asiainfo.aiagent.knowledge.spliter.MarkDownSplitter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -13,8 +13,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.Resource;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @SpringBootTest
+@Slf4j
 public class StoreTest {
 
     @Autowired
@@ -45,13 +47,54 @@ public class StoreTest {
 
         documents.forEach(document -> {
             document.getMetadata().put("title",document.getContent().split("\n")[0]);
+
+            System.out.println(document.getContent());
+            System.out.println("=================>");
         });
+
+        handleVector(documents);
+
         // 使用默认的向量模型
+
+        log.info("存储文档==============》");
         embeddingStore.add(documents);
 
         // todo
 
-        System.out.println(documents);
+    }
+
+    private void handleVector(List<Document> documents) {
+        documents.forEach(item->{
+
+            Boolean isZeroVector =  isZeroVector(item.getEmbedding());
+
+            if (isZeroVector){
+                System.out.println("isZeroVector: "+item.getContent());
+                item.setEmbedding(convertZeroVector(item.getEmbedding()));
+            }
+
+
+        });
+    }
+
+    private List<Double> convertZeroVector(List<Double> embedding) {
+
+        return embedding.stream().map(e->{
+            if (e.doubleValue()==0){
+                return Double.valueOf(0.0000000000000001);
+            }
+            return e;
+        }).collect(Collectors.toList());
+
+    }
+
+    private Boolean isZeroVector(List<Double> embedding) {
+        for (Double e : embedding) {
+            if (e.doubleValue()==0){
+                return true;
+            }
+        }
+        return false;
     }
 
 }

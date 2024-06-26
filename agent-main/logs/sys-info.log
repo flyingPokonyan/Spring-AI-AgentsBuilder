@@ -1,11 +1,190 @@
-2024-06-25 15:48:59 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
-2024-06-25 15:48:59 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 31164 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
-2024-06-25 15:48:59 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
-2024-06-25 15:52:44 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
-2024-06-25 15:52:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 11028 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
-2024-06-25 15:52:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
-2024-06-25 15:54:54 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
-2024-06-25 15:54:54 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 14768 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
-2024-06-25 15:54:54 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
-2024-06-25 15:55:01 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
-2024-06-25 15:55:03 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 14:54:24 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 14:54:24 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 9756 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 14:54:24 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 14:54:30 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 14:54:32 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 14:54:32 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 14:54:32 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 14:54:32 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 14:54:38 [main] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 14:55:15 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 14:55:15 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 28848 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 14:55:15 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 14:55:20 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 14:55:23 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 14:55:23 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 14:55:23 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 14:55:23 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 14:55:24 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@6b9f5dcf
+2024-06-26 14:55:24 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 14:55:24 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 14:55:24 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 14:55:24 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 14:55:26 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 14:55:26 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 14:55:26 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 14:55:26 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 14:55:27 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 12.859 seconds (process running for 14.086)
+2024-06-26 14:55:27 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 14:55:27 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 14:58:45 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 14:58:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 18960 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 14:58:45 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 14:58:50 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 14:58:53 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 14:58:53 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 14:58:53 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 14:58:53 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 14:58:53 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@7c07deff
+2024-06-26 14:58:53 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 14:58:53 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 14:58:53 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 14:58:53 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 14:58:55 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 14:58:55 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 14:58:55 [redisson-netty-2-6] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 14:58:55 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 14:58:57 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 11.98 seconds (process running for 13.373)
+2024-06-26 14:58:57 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:01:54 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 15:07:51 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 15:07:51 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 15748 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 15:07:51 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 15:07:56 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 15:07:58 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 15:07:59 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 15:07:59 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 15:07:59 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 15:07:59 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@f28ee19
+2024-06-26 15:07:59 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 15:07:59 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 15:07:59 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 15:07:59 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 15:08:01 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 15:08:01 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 15:08:02 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:08:02 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:08:03 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 12.933 seconds (process running for 14.166)
+2024-06-26 15:08:04 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:11:06 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 15:36:00 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 15:36:00 [main] INFO  c.a.a.main.AiAgentApplicationTests - Starting AiAgentApplicationTests using Java 17.0.7 with PID 21420 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 15:36:00 [main] INFO  c.a.a.main.AiAgentApplicationTests - The following 2 profiles are active: "ai", "dev"
+2024-06-26 15:36:05 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 15:36:07 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 15:36:07 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 15:36:08 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 15:36:08 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 15:36:08 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@2802caa2
+2024-06-26 15:36:08 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 15:36:08 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 15:36:08 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 15:36:08 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 15:36:10 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 15:36:10 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 15:36:10 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:36:10 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:36:12 [main] INFO  c.a.a.main.AiAgentApplicationTests - Started AiAgentApplicationTests in 12.197 seconds (process running for 13.452)
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:36:14 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 15:38:44 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 15:38:44 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 8092 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 15:38:44 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 15:38:48 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 15:38:51 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 15:38:51 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 15:38:51 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 15:38:51 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 15:38:52 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@1b3b5252
+2024-06-26 15:38:52 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 15:38:52 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 15:38:52 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 15:38:52 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 15:38:54 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 15:38:54 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 15:38:54 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:38:54 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:38:55 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 12.162 seconds (process running for 13.407)
+2024-06-26 15:38:55 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:39:31 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 15:39:36 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 15:39:36 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 13616 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 15:39:36 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 15:39:41 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 15:39:43 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 15:39:43 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 15:39:43 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 15:39:43 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 15:39:44 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@4f378d7e
+2024-06-26 15:39:44 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 15:39:44 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 15:39:44 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 15:39:44 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 15:39:45 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 15:39:46 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 15:39:46 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:39:46 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:39:47 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 11.813 seconds (process running for 13.083)
+2024-06-26 15:39:47 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:41:59 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====
+2024-06-26 15:42:04 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2024-06-26 15:42:04 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Starting StoreTest using Java 17.0.7 with PID 25428 (started by Angus in D:\IDEAWorkSpace\asiainfo\AI-Agent\agent-main)
+2024-06-26 15:42:04 [main] INFO  com.asiainfo.aiagent.main.StoreTest - The following 2 profiles are active: "ai", "dev"
+2024-06-26 15:42:08 [main] INFO  c.a.aiagent.main.V1DocInitializer - 正在加载文档=============》
+2024-06-26 15:42:11 [main] INFO  c.a.aiagent.main.V1DocInitializer - 加载到文档: [alarm-knowledge.md]=============》
+2024-06-26 15:42:11 [main] INFO  c.a.a.c.json.config.JacksonConfig - 初始化 jackson 配置
+2024-06-26 15:42:12 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource detect P6SPY plugin and enabled it
+2024-06-26 15:42:12 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Starting...
+2024-06-26 15:42:12 [main] INFO  com.zaxxer.hikari.pool.HikariPool - master - Added connection com.mysql.cj.jdbc.ConnectionImpl@4f378d7e
+2024-06-26 15:42:12 [main] INFO  com.zaxxer.hikari.HikariDataSource - master - Start completed.
+2024-06-26 15:42:12 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [slave] success
+2024-06-26 15:42:12 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource - add a datasource named [master] success
+2024-06-26 15:42:12 [main] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource initial loaded [2] datasource,primary datasource named [master]
+2024-06-26 15:42:14 [main] INFO  c.a.a.c.redis.config.RedisConfig - 初始化 redis 配置
+2024-06-26 15:42:14 [main] INFO  org.redisson.Version - Redisson 3.24.3
+2024-06-26 15:42:14 [redisson-netty-2-5] INFO  o.r.c.p.MasterPubSubConnectionPool - 1 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:42:14 [redisson-netty-2-4] INFO  o.r.c.pool.MasterConnectionPool - 8 connections initialized for localhost/127.0.0.1:6379
+2024-06-26 15:42:16 [main] INFO  com.asiainfo.aiagent.main.StoreTest - Started StoreTest in 12.429 seconds (process running for 13.594)
+2024-06-26 15:42:16 [main] INFO  com.asiainfo.aiagent.main.StoreTest - 存储文档==============》
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource start closing ....
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [slave] success,
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown initiated...
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - master - Shutdown completed.
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  c.b.d.d.d.DefaultDataSourceDestroyer - dynamic-datasource close the datasource named [master] success,
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  c.b.d.d.DynamicRoutingDataSource - dynamic-datasource all closed success,bye
+2024-06-26 15:45:18 [SpringApplicationShutdownHook] INFO  c.a.a.c.core.config.ThreadPoolConfig - ====关闭后台任务任务线程池====

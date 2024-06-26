@@ -17,9 +17,10 @@ spring:
       connectTimeout: 36000000
     vectorstore:
       elasticsearch:
-        index-name: alarm-knowledge
+        index-name: alarm-knowledge-vector
         dimensions: 1024
-
+#        cosine, dot_product, l2_norm
+        similarity: l2_norm
 
     #    zhipuai:
     #      api-key: 63c352d65b97d94335c7b3071043e94b.ZOwVzA8kH25oHvB7

@@ -1,8 +1,8 @@
-package com.asiainfo.aiagent.main.service.impl;
+package com.asiainfo.aiagent.app.service.impl;
 
 
-import com.asiainfo.aiagent.main.common.ConditionDTO;
-import com.asiainfo.aiagent.main.service.ChatService;
+import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
@@ -13,6 +13,7 @@ import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
 import java.util.List;
@@ -56,14 +57,14 @@ public class V2ChatServiceImpl implements ChatService {
 
 
     @Override
-    public String chat(ConditionDTO dto) {
+    public Flux<String> chat(ConditionDTO dto) {
 
         log.info("question: {}",dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
-                                .withSimilarityThreshold(0.6)
+                                .withSimilarityThreshold(0.5)
                 .withTopK(1));
 
 
@@ -86,11 +87,11 @@ public class V2ChatServiceImpl implements ChatService {
 //        var prompt = new Prompt(List.of(systemMessage));
 
         log.info("问题：{}",prompt.getContents());
-        String answer = chatModel.call(prompt.getContents());
-        if(answer.contains("没有在知识库")){
-            return "没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题";
-        }
-        return answer;
+//        String answer = chatModel.call(prompt.getContents());
+//        if(answer.contains("没有在知识库")){
+//            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
+//        }
+        return chatModel.stream(prompt.getContents());
 
     }
 }

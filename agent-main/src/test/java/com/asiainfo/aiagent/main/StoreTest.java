@@ -4,8 +4,10 @@ import com.asiainfo.aiagent.knowledge.spliter.MarkDownSplitter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +24,7 @@ public class StoreTest {
     @Autowired
     private VectorStore embeddingStore;
 
+
     @Value("${ai.agent.docPath}")
     private String docPath;
 
@@ -30,6 +33,14 @@ public class StoreTest {
 
     @Value("classpath:alarm-knowledge.md")
     private Resource dealmethod;
+
+    @Test
+    public void testTongyi(){
+        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query("## Mar  7 09:58:42 219.158.0.237 RP/0/0/CPU0:Mar  7 01:57:38.099 : isis[1006]: %ROUTING-ISIS-5-ADJCHANGE : Adjacency to xrv-236 (GigabitEthernet0/0/0/0) (L2) Down, Holdtime expired ，这条告警什么意思？")
+                .withTopK(1));
+
+        System.out.println(documents);
+    }
 
     @Test
     @SneakyThrows
@@ -45,12 +56,12 @@ public class StoreTest {
 
         List<Document> documents = splitter.apply(textReader.get());
 
-        documents.forEach(document -> {
-            document.getMetadata().put("title",document.getContent().split("\n")[0]);
-
-            System.out.println(document.getContent());
-            System.out.println("=================>");
-        });
+//        documents.forEach(document -> {
+//            document.getMetadata().put("title",document.getContent().split("\n")[0]);
+//
+//            System.out.println(document.getContent());
+//            System.out.println("=================>");
+//        });
 
         handleVector(documents);
 

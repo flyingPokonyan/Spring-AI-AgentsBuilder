@@ -1,14 +1,11 @@
 package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
-import com.asiainfo.aiagent.main.spliter.MDSplitter;
+import com.asiainfo.aiagent.knowledge.spliter.MDSplitter;
 import dev.langchain4j.data.document.Document;
-import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.parser.TextDocumentParser;
-import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.dashscope.QwenTokenizer;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import jakarta.annotation.PostConstruct;

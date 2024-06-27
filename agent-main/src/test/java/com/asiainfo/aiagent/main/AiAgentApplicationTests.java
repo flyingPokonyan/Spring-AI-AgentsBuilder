@@ -2,7 +2,7 @@ package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
 import com.alibaba.excel.EasyExcel;
-import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
+import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;

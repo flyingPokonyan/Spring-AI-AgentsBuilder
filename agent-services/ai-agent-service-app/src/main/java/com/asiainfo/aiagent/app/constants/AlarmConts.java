@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.constants;
+package com.asiainfo.aiagent.app.constants;
 
 public class AlarmConts {
 

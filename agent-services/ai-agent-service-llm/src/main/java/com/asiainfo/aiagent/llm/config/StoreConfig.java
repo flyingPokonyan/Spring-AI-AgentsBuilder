@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.config;
+package com.asiainfo.aiagent.llm.config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;

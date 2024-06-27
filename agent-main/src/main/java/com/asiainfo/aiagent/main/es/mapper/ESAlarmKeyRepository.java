@@ -1,6 +1,6 @@
 //package com.asiainfo.aiagent.main.es.mapper;
 //
-//import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
+//import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
 //import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
 //import org.springframework.stereotype.Repository;
 //

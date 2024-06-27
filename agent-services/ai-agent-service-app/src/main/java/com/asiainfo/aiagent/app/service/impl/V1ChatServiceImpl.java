@@ -1,19 +1,22 @@
-package com.asiainfo.aiagent.main.service.impl;
+package com.asiainfo.aiagent.app.service.impl;
 
 
 import com.alibaba.excel.EasyExcel;
-import com.asiainfo.aiagent.main.constants.AlarmConts;
+import com.asiainfo.aiagent.app.constants.AlarmConts;
 
-import com.asiainfo.aiagent.main.common.ConditionDTO;
-import com.asiainfo.aiagent.main.es.domain.AlarmKeywords;
-import com.asiainfo.aiagent.main.service.ChatService;
+import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
+import com.asiainfo.aiagent.app.service.ChatService;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.segment.TextSegment;
+import dev.langchain4j.model.StreamingResponseHandler;
 import dev.langchain4j.model.chat.ChatLanguageModel;
+import dev.langchain4j.model.chat.StreamingChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
+import dev.langchain4j.model.output.Response;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -24,7 +27,7 @@ import org.springframework.ai.vectorstore.SimpleVectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.xm.Similarity;
+import reactor.core.publisher.Flux;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,6 +47,8 @@ public class V1ChatServiceImpl implements ChatService {
     private final EmbeddingStore embeddingStore;
 
     private final ChatLanguageModel chatLanguageModel;
+
+    private final StreamingChatLanguageModel streamChatModel;
 
 
     private static List<AlarmKeywords> keywordsList = new ArrayList<>();
@@ -88,7 +93,7 @@ public class V1ChatServiceImpl implements ChatService {
     }
 
     @Override
-    public String chat(ConditionDTO dto) {
+    public Flux<String> chat(ConditionDTO dto) {
 
 //        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
 
@@ -131,15 +136,38 @@ public class V1ChatServiceImpl implements ChatService {
 
         Prompt prompt = promptTemplate.apply(variables);
         log.info("提示词：{}",prompt.toUserMessage().text());
+
+        Boolean complete = false;
+
+
+
+//        streamChatModel.generate(prompt.toUserMessage(), new StreamingResponseHandler<AiMessage>(){
+//            @Override
+//            public void onNext(String s) {
+//                return flux.doOnNext();
+//            }
+//
+//            @Override
+//            public void onComplete(Response<AiMessage> response) {
+//                return complete = true;
+//            }
+//
+//            @Override
+//            public void onError(Throwable throwable) {
+//                throwable.printStackTrace();
+//            }
+//        });
+
         AiMessage content = chatLanguageModel.generate(prompt.toUserMessage()).content();
         String answer = content.text();
         if(answer.contains("没有在知识库")){
-            return "没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题";
-
+            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
         }
-
-        return content.text();
+        return Flux.just(answer);
+//        return content.text();
     }
+
+
 
     private AlarmKeywords matchKeys(String question) {
         long start = System.currentTimeMillis();

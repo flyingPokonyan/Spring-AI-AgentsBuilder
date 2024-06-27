@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.config;
+package com.asiainfo.aiagent.llm.config;
 
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.store.embedding.EmbeddingStore;

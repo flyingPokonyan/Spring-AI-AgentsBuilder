@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.es.domain;
+package com.asiainfo.aiagent.app.domain.dto;
 
 import com.alibaba.excel.annotation.ExcelProperty;
 import lombok.Data;

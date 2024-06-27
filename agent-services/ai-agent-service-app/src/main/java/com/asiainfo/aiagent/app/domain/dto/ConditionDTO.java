@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.common;
+package com.asiainfo.aiagent.app.domain.dto;
 
 import lombok.Data;
 

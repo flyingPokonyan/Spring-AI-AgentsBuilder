@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.config;
+package com.asiainfo.aiagent.llm.config;
 
 import dev.langchain4j.model.dashscope.QwenEmbeddingModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;

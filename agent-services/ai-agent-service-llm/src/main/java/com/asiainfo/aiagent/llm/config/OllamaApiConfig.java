@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.config;
+package com.asiainfo.aiagent.llm.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

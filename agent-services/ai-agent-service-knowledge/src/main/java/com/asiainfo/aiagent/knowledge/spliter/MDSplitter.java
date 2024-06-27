@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main.spliter;
+package com.asiainfo.aiagent.knowledge.spliter;
 
 import dev.langchain4j.data.document.DocumentSplitter;
 import dev.langchain4j.data.document.splitter.HierarchicalDocumentSplitter;

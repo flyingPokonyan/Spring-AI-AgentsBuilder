@@ -33,14 +33,10 @@ public class V2ChatServiceImpl implements ChatService {
 
     private final VectorStore embeddingStore;
 
-//    @Value("${ai.agent.maxResults}")
-//    private Integer maxResults;
-//
-//    @Value("${ai.agent.minScore}")
-//    private Double minScore;
 
 
-    private static String promptDefault = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警信息。\n" +
+
+    private static String selectPrompt = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警信息。\n" +
             "现在你需要按照以下给出的文档和要求回答问题\n" +
             "要求：\n" +
             "1、描述告警发生的时间、发生告警的设备类型及ip、告警类型、以及具体的告警描述详情信息\n" +
@@ -53,6 +49,30 @@ public class V2ChatServiceImpl implements ChatService {
             "问题：\n" +
             "{question}\n";
 
+    private static String dealPrompt = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警的处理。\n" +
+            "现在你需要按照以下给出的文档和要求回答问题\n" +
+            "要求：\n" +
+            "1、根据给定的文档内容按步骤来详细的回答问题\n" +
+            "2、请保证答案与文档中的信息与格式一致。\n" +
+            "3、请使用中文来回答。\n" +
+            "文档：\n" +
+            "{data}\n" +
+            "问题：\n" +
+            "{question}\n";
+
+
+
+
+    private static String questionClassPrompt = "你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。\n" +
+            "你需要将用户的问题按照给定的已知分类列表进行分类，并按如下要求执行。\n" +
+            "要求：\n" +
+            "1.如果没有匹配到相关的分类只需回答'未知分类'\n" +
+            "2.你只需回答给定已知分类的名称即可，不需要回答其他任何信息\n" +
+            "已知分类列表：\n" +
+            "- 告警意思查询或解析\n" +
+            "- 告警处理方法\n" +
+            "问题：\n" +
+            "{question}";
 
 
 //## 角色
@@ -76,9 +96,27 @@ public class V2ChatServiceImpl implements ChatService {
         log.info("question: {}",dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
+        String questionClass = classifyQuestion(dto.getQuestion());
+
+        log.info("问题归类为：{}",questionClass);
+
+        switch (questionClass){
+            case "告警意思查询或解析":
+                return startRag(dto, selectPrompt);
+            case "告警处理方法":
+                return startRag(dto, dealPrompt);
+            default:
+                return Flux.just("未知分类");
+        }
+
+//        return Flux.just(questionClass);
+
+    }
+
+    private Flux<String> startRag(ConditionDTO dto,String promptTemplate) {
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
-//                                .withSimilarityThreshold(0.5)
+                                .withSimilarityThreshold(0.5)
                 .withTopK(1));
 
 
@@ -90,15 +128,10 @@ public class V2ChatServiceImpl implements ChatService {
         variables.put("question", dto.getQuestion());
         variables.put("data", information);
 
-        AssistantPromptTemplate template = new AssistantPromptTemplate(promptDefault);
+        AssistantPromptTemplate template = new AssistantPromptTemplate(promptTemplate);
 
         Prompt prompt = template.create(variables);
-//        var systemMessage = new SystemPromptTemplate(promptDefault)
-//                .createMessage(Map.of("data", information,"question",dto.getQuestion()));
-//
-////        var userMessage = new UserMessage(dto.getQuestion());
-//
-//        var prompt = new Prompt(List.of(systemMessage));
+
 
         log.info("问题：{}",prompt.getContents());
 //        String answer = chatModel.call(prompt.getContents());
@@ -106,6 +139,18 @@ public class V2ChatServiceImpl implements ChatService {
 //            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
 //        }
         return chatModel.stream(prompt.getContents());
+    }
 
+    private String classifyQuestion(String question) {
+        log.info("开始问题归类==========》");
+
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("question", question);
+
+        AssistantPromptTemplate template = new AssistantPromptTemplate(questionClassPrompt);
+
+        Prompt prompt = template.create(variables);
+
+        return chatModel.call(prompt.getContents());
     }
 }

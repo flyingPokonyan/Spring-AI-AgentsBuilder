@@ -17,6 +17,7 @@
         <module>ai-agent-service-app</module>
         <module>ai-agent-service-llm</module>
         <module>ai-agent-service-system</module>
+        <module>ai-agent-service-components</module>
     </modules>
 
     <properties>

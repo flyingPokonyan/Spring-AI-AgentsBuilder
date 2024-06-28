@@ -7,6 +7,8 @@
         <module>agent-common</module>
         <module>agent-services</module>
         <module>agent-main</module>
+        <module>agent-job</module>
+        <module>agent-job-server</module>
     </modules>
 
     <groupId>com.asiainfo</groupId>
@@ -18,7 +20,7 @@
         <java.version>17</java.version>
         <skipTests>true</skipTests>
         <revision>0.0.1</revision>
-        <spring-boot.version>3.3.0</spring-boot.version>
+        <spring-boot.version>3.1.5</spring-boot.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <hutool.version>5.8.22</hutool.version>
@@ -31,7 +33,7 @@
         <alibaba-ttl.version>2.14.4</alibaba-ttl.version>
         <fastjson.version>1.2.83</fastjson.version>
         <ip2region.version>2.7.0</ip2region.version>
-        <powerjob.version>4.3.6</powerjob.version>
+        <powerjob.version>4.3.3</powerjob.version>
         <redisson.version>3.24.3</redisson.version>
         <lock4j.version>2.2.5</lock4j.version>
         <velocity.version>2.3</velocity.version>
@@ -402,10 +404,7 @@
                 <enabled>false</enabled>
             </releases>
         </repository>
-        <repository>
-            <id>jitpack.io</id>
-            <url>https://jitpack.io</url>
-        </repository>
+
     </repositories>
 
 </project>

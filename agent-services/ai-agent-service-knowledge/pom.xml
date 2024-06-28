@@ -20,6 +20,12 @@
 
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-core</artifactId>
+            <version>0.0.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>ai-agent-service-llm</artifactId>
             <version>${revision}</version>
         </dependency>

@@ -34,7 +34,7 @@
                   editorId="preview-only"
                   :modelValue="message.text"
                 />
-            
+
           </div>
         </div>
       </div>
@@ -77,18 +77,18 @@ const messages = ref([
       eventSource.value.close();
     }
             });
- 
+
   function sendSSEMessage() {
       console.log("sendSSEMessage",eventSource);
       // 只有当eventSource不存在时才创建新的EventSource连接
-      
+
         messages.value.push({text: inputText.value, isMine: true});
        messages.value.push({text: "", isMine: false});
         // 创建新的EventSource连接
         //this.eventSource = new EventSource('http://127.0.0.1:8080/completions?messages='+this.inputText);
         const controller = new AbortController()
         const signal = controller.signal
-        eventSource.value = new fetchEventSource('http://localhost:9999/v1/chat/message',
+        eventSource.value = new fetchEventSource('http://localhost:9999/v2/chat/message',
         {
           method: 'POST',
         headers: {
@@ -107,7 +107,7 @@ const messages = ref([
                       controller.abort();
                }
 
-          
+
         },
         onerror(err) {
           throw err;
@@ -128,9 +128,9 @@ const messages = ref([
         //   eventSource.value.close(); // 关闭出错的连接
         //   eventSource.value = null; // 重置eventSource变量，允许重建连接
         // };
-      
+
     }
-  
+
 </script>
 
 <style scoped>

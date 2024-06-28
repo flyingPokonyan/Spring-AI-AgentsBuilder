@@ -41,7 +41,7 @@ public class V1DocInitializer {
     @Value("${ai.qwen.apiKey}")
     private String qwenKey;
 
-    @PostConstruct
+//    @PostConstruct
     public void init(){
 
         log.info("正在加载文档=============》");

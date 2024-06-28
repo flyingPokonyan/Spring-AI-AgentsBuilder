@@ -1,15 +1,13 @@
 package com.asiainfo.aiagent.main.controller;
 
 
-import cn.hutool.json.JSONNull;
 import cn.hutool.json.JSONUtil;
 import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
-import com.asiainfo.aiagent.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -31,10 +29,14 @@ public class V2ChatController {
 
     }
 
-    @GetMapping("/message")
-    public Flux<String> chat(@RequestParam String question) {
-        ConditionDTO dto = new ConditionDTO();
-        dto.setQuestion(question);
-        return v2ChatService.chat(dto);
+    @PostMapping("/message")
+    public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ConditionDTO dto) {
+        return v2ChatService.chat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
+                        .data(ChatMessageVo.builder()
+                                .content(res).build())
+                        .build()
+                )
+                //发生异常时发送空对象
+                .onErrorResume(e -> Flux.empty());
     }
 }

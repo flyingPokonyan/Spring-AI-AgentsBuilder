@@ -10,16 +10,21 @@ spring:
           temperature: 0.0
       embedding:
         options:
-          model: smartcreation/bge-large-zh-v1.5
+          model: milkey/gte:large-zh-f16
+      #          model: smartcreation/bge-large-zh-v1.5
 
-      base-url: http://10.1.249.65:11434
+#      base-url: http://10.1.249.65:11434
+      base-url: http://localhost:11434
       readTimeout: 36000000
       connectTimeout: 36000000
+
     vectorstore:
       chroma:
         client:
           host: http://10.1.249.198
           port: 8000
+        store:
+          collection-name: alarm-knowledge-test1
 
 
       elasticsearch:

@@ -17,7 +17,6 @@
         <module>agent-common-web</module>
         <module>agent-common-json</module>
         <module>agent-common-mail</module>
-        <module>agent-common-websocket</module>
         <module>agent-common-satoken</module>
         <module>agent-common-mybatis</module>
         <module>agent-common-log</module>

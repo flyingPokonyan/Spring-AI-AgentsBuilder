@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.llm.config;
+package com.asiainfo.aiagent.knowledge.config;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -7,10 +7,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class StoreConfig {
+public class VectorStoreConfig {
 
 //    @Bean
 //    VectorStore vectorStore(EmbeddingModel embeddingModel) {
 //        return new SimpleVectorStore(embeddingModel);
 //    }
+
 }

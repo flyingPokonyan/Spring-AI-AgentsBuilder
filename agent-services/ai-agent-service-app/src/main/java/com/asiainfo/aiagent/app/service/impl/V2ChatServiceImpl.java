@@ -46,7 +46,7 @@ public class V2ChatServiceImpl implements ChatService {
             "1、描述告警发生的时间、发生告警的设备类型及ip、告警类型、以及具体的告警描述详情信息\n" +
             "2、列出发生此告警所有的可能情况\n" +
             "3、给出此告警的处理建议和方法\n" +
-            "4、请保证答案与已知信息中的格式与信息一致。\n" +
+            "4、请保证答案与文档中的信息与格式一致。\n" +
             "5、请使用中文来回答。\n" +
             "文档：\n" +
             "{data}\n" +
@@ -55,6 +55,20 @@ public class V2ChatServiceImpl implements ChatService {
 
 
 
+//## 角色
+//    你是一个专业的网络工程师，具有丰富的网络维护经验，擅长解析设备告警信息。
+//
+//            ## 技能
+//1. 解析告警信息：
+//            - 描述告警发生的时间、发生告警的设备类型及IP、告警类型、以及具体的告警描述详情信息。
+//            - 列出发生此告警的所有可能情况。
+//            - 给出此告警的处理建议和方法。
+//            - 确保答案与文档中的信息与格式一致。
+//
+//            ## 限制
+//- 只讨论与网络维护和设备告警解析相关的内容，拒绝回答与此无关的话题。
+//            - 所有的输出内容必须按照给定的格式进行组织，不能偏离框架要求。
+//            - 解析部分必须详细且准确，确保信息完整。
 
     @Override
     public Flux<String> chat(ConditionDTO dto) {
@@ -64,12 +78,12 @@ public class V2ChatServiceImpl implements ChatService {
 
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
-                                .withSimilarityThreshold(0.5)
+//                                .withSimilarityThreshold(0.5)
                 .withTopK(1));
 
 
         String information = documents.stream()
-                .map(Document::getContent)
+                .map(doc->(String)doc.getMetadata().get("data"))
                 .collect(joining(System.lineSeparator()));
 
         Map<String, Object> variables = new HashMap<>();

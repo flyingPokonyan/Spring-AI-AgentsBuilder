@@ -6,6 +6,7 @@ import com.asiainfo.aiagent.knowledge.strategy.DocSplitStrategy;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -17,6 +18,12 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
 
     public static final String METADATA_TITLE = "title";
 
+    public static final String METADATA_PARENT_DOC_ID = "docId";
+
+    public static final String METADATA_DATA = "data";
+
+    public static final Integer DEFAULT_MAX_SEG_LENGTH = 1000;
+
 
     @Override
     public List<StoreDocSegVo> split(SplitDto dto, MultipartFile file) {
@@ -26,10 +33,19 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
         List<Document> documents = getDocuments(textReader);
 
         documents.forEach(document -> {
-            document.getMetadata().put(METADATA_TITLE,document.getContent().split("\n")[0]);
+            document.getMetadata().put(METADATA_TITLE,getTitle(document.getContent()));
         });
 
         return DocUtil.documents2StoreDocSegVo(documents);
+    }
+
+    private String getTitle(String content) {
+        for (String s : content.split("\n")) {
+            if (StringUtils.hasText(s)){
+                return s;
+            }
+        }
+        return null;
     }
 
 

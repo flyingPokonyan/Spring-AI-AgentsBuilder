@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon.METADATA_PARENT_DOC_ID;
 import static com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon.METADATA_TITLE;
 import static org.springframework.ai.reader.TextReader.CHARSET_METADATA;
 
@@ -29,7 +30,7 @@ public class DocUtil {
         }).collect(Collectors.toList());
     }
 
-    public static List<Document> storeDocSeg2Documents(List<StoreDocSeg> storeDocSegs) {
+    public static List<Document> storeDocSeg2Documents(List<StoreDocSeg> storeDocSegs,Long docId) {
 
         return storeDocSegs.stream().map(storeDocSegVo->{
 
@@ -39,9 +40,11 @@ public class DocUtil {
 
             Map<String, Object> customMetadata = getMetadata();
 
-            Document document = new Document(storeDocSegVo.getBlockId(),content, customMetadata);
+            Document document = new Document(storeDocSegVo.getBlockId(),storeDocSegVo.getTitle(), customMetadata);
 
-            document.getMetadata().put(METADATA_TITLE, storeDocSegVo.getTitle());
+            document.getMetadata().put(METADATA_TITLE, content);
+
+            document.getMetadata().put(METADATA_PARENT_DOC_ID, docId);
 
             return document;
 

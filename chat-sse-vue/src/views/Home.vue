@@ -56,6 +56,7 @@ import 'md-editor-v3/lib/style.css';
 import { MdPreview } from 'md-editor-v3'
 import { ref ,onUnmounted} from 'vue';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import axios from 'axios';
 const scrollElement = document.documentElement;
 
 const inputText = ref('')
@@ -77,6 +78,32 @@ const messages = ref([
       eventSource.value.close();
     }
             });
+
+  function sendMessage() {
+    messages.value.push({text: inputText.value, isMine: true});
+       messages.value.push({text: "", isMine: false});
+    const http = axios.create({
+      baseURL: 'http://localhost:9999',
+      timeout: 600000,
+      responseType: 'stream',
+      headers:{
+          "Content-Type": 'application/json',
+        },
+      onDownloadProgress: (progressEvent)=>{
+        console.info("currentTarget",progressEvent.event.currentTarget)
+        let res = progressEvent.event.currentTarget.responseText
+
+        const data = JSON.parse(res);
+          console.info(data)
+          messages.value[messages.value.length - 1].text += data.content;
+      }
+    })
+
+    http.post('/v2/chat/message',{
+          question: inputText.value
+        })
+
+  }
 
   function sendSSEMessage() {
       console.log("sendSSEMessage",eventSource);

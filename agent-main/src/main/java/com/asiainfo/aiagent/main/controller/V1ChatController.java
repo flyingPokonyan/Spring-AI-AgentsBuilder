@@ -9,6 +9,7 @@ import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -18,6 +19,8 @@ import reactor.core.publisher.Flux;
 public class V1ChatController {
 
     private final ChatService v1ChatService;
+
+    private final ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @PostMapping("/message")
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ConditionDTO dto) {

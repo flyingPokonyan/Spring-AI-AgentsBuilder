@@ -7,6 +7,7 @@ import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
@@ -29,11 +30,11 @@ public class V2ChatController {
 
     }
 
-    @PostMapping("/message")
+    @PostMapping(value = "/message",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ConditionDTO dto) {
         return v2ChatService.chat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
                         .data(ChatMessageVo.builder()
-                                .content(res).build())
+                                .content(res.replace("\n\n","\n")).build())
                         .build()
                 )
                 //发生异常时发送空对象

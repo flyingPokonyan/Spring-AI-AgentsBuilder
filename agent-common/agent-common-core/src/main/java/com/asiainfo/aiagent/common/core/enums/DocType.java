@@ -13,10 +13,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum DocType {
 
-    TXT(".txt", "txt文本"),
-    MD(".md", "markdown"),
-    PDF(".pdf", "pdf"),
-    DOC(".doc", "word");
+    TXT("txt", "txt文本"),
+    MD("md", "markdown");
 
     private final String key;
 

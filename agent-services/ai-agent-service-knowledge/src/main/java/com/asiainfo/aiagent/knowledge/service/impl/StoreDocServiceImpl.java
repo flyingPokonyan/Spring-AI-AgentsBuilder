@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
@@ -87,14 +88,14 @@ public class StoreDocServiceImpl implements IStoreDocService {
         StoreDoc add = MapstructUtils.convert(bo, StoreDoc.class);
         validEntityBeforeSave(add);
 
-        // 存储到向量库
-        vectorStore.add(DocUtil.storeDocSeg2Documents(bo.getSegList()));
-
         // 存储文档
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
+
+        // 存储到向量库
+        vectorStore.add(DocUtil.storeDocSeg2Documents(bo.getSegList(),bo.getId()));
 
         // 默认值
         bo.getSegList().forEach(item->{

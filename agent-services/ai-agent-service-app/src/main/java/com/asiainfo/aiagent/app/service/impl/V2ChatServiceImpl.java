@@ -106,7 +106,7 @@ public class V2ChatServiceImpl implements ChatService {
             case "告警处理方法":
                 return startRag(dto, dealPrompt);
             default:
-                return Flux.just("未知分类");
+                return Flux.just("我是一个智能告警助手，只负责回答告警相关问题！");
         }
 
 //        return Flux.just(questionClass);

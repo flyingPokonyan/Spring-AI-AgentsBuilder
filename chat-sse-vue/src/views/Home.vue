@@ -125,6 +125,7 @@ const messages = ref([
           question: inputText.value
         }),
         onmessage(msg) {
+          console.log('msg',msg)
           if(msg.event === ''){
             const data = JSON.parse(msg.data);
           console.info(data.content)

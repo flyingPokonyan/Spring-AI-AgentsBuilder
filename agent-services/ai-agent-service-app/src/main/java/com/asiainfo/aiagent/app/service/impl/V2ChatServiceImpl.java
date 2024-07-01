@@ -9,11 +9,13 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon;
+import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
@@ -36,7 +38,7 @@ import static java.util.stream.Collectors.joining;
 public class V2ChatServiceImpl implements ChatService {
 
 
-    private final OllamaChatModel chatModel;
+    private final ChatClient chatClient;
 
     private final OllamaEmbeddingModel embeddingModel;
 
@@ -116,7 +118,7 @@ public class V2ChatServiceImpl implements ChatService {
                 return startRag(dto, dealPrompt);
             default:
                 return Flux.just("我是一个智能告警助手，只负责回答告警相关问题！").map(s -> ChatMessageVo.builder()
-                        .content(s.replace("\n\n", "\n")).build());
+                        .content(s).build());
         }
 
     }
@@ -138,10 +140,10 @@ public class V2ChatServiceImpl implements ChatService {
                 .collect(joining(System.lineSeparator()));
 
         Map<String, Object> variables = new HashMap<>();
-        variables.put("question", dto.getQuestion());
-        variables.put("data", information);
+        variables.put(ParamsConstants.QUESTION, dto.getQuestion());
+        variables.put(ParamsConstants.DATA, information);
 
-        AssistantPromptTemplate template = new AssistantPromptTemplate(promptTemplate);
+        SystemPromptTemplate template = new SystemPromptTemplate(promptTemplate);
 
         Prompt prompt = template.create(variables);
 
@@ -150,6 +152,7 @@ public class V2ChatServiceImpl implements ChatService {
         ChatMessageVo messageVo = new ChatMessageVo();
         StoreDocVo doc = null;
 
+        // todo 异步查询
         if (!CollectionUtils.isEmpty(documents)) {
             doc = storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(DocSplitCommon.METADATA_PARENT_DOC_ID));
         }
@@ -160,7 +163,9 @@ public class V2ChatServiceImpl implements ChatService {
 
         messageVo.setSegIdList(segIds);
 
-        return chatModel.stream(prompt.getContents()).map(s -> {
+        return chatClient.prompt()
+                .system(prompt.getContents())
+                .stream().content().map(s -> {
             messageVo.setContent(s.replace("\n\n", "\n"));
             return messageVo;
         });
@@ -170,12 +175,14 @@ public class V2ChatServiceImpl implements ChatService {
         log.info("开始问题归类==========》");
 
         Map<String, Object> variables = new HashMap<>();
-        variables.put("question", question);
+        variables.put(ParamsConstants.QUESTION, question);
 
-        AssistantPromptTemplate template = new AssistantPromptTemplate(questionClassPrompt);
+        SystemPromptTemplate template = new SystemPromptTemplate(questionClassPrompt);
 
         Prompt prompt = template.create(variables);
 
-        return chatModel.call(prompt.getContents());
+        return chatClient.prompt()
+                .system(prompt.getContents())
+                .call().content();
     }
 }

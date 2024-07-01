@@ -4,20 +4,18 @@ package com.asiainfo.aiagent.app.service.impl;
 import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.app.constants.AlarmConts;
 
-import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.StreamingResponseHandler;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.chat.StreamingChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
-import dev.langchain4j.model.output.Response;
 import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -94,7 +92,7 @@ public class V1ChatServiceImpl implements ChatService {
     }
 
     @Override
-    public Flux<ChatMessageVo> chat(ConditionDTO dto) {
+    public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
 
 //        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
 
@@ -129,7 +127,7 @@ public class V1ChatServiceImpl implements ChatService {
                 .collect(joining("\n\n"));
 
 
-        PromptTemplate promptTemplate = PromptTemplate.from(StringUtils.hasText(dto.getPromptTemplate())?dto.getPromptTemplate():promptDefault);
+        PromptTemplate promptTemplate = PromptTemplate.from(promptDefault);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("question", dto.getQuestion());
@@ -172,6 +170,10 @@ public class V1ChatServiceImpl implements ChatService {
 //        return content.text();
     }
 
+    @Override
+    public Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto) {
+        return null;
+    }
 
 
     private AlarmKeywords matchKeys(String question) {

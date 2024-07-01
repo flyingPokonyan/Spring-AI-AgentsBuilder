@@ -1,10 +1,15 @@
 package com.asiainfo.aiagent.app.service;
 
 
-import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import reactor.core.publisher.Flux;
 
+import java.nio.channels.FileChannel;
+
 public interface ChatService {
-    Flux<ChatMessageVo> chat(ConditionDTO dto);
+
+    Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
+
+    Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto);
 }

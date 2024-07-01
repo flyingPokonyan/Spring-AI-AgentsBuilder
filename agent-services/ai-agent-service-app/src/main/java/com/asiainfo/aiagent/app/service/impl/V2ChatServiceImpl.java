@@ -1,7 +1,7 @@
 package com.asiainfo.aiagent.app.service.impl;
 
 
-import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
@@ -11,6 +11,7 @@ import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.document.Document;
@@ -99,7 +100,7 @@ public class V2ChatServiceImpl implements ChatService {
 //            - 解析部分必须详细且准确，确保信息完整。
 
     @Override
-    public Flux<ChatMessageVo> chat(ConditionDTO dto) {
+    public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
 
         log.info("question: {}", dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
@@ -120,7 +121,12 @@ public class V2ChatServiceImpl implements ChatService {
 
     }
 
-    private Flux<ChatMessageVo> startRag(ConditionDTO dto, String promptTemplate) {
+    @Override
+    public Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto) {
+        return startRag(dto, dto.getPrompt());
+    }
+
+    private Flux<ChatMessageVo> startRag(ChatMessageDto dto, String promptTemplate) {
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
                         .withSimilarityThreshold(0.5)
@@ -153,6 +159,7 @@ public class V2ChatServiceImpl implements ChatService {
         List<Long> segIds = docSegService.getByBlockIds(blockIds).stream().map(StoreDocSeg::getId).collect(Collectors.toList());
 
         messageVo.setSegIdList(segIds);
+
         return chatModel.stream(prompt.getContents()).map(s -> {
             messageVo.setContent(s.replace("\n\n", "\n"));
             return messageVo;

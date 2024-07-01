@@ -50,7 +50,7 @@ public class FeedbackVo implements Serializable {
      * 状态，0：待解决，1：已解决
      */
     @ExcelProperty(value = "状态，0：待解决，1：已解决")
-    private Long status;
+    private Integer status;
 
     /**
      * 描述
@@ -77,6 +77,9 @@ public class FeedbackVo implements Serializable {
     private Long docId;
 
     private String segIds;
+
+
+    private Long promptId;
 
 
 }

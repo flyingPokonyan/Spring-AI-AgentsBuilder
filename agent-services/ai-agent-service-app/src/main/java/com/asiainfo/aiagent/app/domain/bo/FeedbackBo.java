@@ -42,8 +42,7 @@ public class FeedbackBo extends BaseEntity {
      * 状态，0：待解决，1：已解决
      */
     @NotNull(message = "状态，0：待解决，1：已解决不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long status;
-
+    private Integer status;
     /**
      * 描述
      */
@@ -71,6 +70,9 @@ public class FeedbackBo extends BaseEntity {
 
     @NotBlank(message = "文档段id不能为空", groups = { AddGroup.class})
     private String segIds;
+
+
+    private Long promptId;
 
 
 }

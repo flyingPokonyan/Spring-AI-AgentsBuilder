@@ -41,7 +41,7 @@ public class Feedback extends BaseEntity {
     /**
      * 状态，0：待解决，1：已解决
      */
-    private Long status;
+    private Integer status;
 
     /**
      * 描述
@@ -65,6 +65,8 @@ public class Feedback extends BaseEntity {
 
 
     private String segIds;
+
+    private Long promptId;
 
 
 }

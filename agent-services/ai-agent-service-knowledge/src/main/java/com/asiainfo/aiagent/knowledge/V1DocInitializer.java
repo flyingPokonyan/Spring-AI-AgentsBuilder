@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.main;
+package com.asiainfo.aiagent.knowledge;
 
 import cn.hutool.core.io.FileUtil;
 import com.asiainfo.aiagent.knowledge.spliter.MDSplitter;

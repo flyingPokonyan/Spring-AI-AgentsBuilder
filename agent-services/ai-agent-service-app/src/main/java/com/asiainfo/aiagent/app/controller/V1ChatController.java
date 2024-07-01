@@ -1,12 +1,10 @@
-package com.asiainfo.aiagent.main.controller;
+package com.asiainfo.aiagent.app.controller;
 
 
-import cn.hutool.json.JSONUtil;
-import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
-import com.asiainfo.aiagent.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -23,12 +21,11 @@ public class V1ChatController {
     private final ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @PostMapping("/message")
-    public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ConditionDTO dto) {
+    public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ChatMessageDto dto) {
 
-        return v1ChatService.chat(dto)
+        return v1ChatService.streamChat(dto)
                 .map(res->  ServerSentEvent.<ChatMessageVo>builder()
-                        .data(ChatMessageVo.builder()
-                                .content(res).build())
+                        .data(res)
                         .build()
                 )
                 //发生异常时发送空对象

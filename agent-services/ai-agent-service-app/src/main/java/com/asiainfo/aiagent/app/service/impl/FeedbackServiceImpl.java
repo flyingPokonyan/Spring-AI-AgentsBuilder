@@ -1,24 +1,36 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.app.domain.dto.ResolveDto;
+import com.asiainfo.aiagent.common.core.enums.OptimizeType;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
+import com.asiainfo.aiagent.prompt.domain.PromptTemplate;
+import com.asiainfo.aiagent.prompt.mapper.PromptTemplateMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.bo.FeedbackBo;
 import com.asiainfo.aiagent.app.domain.vo.FeedbackVo;
 import com.asiainfo.aiagent.app.domain.Feedback;
 import com.asiainfo.aiagent.app.mapper.FeedbackMapper;
 import com.asiainfo.aiagent.app.service.IFeedbackService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
+
+import static com.asiainfo.aiagent.common.core.enums.OptimizeType.PROMPT;
 
 /**
  * 反馈Service业务层处理
@@ -31,6 +43,12 @@ import java.util.Collection;
 public class FeedbackServiceImpl implements IFeedbackService {
 
     private final FeedbackMapper baseMapper;
+
+    private final VectorStore vectorStore;
+
+    private final StoreDocSegMapper docSegMapper;
+
+    private final PromptTemplateMapper promptTemplateMapper;
 
     /**
      * 查询反馈
@@ -78,6 +96,7 @@ public class FeedbackServiceImpl implements IFeedbackService {
     @Override
     public Boolean insertByBo(FeedbackBo bo) {
         Feedback add = MapstructUtils.convert(bo, Feedback.class);
+        add.setStatus(0);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -116,11 +135,33 @@ public class FeedbackServiceImpl implements IFeedbackService {
 
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void resolve(ResolveDto dto) {
-        // todo LLM优化
+        Feedback feedback = baseMapper.selectById(dto.getFeedbackId());
+        Assert.notNull(feedback);
+        if (PROMPT.getKey().equals(dto.getStrategy())){
+            Assert.notEmpty(dto.getPrompt());
+            PromptTemplate promptTemplate = new PromptTemplate();
+            promptTemplate.setId(feedback.getPromptId());
+            promptTemplate.setContent(dto.getPrompt());
+            promptTemplateMapper.updateById(promptTemplate);
 
-        // todo 重新向量化知识块
+            feedback.setStatus(1);
 
-        // todo 更新反馈状态
+            baseMapper.updateById(feedback);
+            return;
+        } else {
+            throw new ServiceException("暂不支持此策略: " + dto.getStrategy());
+        }
+
+
+        // 重新向量化知识块
+//        List<String> segIdList = List.of(feedback.getSegIds().split(","));
+//
+//        List<String> blockIdList = docSegMapper.selectBatchIds(segIdList).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
+//
+//
+//
+//        // todo 更新反馈状态
     }
 }

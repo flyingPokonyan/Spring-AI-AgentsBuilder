@@ -69,4 +69,8 @@ public class FeedbackBo extends BaseEntity {
     private Long docId;
 
 
+    @NotBlank(message = "文档段id不能为空", groups = { AddGroup.class})
+    private String segIds;
+
+
 }

@@ -76,5 +76,7 @@ public class FeedbackVo implements Serializable {
     @ExcelProperty(value = "文档id")
     private Long docId;
 
+    private String segIds;
+
 
 }

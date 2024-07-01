@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.app.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.app.domain.dto.ResolveDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -35,6 +36,16 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 public class FeedbackController extends BaseController {
 
     private final IFeedbackService feedbackService;
+
+    @PostMapping("/resolve")
+//    @SaCheckPermission("app:feedback:edit")
+    public R<Void> resolve(@RequestBody ResolveDto dto) {
+        feedbackService.resolve(dto);
+        return R.ok();
+    }
+
+
+
 
     /**
      * 查询反馈列表

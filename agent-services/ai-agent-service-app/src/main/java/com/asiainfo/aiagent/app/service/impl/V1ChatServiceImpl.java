@@ -6,6 +6,7 @@ import com.asiainfo.aiagent.app.constants.AlarmConts;
 
 import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
 import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
+import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.message.AiMessage;
@@ -93,7 +94,7 @@ public class V1ChatServiceImpl implements ChatService {
     }
 
     @Override
-    public Flux<String> chat(ConditionDTO dto) {
+    public Flux<ChatMessageVo> chat(ConditionDTO dto) {
 
 //        double similarity = Similarity.phraseSimilarity(AlarmConts.ALARM_DEMO, dto.getQuestion());
 
@@ -160,10 +161,14 @@ public class V1ChatServiceImpl implements ChatService {
 
         AiMessage content = chatLanguageModel.generate(prompt.toUserMessage()).content();
         String answer = content.text();
-        if(answer.contains("没有在知识库")){
-            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
-        }
-        return Flux.just(answer);
+//        if(answer.contains("没有在知识库")){
+//            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
+//        }
+
+        return Flux.just(answer).map(s->{
+           return ChatMessageVo.builder()
+                    .content(s.replace("\n\n","\n")).build();
+        });
 //        return content.text();
     }
 

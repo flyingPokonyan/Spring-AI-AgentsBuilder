@@ -33,8 +33,7 @@ public class V2ChatController {
     @PostMapping(value = "/message",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ConditionDTO dto) {
         return v2ChatService.chat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
-                        .data(ChatMessageVo.builder()
-                                .content(res.replace("\n\n","\n")).build())
+                        .data(res)
                         .build()
                 )
                 //发生异常时发送空对象

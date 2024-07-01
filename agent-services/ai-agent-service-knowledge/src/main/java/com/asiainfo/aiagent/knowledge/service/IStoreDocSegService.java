@@ -49,4 +49,6 @@ public interface IStoreDocSegService extends IService<StoreDocSeg> {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean deleteByDocId(Collection<Long> ids);
+
+    List<StoreDocSeg> getByBlockIds(List<String> blockIds);
 }

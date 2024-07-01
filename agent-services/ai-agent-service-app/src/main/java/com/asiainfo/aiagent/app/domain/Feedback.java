@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 反馈对象 app_feedback
@@ -61,6 +62,9 @@ public class Feedback extends BaseEntity {
      * 文档id
      */
     private Long docId;
+
+
+    private String segIds;
 
 
 }

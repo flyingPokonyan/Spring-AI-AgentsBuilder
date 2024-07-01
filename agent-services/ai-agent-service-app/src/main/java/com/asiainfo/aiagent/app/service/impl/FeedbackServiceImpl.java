@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import com.asiainfo.aiagent.app.domain.dto.ResolveDto;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -111,5 +112,15 @@ public class FeedbackServiceImpl implements IFeedbackService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+
+    @Override
+    public void resolve(ResolveDto dto) {
+        // todo LLM优化
+
+        // todo 重新向量化知识块
+
+        // todo 更新反馈状态
     }
 }

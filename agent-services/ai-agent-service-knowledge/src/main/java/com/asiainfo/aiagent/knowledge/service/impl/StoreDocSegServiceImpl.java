@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.validation.constraints.Max;
+import jodd.util.CollectionUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -21,7 +22,9 @@ import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -157,6 +160,15 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
 
         return baseMapper.deleteBatchIds(segIds) > 0;
+    }
+
+    @Override
+    public List<StoreDocSeg> getByBlockIds(List<String> blockIds) {
+        if (CollectionUtils.isEmpty(blockIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<StoreDocSeg>()
+                .in(StoreDocSeg::getBlockId,blockIds));
     }
 
     private List<StoreDocSeg> getByDocIds(Collection<Long> ids) {

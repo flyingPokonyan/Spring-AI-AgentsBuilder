@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.service;
 
 import com.asiainfo.aiagent.app.domain.Feedback;
+import com.asiainfo.aiagent.app.domain.dto.ResolveDto;
 import com.asiainfo.aiagent.app.domain.vo.FeedbackVo;
 import com.asiainfo.aiagent.app.domain.bo.FeedbackBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -46,4 +47,6 @@ public interface IFeedbackService {
      * 校验并批量删除反馈信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    void resolve(ResolveDto dto);
 }

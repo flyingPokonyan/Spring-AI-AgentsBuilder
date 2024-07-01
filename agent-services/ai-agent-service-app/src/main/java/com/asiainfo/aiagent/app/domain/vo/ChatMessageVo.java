@@ -1,9 +1,12 @@
 package com.asiainfo.aiagent.app.domain.vo;
 
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -14,7 +17,9 @@ public class ChatMessageVo {
 
     private String content;
 
-    private String chat_id;
+    private StoreDocVo doc;
+
+    private List<Long> segIdList;
 
     private String id;
 }

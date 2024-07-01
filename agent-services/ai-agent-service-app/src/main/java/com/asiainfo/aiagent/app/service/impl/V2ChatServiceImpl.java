@@ -2,7 +2,13 @@ package com.asiainfo.aiagent.app.service.impl;
 
 
 import com.asiainfo.aiagent.app.domain.dto.ConditionDTO;
+import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
@@ -13,11 +19,13 @@ import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
 
@@ -33,7 +41,9 @@ public class V2ChatServiceImpl implements ChatService {
 
     private final VectorStore embeddingStore;
 
+    private final StoreDocMapper storeDocMapper;
 
+    private final IStoreDocSegService docSegService;
 
 
     private static String selectPrompt = "你是一个专业的网络工程师，你精通思科和华为网络设备的各种告警信息。\n" +
@@ -59,8 +69,6 @@ public class V2ChatServiceImpl implements ChatService {
             "{data}\n" +
             "问题：\n" +
             "{question}\n";
-
-
 
 
     private static String questionClassPrompt = "你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。\n" +
@@ -91,37 +99,36 @@ public class V2ChatServiceImpl implements ChatService {
 //            - 解析部分必须详细且准确，确保信息完整。
 
     @Override
-    public Flux<String> chat(ConditionDTO dto) {
+    public Flux<ChatMessageVo> chat(ConditionDTO dto) {
 
-        log.info("question: {}",dto.getQuestion());
+        log.info("question: {}", dto.getQuestion());
 //        List<Double> embed = embeddingModel.embed(dto.getQuestion());
 
         String questionClass = classifyQuestion(dto.getQuestion());
 
-        log.info("问题归类为：{}",questionClass);
+        log.info("问题归类为：{}", questionClass);
 
-        switch (questionClass){
+        switch (questionClass) {
             case "告警意思查询或解析":
                 return startRag(dto, selectPrompt);
             case "告警处理方法":
                 return startRag(dto, dealPrompt);
             default:
-                return Flux.just("我是一个智能告警助手，只负责回答告警相关问题！");
+                return Flux.just("我是一个智能告警助手，只负责回答告警相关问题！").map(s -> ChatMessageVo.builder()
+                        .content(s.replace("\n\n", "\n")).build());
         }
-
-//        return Flux.just(questionClass);
 
     }
 
-    private Flux<String> startRag(ConditionDTO dto,String promptTemplate) {
+    private Flux<ChatMessageVo> startRag(ConditionDTO dto, String promptTemplate) {
         List<Document> documents =
                 embeddingStore.similaritySearch(SearchRequest.query(dto.getQuestion())
-                                .withSimilarityThreshold(0.5)
-                .withTopK(1));
+                        .withSimilarityThreshold(0.5)
+                        .withTopK(1));
 
 
         String information = documents.stream()
-                .map(doc->(String)doc.getMetadata().get("data"))
+                .map(doc -> (String) doc.getMetadata().get("data"))
                 .collect(joining(System.lineSeparator()));
 
         Map<String, Object> variables = new HashMap<>();
@@ -132,13 +139,24 @@ public class V2ChatServiceImpl implements ChatService {
 
         Prompt prompt = template.create(variables);
 
+        log.info("问题：{}", prompt.getContents());
 
-        log.info("问题：{}",prompt.getContents());
-//        String answer = chatModel.call(prompt.getContents());
-//        if(answer.contains("没有在知识库")){
-//            return Flux.just("没有在知识库中查找到相关信息，我是一个告警助手只负责回答告警相关问题");
-//        }
-        return chatModel.stream(prompt.getContents());
+        ChatMessageVo messageVo = new ChatMessageVo();
+        StoreDocVo doc = null;
+
+        if (!CollectionUtils.isEmpty(documents)) {
+            doc = storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(DocSplitCommon.METADATA_PARENT_DOC_ID));
+        }
+        messageVo.setDoc(doc);
+        List<String> blockIds = documents.stream().map(Document::getId).collect(Collectors.toList());
+
+        List<Long> segIds = docSegService.getByBlockIds(blockIds).stream().map(StoreDocSeg::getId).collect(Collectors.toList());
+
+        messageVo.setSegIdList(segIds);
+        return chatModel.stream(prompt.getContents()).map(s -> {
+            messageVo.setContent(s.replace("\n\n", "\n"));
+            return messageVo;
+        });
     }
 
     private String classifyQuestion(String question) {

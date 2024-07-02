@@ -1,11 +1,10 @@
 package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
-import com.asiainfo.aiagent.knowledge.spliter.MarkDownSplitter;
+import com.asiainfo.aiagent.knowledge.spliter.DefaultSplitter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -59,7 +58,7 @@ public class StoreTest {
 
 //        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
 
-            MarkDownSplitter splitter = new MarkDownSplitter();
+            DefaultSplitter splitter = new DefaultSplitter();
 
             List<Document> documents =  splitter.apply(textReader.get())
                     .stream().map(doc -> {

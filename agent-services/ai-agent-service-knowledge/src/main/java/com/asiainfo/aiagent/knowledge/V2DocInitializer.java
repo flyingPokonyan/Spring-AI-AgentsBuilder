@@ -1,8 +1,7 @@
 package com.asiainfo.aiagent.knowledge;
 
 import cn.hutool.core.io.FileUtil;
-import com.asiainfo.aiagent.knowledge.spliter.MarkDownSplitter;
-import jakarta.annotation.PostConstruct;
+import com.asiainfo.aiagent.knowledge.spliter.DefaultSplitter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +10,6 @@ import org.springframework.ai.reader.TextReader;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -51,7 +49,7 @@ public class V2DocInitializer {
 
 //        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
 
-            MarkDownSplitter splitter = new MarkDownSplitter();
+            DefaultSplitter splitter = new DefaultSplitter();
 
             List<Document> documents =  splitter.apply(textReader.get())
                     .stream().map(doc -> {

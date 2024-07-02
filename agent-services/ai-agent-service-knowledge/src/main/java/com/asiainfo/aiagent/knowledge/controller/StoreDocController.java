@@ -47,10 +47,10 @@ public class StoreDocController extends BaseController {
 
 
     @PostMapping("/split")
-    public R<List<StoreDocSegVo>> split(@RequestParam("file") MultipartFile file) {
-        return R.ok(docSplitContext.getService(FileUtil.getSuffix(file.getOriginalFilename()),
-                ()-> new ServiceException("暂不支持此文件类型"))
-                .split(new SplitDto(),file));
+    public R<List<StoreDocSegVo>> split(@Validated SplitDto dto) {
+        return R.ok(docSplitContext.getService(dto.getSplitStrategy(),
+                ()-> new ServiceException("暂不支持此拆分策略"))
+                .split(dto));
     }
 
     /**

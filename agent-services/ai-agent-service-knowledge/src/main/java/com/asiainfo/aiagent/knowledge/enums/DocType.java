@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.common.core.enums;
+package com.asiainfo.aiagent.knowledge.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

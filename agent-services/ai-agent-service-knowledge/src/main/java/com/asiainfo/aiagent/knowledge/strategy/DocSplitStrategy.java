@@ -1,9 +1,8 @@
 package com.asiainfo.aiagent.knowledge.strategy;
 
-import com.asiainfo.aiagent.common.core.enums.DocType;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
-import org.springframework.web.multipart.MultipartFile;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
 
 import java.util.List;
 
@@ -15,9 +14,9 @@ import java.util.List;
  */
 public interface DocSplitStrategy {
 
-    List<StoreDocSegVo> split(SplitDto dto, MultipartFile file);
+    List<StoreDocSegVo> split(SplitDto dto);
 
-    DocType type();
+    SplitType type();
 
 
 }

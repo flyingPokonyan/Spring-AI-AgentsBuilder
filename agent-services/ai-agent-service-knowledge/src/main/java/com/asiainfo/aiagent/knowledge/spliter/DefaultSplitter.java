@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import static com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon.DEFAULT_MAX_SEG_LENGTH;
 
 @Component
-public class MarkDownSplitter extends TextSplitter {
+public class DefaultSplitter extends TextSplitter {
 
 
     public static final String DEFAULT_SPLIT_KEY = "---";

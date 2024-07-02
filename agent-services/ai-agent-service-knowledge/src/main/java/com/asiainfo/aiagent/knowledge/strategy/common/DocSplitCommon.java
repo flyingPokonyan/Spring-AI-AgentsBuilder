@@ -26,7 +26,9 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
 
 
     @Override
-    public List<StoreDocSegVo> split(SplitDto dto, MultipartFile file) {
+    public List<StoreDocSegVo> split(SplitDto dto) {
+        MultipartFile file = dto.getFile();
+
         TextReader textReader = new TextReader(file.getResource());
         textReader.getCustomMetadata().put(METADATA_NAME,file.getName());
 

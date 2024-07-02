@@ -12,4 +12,6 @@ public interface ChatService {
     Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
 
     Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto);
+
+    Flux<ChatMessageVo> streamChat1(ChatMessageDto dto);
 }

@@ -32,10 +32,6 @@ public class PromptTemplate extends BaseEntity {
      */
     private String name;
 
-    /**
-     * 分类id
-     */
-    private String categoryId;
 
     /**
      * 内容

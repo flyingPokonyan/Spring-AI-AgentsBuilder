@@ -62,7 +62,6 @@ public class PromptTemplateServiceImpl implements IPromptTemplateService {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<PromptTemplate> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), PromptTemplate::getName, bo.getName());
-        lqw.eq(StringUtils.isNotBlank(bo.getCategoryId()), PromptTemplate::getCategoryId, bo.getCategoryId());
         lqw.eq(StringUtils.isNotBlank(bo.getContent()), PromptTemplate::getContent, bo.getContent());
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), PromptTemplate::getDescr, bo.getDescr());
         return lqw;

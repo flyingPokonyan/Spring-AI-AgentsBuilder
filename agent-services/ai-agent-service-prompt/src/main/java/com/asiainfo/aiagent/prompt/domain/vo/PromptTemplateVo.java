@@ -40,11 +40,6 @@ public class PromptTemplateVo implements Serializable {
     @ExcelProperty(value = "名称")
     private String name;
 
-    /**
-     * 分类id
-     */
-    @ExcelProperty(value = "分类id")
-    private String categoryId;
 
     /**
      * 内容

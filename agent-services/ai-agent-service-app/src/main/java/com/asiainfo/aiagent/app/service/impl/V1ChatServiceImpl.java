@@ -175,6 +175,11 @@ public class V1ChatServiceImpl implements ChatService {
         return null;
     }
 
+    @Override
+    public Flux<ChatMessageVo> streamChat1(ChatMessageDto dto) {
+        return null;
+    }
+
 
     private AlarmKeywords matchKeys(String question) {
         long start = System.currentTimeMillis();

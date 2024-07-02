@@ -32,11 +32,6 @@ public class PromptTemplateBo extends BaseEntity {
     @NotBlank(message = "名称不能为空", groups = { AddGroup.class, EditGroup.class })
     private String name;
 
-    /**
-     * 分类id
-     */
-    @NotBlank(message = "分类id不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String categoryId;
 
     /**
      * 内容

@@ -29,7 +29,7 @@ public class ChatController {
 
     @PostMapping(value = "/message",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ChatMessageDto dto) {
-        return v2ChatService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
+        return v2ChatService.streamChat1(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
                         .data(res)
                         .build()
                 )

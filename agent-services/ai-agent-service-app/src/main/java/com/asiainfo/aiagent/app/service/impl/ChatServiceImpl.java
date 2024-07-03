@@ -2,16 +2,14 @@ package com.asiainfo.aiagent.app.service.impl;
 
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
-import com.asiainfo.aiagent.app.mapper.QuestionCategoryMapper;
 import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
-import com.asiainfo.aiagent.common.core.exception.ServiceException;
+import com.asiainfo.aiagent.common.core.exception.StreamException;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
@@ -23,11 +21,9 @@ import com.asiainfo.aiagent.prompt.mapper.PromptTemplateMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.prompt.AssistantPromptTemplate;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -42,18 +38,14 @@ import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
 
-@Service("v2ChatService")
+@Service
 @RequiredArgsConstructor
 @Slf4j
-public class V2ChatServiceImpl implements ChatService {
+public class ChatServiceImpl implements ChatService {
 
     private final AppChatContext appChatContext;
 
-
     private final ChatClient chatClient;
-
-
-    private final OllamaEmbeddingModel embeddingModel;
 
     private final VectorStore embeddingStore;
 
@@ -107,6 +99,7 @@ public class V2ChatServiceImpl implements ChatService {
             "要求：\n" +
             "1.如果没有匹配到相关的分类只需回答'未知分类'\n" +
             "2.你只需回答给定已知分类的名称即可，不需要回答其他任何信息\n" +
+            "3、回答结果必须和给定分类名称全字严格匹配\n" +
             "已知分类列表：\n";
 
     @Override
@@ -114,7 +107,9 @@ public class V2ChatServiceImpl implements ChatService {
         // 获取当前应用所有问题分类
         List<QuestionCategory> categoryList = qcService.getByAppId(dto.getAppId());
 
-        Assert.notEmpty(categoryList,"当前应用暂无关联问题分类，请先添加问题分类");
+        if (CollectionUtils.isEmpty(categoryList)){
+            return Flux.just(ChatMessageVo.builder().content("当前应用暂无关联问题分类，请先添加问题分类").build());
+        }
         // 调用大模型进行问题归类
 
         QuestionCategory category = classifyQuestion(categoryList,dto.getQuestion());
@@ -125,19 +120,29 @@ public class V2ChatServiceImpl implements ChatService {
         // 根据归类名称查询数据库，获取分类对应聊天模式/以及对应提示词模版
         PromptTemplate promptTemplate = promptTemplateMapper.selectById(category.getPromptId());
 
-        Assert.notNull(promptTemplate,"当前分类未关联聊天模版，请先添加聊天模版");
+        if (promptTemplate == null){
+            return Flux.just(ChatMessageVo.builder().content("当前分类未关联聊天模版，请先添加聊天模版").build());
+        }
 
         // 执行对应模式策略
-        return appChatContext.getService(category.getChatModel(),
-                ()->new ServiceException("暂不支持"+category.getChatModel()+"聊天模式"))
-                .streamChat(ChatMessageContext.builder()
-                        .promptTemplate(promptTemplate).build());
+        try {
+            return appChatContext.getService(category.getChatModel(),
+                    ()->new StreamException("暂不支持"+category.getChatModel()+"聊天模式"))
+                    .streamChat(ChatMessageContext.builder()
+                            .promptTemplate(promptTemplate)
+                            .question(dto.getQuestion())
+                            .build());
+        } catch (StreamException e) {
+            return Flux.just(ChatMessageVo.builder().content(e.getMessage()).build());
+        }catch (Exception e){
+            return Flux.just(ChatMessageVo.builder().content("系统异常，请稍后重试").build());
+        }
     }
 
     private QuestionCategory classifyQuestion(List<QuestionCategory> categoryList, String question) {
-        String categoryNameList =  "\n- " + categoryList.stream().map(QuestionCategory::getName).collect(joining("\n- "));
+        String categoryNameList =  "- " + categoryList.stream().map(QuestionCategory::getName).collect(joining("\n- "));
 
-        log.info("开始问题归类==========》");
+        log.info("开始问题归类=====分类列表：{}",categoryNameList);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put(ParamsConstants.QUESTION, question);
@@ -150,9 +155,9 @@ public class V2ChatServiceImpl implements ChatService {
                 .system(prompt.getContents())
                 .call().content();
 
-        log.info("问题：{}归类为：{}",question,categoryName);
+        log.info("问题：{} 归类为：{}",question,categoryName);
 
-        return CollectionUtil.findOne(categoryList, category -> category.getName().equals(categoryName));
+        return CollectionUtil.findOne(categoryList, category -> categoryName.contains(category.getName()));
     }
 
 

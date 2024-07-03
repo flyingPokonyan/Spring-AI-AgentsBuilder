@@ -25,7 +25,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <hutool.version>5.8.22</hutool.version>
         <spring.cloud.version>2023.0.1.0</spring.cloud.version>
-        <langchain.version>0.31.0</langchain.version>
+
         <spring-ai.version>1.0.0-M1</spring-ai.version>
         <easy-excel.version>3.3.3</easy-excel.version>
         <spring-boot.mybatis>3.0.3</spring-boot.mybatis>
@@ -257,29 +257,6 @@
                 <version>${okhttp.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-easy-rag</artifactId>
-                <version>${langchain.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-zhipu-ai</artifactId>
-                <version>${langchain.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-dashscope</artifactId>
-                <version>${langchain.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>dev.langchain4j</groupId>
-                <artifactId>langchain4j-core</artifactId>
-                <version>${langchain.version}</version>
-            </dependency>
 
         </dependencies>
 

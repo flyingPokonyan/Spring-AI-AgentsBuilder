@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.common.core.support.strategy;
 
 import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
+import com.asiainfo.aiagent.common.core.exception.StreamException;
 
 import java.util.List;
 import java.util.Locale;
@@ -32,7 +33,7 @@ public abstract class StrategyServiceContext<Service> {
      * @param exceptionSupplier 自定义异常信息
      * @return
      */
-    public Service getService(String key, Supplier<ServiceException> exceptionSupplier) {
+    public Service getService(String key, Supplier<RuntimeException> exceptionSupplier) {
         for (Service service : serviceList) {
             String serviceTypeKey = this.serviceKey().apply(service);
             Assert.notEmpty(serviceTypeKey, exceptionSupplier);
@@ -45,5 +46,7 @@ public abstract class StrategyServiceContext<Service> {
         }
         return null;
     }
+
+
 
 }

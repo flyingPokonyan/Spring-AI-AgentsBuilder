@@ -67,7 +67,7 @@ spring.data:
     # 密码(如没有密码请注释掉)
     password: as1a1nf0@
     # 连接超时时间
-    timeout: 10s
+    timeout: 30s
     # 是否开启ssl
     ssl.enabled: false
 

@@ -3,7 +3,6 @@ package com.asiainfo.aiagent.main;
 import cn.hutool.core.io.FileUtil;
 import com.alibaba.excel.EasyExcel;
 import com.asiainfo.aiagent.app.domain.dto.AlarmKeywords;
-import dev.langchain4j.model.chat.ChatLanguageModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -29,8 +28,7 @@ class AiAgentApplicationTests {
     @Autowired
     private OllamaEmbeddingModel embeddingModel;
 
-    @Autowired
-    private  ChatLanguageModel chatLanguageModel;
+
 
     @Test
     void testChat() throws IOException {
@@ -64,9 +62,6 @@ class AiAgentApplicationTests {
 //        });
 
 
-        String generate = chatLanguageModel.generate(prompt + "Jun 12 10:16:38 219.158.2.62 Jun 12 2024 02:15:32.713 r1-a-fjxm-1 %%01ISIS/2/isisAdjacencyChange_active(l):CID=0x808907db-alarmID=0x0001009e;ISIS adjacency state change. (SysInstance=86, SysLevel=2, CircIndex=52, CircIfIndex=340, LspId=2191.5800.2122.00.00, AdjState=2, IfIndex=340, IfName=100GE2/13/1/1, Reason=Peer router reason, SubReason=During three-way handshake, the received Hello packet did not contain the local system ID)，这条告警是什么意思？");
-
-        System.out.println(generate);
     }
 
 

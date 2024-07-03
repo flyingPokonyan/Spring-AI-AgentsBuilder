@@ -24,6 +24,12 @@
 
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-satoken</artifactId>
+            <version>0.0.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-json</artifactId>
             <version>${revision}</version>
         </dependency>

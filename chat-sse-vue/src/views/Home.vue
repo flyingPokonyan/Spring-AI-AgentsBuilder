@@ -115,14 +115,16 @@ const messages = ref([
         //this.eventSource = new EventSource('http://127.0.0.1:8080/completions?messages='+this.inputText);
         const controller = new AbortController()
         const signal = controller.signal
-        eventSource.value = new fetchEventSource('http://localhost:9999/v2/chat/message',
+        eventSource.value = new fetchEventSource('http://localhost:9999/app/chat/message',
         {
           method: 'POST',
         headers: {
           "Content-Type": 'application/json',
         },
         body: JSON.stringify({
-          question: inputText.value
+          question: inputText.value,
+          appId: 1,
+          sessionId: 1
         }),
         onmessage(msg) {
           console.log('msg',msg)

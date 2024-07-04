@@ -53,4 +53,7 @@ public class StoreDoc extends BaseEntity {
     private String descr;
 
 
+    private Long knowledgeId;
+
+
 }

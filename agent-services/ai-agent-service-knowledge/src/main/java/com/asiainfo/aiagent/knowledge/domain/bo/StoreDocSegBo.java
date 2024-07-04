@@ -67,5 +67,5 @@ public class StoreDocSegBo extends BaseEntity {
     @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
     private String remark;
 
-
+    private Long knowledgeId;
 }

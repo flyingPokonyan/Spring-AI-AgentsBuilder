@@ -65,4 +65,5 @@ public class StoreDocVo implements Serializable {
     private String descr;
 
 
+    private Long knowledgeId;
 }

@@ -65,4 +65,6 @@ public class StoreDocBo extends BaseEntity {
     private List<StoreDocSeg> segList;
 
 
+    private Long knowledgeId;
+
 }

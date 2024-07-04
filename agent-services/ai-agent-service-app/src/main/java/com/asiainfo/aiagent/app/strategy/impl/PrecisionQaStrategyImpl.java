@@ -7,10 +7,12 @@ import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -26,8 +28,9 @@ import java.util.Map;
 @Slf4j
 public class PrecisionQaStrategyImpl extends PrecisionStrategyCommon {
 
-    public PrecisionQaStrategyImpl(ChatClient chatClient, VectorStore vectorStore, StoreDocMapper storeDocMapper, IStoreDocSegService docSegService) {
-        super(chatClient, vectorStore, storeDocMapper, docSegService);
+
+    public PrecisionQaStrategyImpl(ChatClient chatClient, VectorStore vectorStore, StoreDocMapper storeDocMapper, IStoreDocSegService docSegService, OllamaChatProperties properties, ThreadPoolTaskExecutor taskExecutor) {
+        super(chatClient, vectorStore, storeDocMapper, docSegService, properties, taskExecutor);
     }
 
     @Override

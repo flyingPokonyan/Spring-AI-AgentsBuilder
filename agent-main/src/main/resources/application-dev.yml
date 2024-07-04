@@ -54,7 +54,27 @@ spring:
         connectionTestQuery: SELECT 1
         # 多久检查一次连接的活性
         keepaliveTime: 30000
-
+  ai:
+    ollama:
+      chat:
+        options:
+          model: qwen2
+          temperature: 0.0
+      embedding:
+        options:
+          model: milkey/gte:large-zh-f16
+      #          model: smartcreation/bge-large-zh-v1.5
+      base-url: http://10.1.249.65:11434
+#      base-url: http://10.1.249.65:11434
+      readTimeout: 36000000
+      connectTimeout: 36000000
+    vectorstore:
+      chroma:
+        client:
+          host: http://10.1.249.198
+          port: 8000
+        store:
+          collection-name: alarm-knowledge-test1
 --- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)
 spring.data:
   redis:
@@ -114,3 +134,6 @@ mail:
   timeout: 0
   # Socket连接超时值，单位毫秒，缺省值不超时
   connectionTimeout: 0
+ai:
+  agent:
+    docPath: /data/aiagent/doc

@@ -4,6 +4,8 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -14,6 +16,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.domain.StoreKnowledge;
 import com.asiainfo.aiagent.knowledge.mapper.StoreKnowledgeMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +33,8 @@ import java.util.Collection;
 public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
     private final StoreKnowledgeMapper baseMapper;
+
+    private final IStoreDocService storeDocService;
 
     /**
      * 查询知识库
@@ -71,6 +76,7 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
      * 新增知识库
      */
     @Override
+    @Transactional
     public Boolean insertByBo(StoreKnowledgeBo bo) {
         StoreKnowledge add = MapstructUtils.convert(bo, StoreKnowledge.class);
         validEntityBeforeSave(add);
@@ -78,7 +84,14 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+
+        bo.getDocuments().forEach(doc -> {
+            doc.setKnowledgeId(add.getId());
+            doc.setType(bo.getDocType());
+        });
+        // 添加文档与文档段
+
+        return storeDocService.insertBatchByBo(bo.getDocuments());
     }
 
     /**
@@ -102,10 +115,15 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
      * 批量删除知识库
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除文档和文档块
+
+        storeDocService.deletByKnowledgeIds(ids);
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 }

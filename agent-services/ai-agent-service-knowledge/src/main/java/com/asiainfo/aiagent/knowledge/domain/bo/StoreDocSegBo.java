@@ -40,7 +40,6 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 字符数
      */
-    @NotNull(message = "字符数不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long charCount;
 
     /**
@@ -58,7 +57,6 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 是否启用
      */
-    @NotNull(message = "是否启用不能为空", groups = { AddGroup.class, EditGroup.class })
     private Integer enabled;
 
     /**
@@ -68,4 +66,11 @@ public class StoreDocSegBo extends BaseEntity {
     private String remark;
 
     private Long knowledgeId;
+
+    /**
+     * qa: 问答对
+     * text：普通文本
+     */
+    @NotBlank(message = "文档类型不能为空", groups = { AddGroup.class, EditGroup.class })
+    private String docType;
 }

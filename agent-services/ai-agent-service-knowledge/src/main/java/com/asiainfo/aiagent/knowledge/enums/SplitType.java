@@ -9,7 +9,7 @@ public enum SplitType {
 
     SMART("smart","智能拆分"),
 
-    DEFAULT("default","默认标准格式拆分"),
+    DEFAULT_QA("qa","问答标准格式拆分"),
 
     CUSTOMIZE("customize","自定义拆分");
 

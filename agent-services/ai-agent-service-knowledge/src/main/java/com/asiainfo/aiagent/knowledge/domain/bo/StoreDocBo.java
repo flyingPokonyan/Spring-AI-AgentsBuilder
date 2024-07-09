@@ -6,8 +6,7 @@ import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import io.github.linpeilie.annotations.AutoMapper;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 import jakarta.validation.constraints.*;
 
 import java.util.List;
@@ -21,6 +20,9 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = StoreDoc.class, reverseConvertGenerate = false)
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class StoreDocBo extends BaseEntity {
 
     /**
@@ -38,13 +40,11 @@ public class StoreDocBo extends BaseEntity {
     /**
      * 文档状态
      */
-    @NotNull(message = "文档状态不能为空", groups = { AddGroup.class, EditGroup.class })
     private Integer status;
 
     /**
      * 启用状态，1：启用，0：禁用
      */
-    @NotNull(message = "启用状态，1：启用，0：禁用不能为空", groups = { AddGroup.class, EditGroup.class })
     private Integer enabled;
 
     /**
@@ -56,15 +56,21 @@ public class StoreDocBo extends BaseEntity {
     /**
      * 描述
      */
-    @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String descr;
 
 
     @NotNull(message = "文本段不能为空", groups = { AddGroup.class })
     @NotEmpty(message = "文本段不能为空", groups = { AddGroup.class })
-    private List<StoreDocSeg> segList;
+    private List<StoreDocSegBo> segList;
 
 
     private Long knowledgeId;
+
+
+    /**
+     * qa: 问答对
+     * text: 文本
+     */
+    private String type;
 
 }

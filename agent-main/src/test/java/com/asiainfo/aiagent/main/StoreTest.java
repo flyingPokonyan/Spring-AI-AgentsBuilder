@@ -1,7 +1,7 @@
 package com.asiainfo.aiagent.main;
 
 import cn.hutool.core.io.FileUtil;
-import com.asiainfo.aiagent.knowledge.spliter.DefaultSplitter;
+import com.asiainfo.aiagent.knowledge.spliter.QaDefaultSplitter;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,7 @@ import org.springframework.core.io.Resource;
 
 import java.io.File;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @SpringBootTest
@@ -34,6 +35,16 @@ public class StoreTest {
 //    private Integer maxSegmentSize;
 
     private Resource dealmethod;
+
+
+    @Test
+    public void testMilvus(){
+        Optional<Boolean> delete = embeddingStore.delete(List.of("e7114833-20d0-4c1f-8c5b-c9b1e9f01425"));
+
+        delete.orElseThrow(()->new RuntimeException("删除失败"));
+
+
+    }
 
     @Test
     public void testTongyi(){
@@ -58,7 +69,7 @@ public class StoreTest {
 
 //        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
 
-            DefaultSplitter splitter = new DefaultSplitter();
+            QaDefaultSplitter splitter = new QaDefaultSplitter();
 
             List<Document> documents =  splitter.apply(textReader.get())
                     .stream().map(doc -> {

@@ -51,4 +51,6 @@ public interface IStoreDocSegService extends IService<StoreDocSeg> {
     Boolean deleteByDocId(Collection<Long> ids);
 
     List<StoreDocSeg> getByBlockIds(List<String> blockIds);
+
+    Boolean insertBatchByBo(List<StoreDocSegBo> segBoList);
 }

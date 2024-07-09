@@ -3,15 +3,12 @@ package com.asiainfo.aiagent.knowledge.domain.vo;
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -66,4 +63,6 @@ public class StoreDocVo implements Serializable {
 
 
     private Long knowledgeId;
+
+    private List<StoreDocSegVo> documents;
 }

@@ -1,23 +1,23 @@
 package com.asiainfo.aiagent.knowledge.domain.dto;
 
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Data
 public class SplitDto {
 
     @NotNull(message = "文档文件不能为空")
-    private MultipartFile file;
+    private List<MultipartFile> file;
 
     /**
      * smart: 智能分段
      * customize：自定义
-     * default: 默认标准拆分
+     * qa: 问答对
      */
-    @NotBlank(message = "分段策略不能为空")
     private String splitStrategy;
 
     /**
@@ -29,6 +29,11 @@ public class SplitDto {
      * 最大段大小，splitType自定义时必传
      */
     private Integer segLength;
+
+    /**
+     * 设置分段标题为关联问题
+     */
+    private boolean segTitleAsQuestion;
 
     /**
      * 是否自动清洗

@@ -11,17 +11,17 @@ import java.util.stream.Collectors;
 import static com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon.DEFAULT_MAX_SEG_LENGTH;
 
 @Component
-public class DefaultSplitter extends TextSplitter {
+public class QaDefaultSplitter extends TextSplitter {
 
 
     public static final String DEFAULT_SPLIT_KEY = "---";
 
     @Override
     protected List<String> splitText(String text) {
-        text.replace("\n\n","\n");
-
-        text.replace("\r\n","\n");
-
+        text =  text.replace("\r","\n")
+                .replace("\r\n","\n")
+                .replace("\n\n","\n")
+                .replace("\0","");
         validFormat(text);
         return Arrays.stream(text.split(DEFAULT_SPLIT_KEY))
                 .collect(Collectors.toList());

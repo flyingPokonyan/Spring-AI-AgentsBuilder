@@ -5,6 +5,9 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -21,9 +24,12 @@ import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 知识库文档Service业务层处理
@@ -38,8 +44,6 @@ public class StoreDocServiceImpl implements IStoreDocService {
     private final StoreDocMapper baseMapper;
 
     private final IStoreDocSegService storeDocSegService;
-
-    private final VectorStore vectorStore;
 
     /**
      * 查询知识库文档
@@ -78,6 +82,40 @@ public class StoreDocServiceImpl implements IStoreDocService {
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), StoreDoc::getDescr, bo.getDescr());
         return lqw;
     }
+    @Override
+    @Transactional
+    public Boolean insertBatchByBo(List<StoreDocBo> docList) {
+        List<StoreDoc> list = docList.stream().map(docBo -> MapstructUtils.convert(docBo, StoreDoc.class)).collect(Collectors.toList());
+
+        list.forEach(doc->{
+            doc.setEnabled(EnableStatus.ENABLE.getCode());
+            doc.setStatus(EnableStatus.ENABLE.getCode());
+        });
+
+        boolean save = baseMapper.insertBatch(list);
+
+        List<StoreDocSegBo> segList = new ArrayList<>();
+
+        if (save){
+            for (int i = 0; i < docList.size(); i++) {
+                Long id = list.get(i).getId();
+                String docType = docList.get(i).getType();
+                Long knowledgeId = docList.get(i).getKnowledgeId();
+                docList.get(i).setId(id);
+                docList.get(i).getSegList().forEach(seg->{
+                    seg.setDocId(id);
+                    seg.setDocType(docType);
+                    seg.setKnowledgeId(knowledgeId);
+                });
+
+                segList.addAll(docList.get(i).getSegList());
+            }
+        }
+
+        return storeDocSegService.insertBatchByBo(segList);
+    }
+
+
 
     /**
      * 新增知识库文档
@@ -87,6 +125,8 @@ public class StoreDocServiceImpl implements IStoreDocService {
     public Boolean insertByBo(StoreDocBo bo) {
         StoreDoc add = MapstructUtils.convert(bo, StoreDoc.class);
         validEntityBeforeSave(add);
+        add.setEnabled(EnableStatus.ENABLE.getCode());
+        add.setStatus(EnableStatus.ENABLE.getCode());
 
         // 存储文档
         boolean flag = baseMapper.insert(add) > 0;
@@ -94,17 +134,14 @@ public class StoreDocServiceImpl implements IStoreDocService {
             bo.setId(add.getId());
         }
 
-        // 存储到向量库
-        vectorStore.add(DocUtil.storeDocSeg2Documents(bo.getSegList(),bo.getId()));
-
-        // 默认值
+        // 存储文档分段与向量
         bo.getSegList().forEach(item->{
             item.setDocId(bo.getId());
-            item.setEnabled(EnableStatus.ENABLE.getCode());
+            item.setDocType(bo.getType());
+            item.setKnowledgeId(bo.getKnowledgeId());
         });
 
-
-        return flag && storeDocSegService.saveBatch(bo.getSegList());
+        return storeDocSegService.insertBatchByBo(bo.getSegList());
     }
 
     /**
@@ -124,6 +161,21 @@ public class StoreDocServiceImpl implements IStoreDocService {
         //TODO 做一些数据校验,如唯一约束
     }
 
+    @Override
+    @Transactional
+    public Boolean deletByKnowledgeIds(Collection<Long> konwledgeIds) {
+
+        List<Long> docIds = getByKnowledgeIds(konwledgeIds).stream().map(StoreDoc::getId).collect(Collectors.toList());
+
+
+        return deleteWithValidByIds(docIds,true);
+    }
+
+    private List<StoreDoc> getByKnowledgeIds(Collection<Long> konwledgeIds) {
+        return baseMapper.selectList(new LambdaQueryWrapper<StoreDoc>()
+                .in(StoreDoc::getKnowledgeId,konwledgeIds));
+    }
+
     /**
      * 批量删除知识库文档
      */
@@ -138,4 +190,6 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+
 }

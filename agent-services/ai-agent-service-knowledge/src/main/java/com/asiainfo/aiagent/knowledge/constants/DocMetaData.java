@@ -1,0 +1,18 @@
+package com.asiainfo.aiagent.knowledge.constants;
+
+public class DocMetaData {
+
+    public static final String METADATA_DOC_NAME = "doc_name";
+
+    public static final String METADATA_TITLE = "title";
+
+    public static final String METADATA_TIME = "time";
+
+    public static final String METADATA_PARENT_DOC_ID = "doc_id";
+
+    public static final String METADATA_KNOWLEDGE_ID = "knowledge_id";
+
+    public static final String METADATA_TYPE = "type";
+
+    public static final String METADATA_CONTENT = "content";
+}

@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.asiainfo.aiagent.knowledge.constants.DocMetaData.METADATA_PARENT_DOC_ID;
 import static java.util.stream.Collectors.joining;
 
 @Service
@@ -215,7 +216,7 @@ public class ChatServiceImpl implements ChatService {
 
         // todo 异步查询
         if (!CollectionUtils.isEmpty(documents)) {
-            doc = storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(DocSplitCommon.METADATA_PARENT_DOC_ID));
+            doc = storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(METADATA_PARENT_DOC_ID));
         }
         messageVo.setDoc(doc);
         List<String> blockIds = documents.stream().map(Document::getId).collect(Collectors.toList());

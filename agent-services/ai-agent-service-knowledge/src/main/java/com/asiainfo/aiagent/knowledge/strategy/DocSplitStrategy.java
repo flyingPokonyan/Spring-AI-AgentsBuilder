@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.knowledge.strategy;
 
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import java.util.List;
  */
 public interface DocSplitStrategy {
 
-    List<StoreDocSegVo> split(SplitDto dto);
+    List<StoreDocVo> split(SplitDto dto);
 
     SplitType type();
 

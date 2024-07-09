@@ -46,8 +46,14 @@ public class StoreDocController extends BaseController {
     private final DocSplitContext docSplitContext;
 
 
+    /**
+     * 文档拆分
+     *
+     * @param dto dto
+     * @return {@link R}<{@link List}<{@link StoreDocSegVo}>>
+     */
     @PostMapping("/split")
-    public R<List<StoreDocSegVo>> split(@Validated SplitDto dto) {
+    public R<List<StoreDocVo>> split(@Validated SplitDto dto) {
         return R.ok(docSplitContext.getService(dto.getSplitStrategy(),
                 ()-> new ServiceException("暂不支持此拆分策略"))
                 .split(dto));

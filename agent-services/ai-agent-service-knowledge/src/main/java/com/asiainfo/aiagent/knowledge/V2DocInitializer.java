@@ -1,7 +1,7 @@
 package com.asiainfo.aiagent.knowledge;
 
 import cn.hutool.core.io.FileUtil;
-import com.asiainfo.aiagent.knowledge.spliter.DefaultSplitter;
+import com.asiainfo.aiagent.knowledge.spliter.QaDefaultSplitter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +49,7 @@ public class V2DocInitializer {
 
 //        TokenTextSplitter splitter = new TokenTextSplitter(500,200,5,1000,true);
 
-            DefaultSplitter splitter = new DefaultSplitter();
+            QaDefaultSplitter splitter = new QaDefaultSplitter();
 
             List<Document> documents =  splitter.apply(textReader.get())
                     .stream().map(doc -> {

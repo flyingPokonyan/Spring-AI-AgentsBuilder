@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static com.asiainfo.aiagent.knowledge.constants.DocMetaData.METADATA_PARENT_DOC_ID;
 import static java.util.stream.Collectors.joining;
 
 @RequiredArgsConstructor
@@ -63,7 +64,7 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
 
         CompletableFuture<StoreDocVo> docFuture = CompletableFuture.supplyAsync(() -> {
             if (!CollectionUtils.isEmpty(documents)) {
-                return storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(DocSplitCommon.METADATA_PARENT_DOC_ID));
+                return storeDocMapper.selectVoById((Long) documents.get(0).getMetadata().get(METADATA_PARENT_DOC_ID));
             }
             return null;
         }, taskExecutor);

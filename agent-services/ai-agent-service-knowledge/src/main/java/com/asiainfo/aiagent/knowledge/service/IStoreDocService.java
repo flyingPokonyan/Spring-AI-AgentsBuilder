@@ -46,4 +46,8 @@ public interface IStoreDocService {
      * 校验并批量删除知识库文档信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean insertBatchByBo(List<StoreDocBo> docList);
+
+    Boolean deletByKnowledgeIds(Collection<Long> konwledgeIds);
 }

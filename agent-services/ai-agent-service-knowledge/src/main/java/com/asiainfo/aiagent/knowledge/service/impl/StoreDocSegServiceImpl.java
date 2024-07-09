@@ -1,6 +1,8 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
 import cn.hutool.core.lang.Assert;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -24,10 +26,7 @@ import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -83,6 +82,29 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         return lqw;
     }
 
+
+    @Override
+    @Transactional
+    public Boolean insertBatchByBo(List<StoreDocSegBo> segBoList) {
+
+        segBoList.forEach(seg->{
+            seg.setBlockId(UUID.randomUUID().toString());
+        });
+
+        // 存储到向量库
+        vectorStore.add(DocUtil.storeDocSeg2Documents(segBoList));
+
+        List<StoreDocSeg> segList = segBoList.stream()
+                .map(bo -> {
+                    StoreDocSeg docSeg = MapstructUtils.convert(bo, StoreDocSeg.class);
+                    docSeg.setEnabled(EnableStatus.ENABLE.getCode());
+                    return docSeg;
+                })
+                .collect(Collectors.toList());
+
+
+        return baseMapper.insertBatch(segList);
+    }
     /**
      * 新增文档片段
      */
@@ -92,16 +114,16 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         StoreDocSeg add = MapstructUtils.convert(bo, StoreDocSeg.class);
         validEntityBeforeSave(add);
 
-        Document document = DocUtil.createDocument(bo.getContent());
+        add.setBlockId(UUID.randomUUID().toString());
 
-        add.setBlockId(document.getId());
+        add.setEnabled(EnableStatus.ENABLE.getCode());
 
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
 
-        vectorStore.add(List.of(document));
+        vectorStore.add(DocUtil.storeDocSeg2Documents(List.of(bo)));
         return flag;
     }
 
@@ -117,9 +139,9 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         // 更新向量库文档
         if (!docSeg.getContent().equals(bo.getContent())){
             vectorStore.delete(List.of(docSeg.getBlockId()));
-            Document document = DocUtil.createDocument(bo.getContent());
-            bo.setBlockId(document.getId());
-            vectorStore.add(List.of(document));
+            bo.setBlockId(docSeg.getBlockId());
+            List<Document> documents = DocUtil.storeDocSeg2Documents(List.of(bo));
+            vectorStore.add(documents);
         }
 
         StoreDocSeg update = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -144,7 +166,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         }
         List<String> blockIds = baseMapper.selectBatchIds(ids).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
 
-        vectorStore.delete(blockIds);
+        vectorStore.delete(blockIds).orElseThrow(()->new ServiceException("删除向量信息失败"));
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
@@ -170,6 +192,8 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         return baseMapper.selectList(new LambdaQueryWrapper<StoreDocSeg>()
                 .in(StoreDocSeg::getBlockId,blockIds));
     }
+
+
 
     private List<StoreDocSeg> getByDocIds(Collection<Long> ids) {
         return baseMapper.selectList(new LambdaQueryWrapper<StoreDocSeg>().in(StoreDocSeg::getDocId, ids));

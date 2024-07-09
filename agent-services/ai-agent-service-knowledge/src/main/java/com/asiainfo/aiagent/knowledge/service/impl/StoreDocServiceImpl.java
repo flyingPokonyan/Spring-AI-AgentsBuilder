@@ -5,17 +5,12 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
-import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
-import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
-import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
@@ -29,7 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Collection;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * 知识库文档Service业务层处理
@@ -102,13 +96,13 @@ public class StoreDocServiceImpl implements IStoreDocService {
                 String docType = docList.get(i).getType();
                 Long knowledgeId = docList.get(i).getKnowledgeId();
                 docList.get(i).setId(id);
-                docList.get(i).getSegList().forEach(seg->{
+                docList.get(i).getDocuments().forEach(seg->{
                     seg.setDocId(id);
                     seg.setDocType(docType);
                     seg.setKnowledgeId(knowledgeId);
                 });
 
-                segList.addAll(docList.get(i).getSegList());
+                segList.addAll(docList.get(i).getDocuments());
             }
         }
 
@@ -135,13 +129,13 @@ public class StoreDocServiceImpl implements IStoreDocService {
         }
 
         // 存储文档分段与向量
-        bo.getSegList().forEach(item->{
+        bo.getDocuments().forEach(item->{
             item.setDocId(bo.getId());
             item.setDocType(bo.getType());
             item.setKnowledgeId(bo.getKnowledgeId());
         });
 
-        return storeDocSegService.insertBatchByBo(bo.getSegList());
+        return storeDocSegService.insertBatchByBo(bo.getDocuments());
     }
 
     /**

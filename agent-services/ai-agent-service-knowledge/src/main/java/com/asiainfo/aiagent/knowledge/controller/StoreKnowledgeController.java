@@ -79,6 +79,18 @@ public class StoreKnowledgeController extends BaseController {
         return toAjax(storeKnowledgeService.insertByBo(bo));
     }
 
+
+    /**
+     * 新增qa知识库
+     */
+    @SaCheckPermission("knowledge:knowledge:add")
+    @Log(title = "知识库", businessType = BusinessType.INSERT)
+    @PostMapping("/qa")
+    public R<Void> addQa(@Validated(AddGroup.class) StoreKnowledgeBo bo) {
+        return toAjax(storeKnowledgeService.insertQaByBo(bo));
+    }
+
+
     /**
      * 修改知识库
      */

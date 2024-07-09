@@ -1,11 +1,19 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.lang.Assert;
+import cn.hutool.json.JSONUtil;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
+import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -21,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 知识库Service业务层处理
@@ -35,6 +45,8 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
     private final StoreKnowledgeMapper baseMapper;
 
     private final IStoreDocService storeDocService;
+
+    private final DocSplitContext docSplitContext;
 
     /**
      * 查询知识库
@@ -94,6 +106,28 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         return storeDocService.insertBatchByBo(bo.getDocuments());
     }
 
+    @Override
+    @Transactional
+    public Boolean insertQaByBo(StoreKnowledgeBo bo) {
+        Assert.notEmpty(bo.getFile(),"文件不能为空");
+
+        List<StoreDocBo> docList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
+                        () -> new ServiceException("暂不支持此拆分策略"))
+                .split(SplitDto.builder()
+                        .file(bo.getFile())
+                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build())
+                .stream().map(item -> {
+
+                   return JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class);
+                })
+                .collect(Collectors.toList());
+
+        bo.setDocType(SplitType.DEFAULT_QA.getKey());
+        bo.setDocuments(docList);
+
+        return insertByBo(bo);
+    }
+
     /**
      * 修改知识库
      */
@@ -126,4 +160,6 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+
 }

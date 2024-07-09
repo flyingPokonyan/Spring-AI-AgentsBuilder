@@ -4,7 +4,6 @@ import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
-import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.*;
 import jakarta.validation.constraints.*;
@@ -61,7 +60,7 @@ public class StoreDocBo extends BaseEntity {
 
     @NotNull(message = "文本段不能为空", groups = { AddGroup.class })
     @NotEmpty(message = "文本段不能为空", groups = { AddGroup.class })
-    private List<StoreDocSegBo> segList;
+    private List<StoreDocSegBo> documents;
 
 
     private Long knowledgeId;

@@ -10,6 +10,7 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -42,6 +43,9 @@ public class StoreKnowledgeBo extends BaseEntity {
     @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String descr;
 
+
+    private List<MultipartFile> file;
+
     /**
      * 类型
      */
@@ -52,13 +56,9 @@ public class StoreKnowledgeBo extends BaseEntity {
      * qa: 问答对
      * text：普通文档
      */
-    @NotBlank(message = "文档类型不能为空", groups = { AddGroup.class})
     private String docType;
 
 
-    @NotNull(message = "文档不能为空", groups = { AddGroup.class })
-    @NotEmpty(message = "文档不能为空", groups = { AddGroup.class })
     private List<StoreDocBo> documents;
-
 
 }

@@ -30,7 +30,7 @@
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-satoken</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
 
         <dependency>

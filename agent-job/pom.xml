@@ -5,7 +5,7 @@
     <parent>
         <artifactId>AI-Agent</artifactId>
         <groupId>com.asiainfo</groupId>
-        <version>0.0.1</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-json</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
 
         <!--PowerJob-->
@@ -47,7 +47,7 @@
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-core</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
     </dependencies>
 

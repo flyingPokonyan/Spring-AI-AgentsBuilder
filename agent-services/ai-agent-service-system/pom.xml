@@ -20,7 +20,7 @@
         <dependency>
             <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-core</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>com.asiainfo</groupId>

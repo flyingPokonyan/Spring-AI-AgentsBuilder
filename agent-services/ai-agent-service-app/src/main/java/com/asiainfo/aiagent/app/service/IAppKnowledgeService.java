@@ -1,0 +1,51 @@
+package com.asiainfo.aiagent.app.service;
+
+import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
+import com.asiainfo.aiagent.app.domain.bo.AppKnowledgeBo;
+import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 应用知识库关联Service接口
+ *
+ * @author Yang Chao
+ * @date 2024-07-09
+ */
+public interface IAppKnowledgeService {
+
+    /**
+     * 查询应用知识库关联
+     */
+    AppKnowledgeVo queryById(Long id);
+
+    /**
+     * 查询应用知识库关联列表
+     */
+    TableDataInfo<AppKnowledgeVo> queryPageList(AppKnowledgeBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询应用知识库关联列表
+     */
+    List<AppKnowledgeVo> queryList(AppKnowledgeBo bo);
+
+    /**
+     * 新增应用知识库关联
+     */
+    Boolean insertByBo(AppKnowledgeBo bo);
+
+    /**
+     * 修改应用知识库关联
+     */
+    Boolean updateByBo(AppKnowledgeBo bo);
+
+    /**
+     * 校验并批量删除应用知识库关联信息
+     */
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<AppKnowledge> getByAppId(Long appId);
+}

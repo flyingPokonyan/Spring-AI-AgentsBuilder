@@ -10,7 +10,13 @@ import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
@@ -163,6 +169,20 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
 
         return deleteWithValidByIds(docIds,true);
+    }
+
+    @Override
+    @SneakyThrows
+    public void templateExport(HttpServletResponse response) {
+        ClassPathResource resource = new ClassPathResource("template/qa_doc_template.md");
+        response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        response.setHeader("Content-disposition", "attachment;filename=" + resource.getFilename());
+
+        ServletOutputStream outputStream = response.getOutputStream();
+
+        outputStream.write(resource.getInputStream().readAllBytes());
+
+        outputStream.flush();
     }
 
     private List<StoreDoc> getByKnowledgeIds(Collection<Long> konwledgeIds) {

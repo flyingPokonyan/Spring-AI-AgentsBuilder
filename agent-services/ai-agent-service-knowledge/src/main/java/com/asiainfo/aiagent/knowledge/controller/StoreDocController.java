@@ -60,6 +60,16 @@ public class StoreDocController extends BaseController {
     }
 
     /**
+     * 导出文档模版
+     *
+     * @param response response
+     */
+    @GetMapping("/template/export")
+    public void templateExport(HttpServletResponse response) {
+        storeDocService.templateExport(response);
+    }
+
+    /**
      * 查询知识库文档列表
      */
     @SaCheckPermission("knowledge:doc:list")

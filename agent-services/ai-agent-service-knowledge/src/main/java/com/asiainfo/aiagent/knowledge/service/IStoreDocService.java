@@ -5,6 +5,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collection;
 import java.util.List;
@@ -50,4 +51,6 @@ public interface IStoreDocService {
     Boolean insertBatchByBo(List<StoreDocBo> docList);
 
     Boolean deletByKnowledgeIds(Collection<Long> konwledgeIds);
+
+    void templateExport(HttpServletResponse response);
 }

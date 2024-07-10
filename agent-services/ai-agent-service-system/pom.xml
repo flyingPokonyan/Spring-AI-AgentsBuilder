@@ -24,6 +24,12 @@
         </dependency>
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-json</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>agent-common-mybatis</artifactId>
             <version>${revision}</version>
         </dependency>

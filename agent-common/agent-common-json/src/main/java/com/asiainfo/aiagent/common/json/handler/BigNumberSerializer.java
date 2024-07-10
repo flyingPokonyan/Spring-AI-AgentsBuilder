@@ -4,14 +4,16 @@ import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.annotation.JacksonStdImpl;
 import com.fasterxml.jackson.databind.ser.std.NumberSerializer;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 
 /**
  * 超出 JS 最大最小值 处理
  *
- * 
+ *
  */
+@Slf4j
 @JacksonStdImpl
 public class BigNumberSerializer extends NumberSerializer {
 
@@ -33,6 +35,7 @@ public class BigNumberSerializer extends NumberSerializer {
     @Override
     public void serialize(Number value, JsonGenerator gen, SerializerProvider provider) throws IOException {
         // 超出范围 序列化位字符串
+        log.info("超出范围 序列化位字符串");
         if (value.longValue() > MIN_SAFE_INTEGER && value.longValue() < MAX_SAFE_INTEGER) {
             super.serialize(value, gen, provider);
         } else {

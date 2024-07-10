@@ -51,7 +51,7 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 文档id
      */
-    @NotNull(message = "文档id不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "文档id不能为空", groups = { AddGroup.class})
     private Long docId;
 
     /**
@@ -62,7 +62,6 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 备注
      */
-    @NotBlank(message = "备注不能为空", groups = { AddGroup.class, EditGroup.class })
     private String remark;
 
     private Long knowledgeId;
@@ -71,6 +70,5 @@ public class StoreDocSegBo extends BaseEntity {
      * qa: 问答对
      * text：普通文本
      */
-    @NotBlank(message = "文档类型不能为空", groups = { AddGroup.class, EditGroup.class })
     private String docType;
 }

@@ -7,6 +7,9 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -43,6 +46,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
     private final VectorStore vectorStore;
 
+    private final StoreDocMapper storeDocMapper;
 
     /**
      * 查询文档片段
@@ -74,7 +78,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     private LambdaQueryWrapper<StoreDocSeg> buildQueryWrapper(StoreDocSegBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<StoreDocSeg> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getTitle()), StoreDocSeg::getTitle, bo.getTitle());
+        lqw.like(StringUtils.isNotBlank(bo.getTitle()), StoreDocSeg::getTitle, bo.getTitle());
         lqw.eq(bo.getCharCount() != null, StoreDocSeg::getCharCount, bo.getCharCount());
         lqw.eq(StringUtils.isNotBlank(bo.getContent()), StoreDocSeg::getContent, bo.getContent());
         lqw.eq(bo.getDocId() != null, StoreDocSeg::getDocId, bo.getDocId());
@@ -111,12 +115,25 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     @Override
     @Transactional
     public Boolean insertByBo(StoreDocSegBo bo) {
+
+        StoreDoc storeDoc = storeDocMapper.selectById(bo.getDocId());
+
+        Assert.notNull(storeDoc, "文档不存在");
+
+        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getKey()));
+
+        bo.setBlockId(UUID.randomUUID().toString());
+
+        bo.setKnowledgeId(storeDoc.getKnowledgeId());
+        Assert.notEmpty(bo.getDocType(), "文档类型不能为空");
+
         StoreDocSeg add = MapstructUtils.convert(bo, StoreDocSeg.class);
         validEntityBeforeSave(add);
 
-        add.setBlockId(UUID.randomUUID().toString());
-
         add.setEnabled(EnableStatus.ENABLE.getCode());
+
+        add.setCharCount(Long.valueOf(bo.getContent().length()));
+
 
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {

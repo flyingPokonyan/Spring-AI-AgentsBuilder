@@ -75,7 +75,7 @@ public class StoreDocServiceImpl implements IStoreDocService {
     private LambdaQueryWrapper<StoreDoc> buildQueryWrapper(StoreDocBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<StoreDoc> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getTitle()), StoreDoc::getTitle, bo.getTitle());
+        lqw.like(StringUtils.isNotBlank(bo.getTitle()), StoreDoc::getTitle, bo.getTitle());
         lqw.eq(bo.getStatus() != null, StoreDoc::getStatus, bo.getStatus());
         lqw.eq(bo.getEnabled() != null, StoreDoc::getEnabled, bo.getEnabled());
         lqw.eq(StringUtils.isNotBlank(bo.getDealMethod()), StoreDoc::getDealMethod, bo.getDealMethod());
@@ -114,7 +114,6 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
         return storeDocSegService.insertBatchByBo(segList);
     }
-
 
 
     /**
@@ -184,6 +183,8 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
         outputStream.flush();
     }
+
+
 
     private List<StoreDoc> getByKnowledgeIds(Collection<Long> konwledgeIds) {
         return baseMapper.selectList(new LambdaQueryWrapper<StoreDoc>()

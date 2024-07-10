@@ -53,4 +53,6 @@ public interface IStoreDocService {
     Boolean deletByKnowledgeIds(Collection<Long> konwledgeIds);
 
     void templateExport(HttpServletResponse response);
+
+
 }

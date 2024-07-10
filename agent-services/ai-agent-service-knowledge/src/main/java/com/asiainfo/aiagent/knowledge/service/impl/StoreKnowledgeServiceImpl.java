@@ -81,7 +81,7 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         LambdaQueryWrapper<StoreKnowledge> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), StoreKnowledge::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), StoreKnowledge::getDescr, bo.getDescr());
-        lqw.eq(StringUtils.isNotBlank(bo.getType()), StoreKnowledge::getType, bo.getType());
+        lqw.eq(bo.getType()!=null, StoreKnowledge::getType, bo.getType());
         return lqw;
     }
 

@@ -7,6 +7,7 @@ import com.asiainfo.aiagent.common.core.validate.EditGroup;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.*;
 import jakarta.validation.constraints.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -33,7 +34,6 @@ public class StoreDocBo extends BaseEntity {
     /**
      * 标题
      */
-    @NotBlank(message = "标题不能为空", groups = { AddGroup.class, EditGroup.class })
     private String title;
 
     /**
@@ -49,7 +49,6 @@ public class StoreDocBo extends BaseEntity {
     /**
      * 命中处理方式，ai：模型优化，no：直接回答
      */
-    @NotBlank(message = "命中处理方式，ai：模型优化，no：直接回答不能为空", groups = { AddGroup.class, EditGroup.class })
     private String dealMethod;
 
     /**
@@ -58,11 +57,10 @@ public class StoreDocBo extends BaseEntity {
     private String descr;
 
 
-    @NotNull(message = "文本段不能为空", groups = { AddGroup.class })
-    @NotEmpty(message = "文本段不能为空", groups = { AddGroup.class })
+
     private List<StoreDocSegBo> documents;
 
-
+    @NotNull(message = "知识库id不能为空", groups = { AddGroup.class })
     private Long knowledgeId;
 
 
@@ -71,5 +69,7 @@ public class StoreDocBo extends BaseEntity {
      * text: 文本
      */
     private String type;
+
+    private List<MultipartFile> file;
 
 }

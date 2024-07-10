@@ -1,11 +1,16 @@
 package com.asiainfo.aiagent.knowledge.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.json.JSONUtil;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.strategy.DocSplitStrategy;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import lombok.RequiredArgsConstructor;
@@ -110,6 +115,28 @@ public class StoreDocController extends BaseController {
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody StoreDocBo bo) {
         return toAjax(storeDocService.insertByBo(bo));
+    }
+
+    /**
+     * 新增qa文档
+     */
+    @SaCheckPermission("knowledge:doc:add")
+    @Log(title = "知识库文档", businessType = BusinessType.INSERT)
+    @PostMapping("/qa")
+    public R<Void> addQa(@Validated(AddGroup.class) StoreDocBo bo) {
+        List<StoreDocBo> docBoList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
+                        () -> new ServiceException("暂不支持此拆分策略"))
+                .split(SplitDto.builder()
+                        .file(bo.getFile())
+                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build())
+                .stream().map(item -> {
+                    StoreDocBo storeDocBo = JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class);
+                    storeDocBo.setKnowledgeId(bo.getKnowledgeId());
+                    storeDocBo.setType(SplitType.DEFAULT_QA.getKey());
+                    return storeDocBo;
+                }).collect(Collectors.toList());
+
+        return toAjax(storeDocService.insertBatchByBo(docBoList));
     }
 
     /**

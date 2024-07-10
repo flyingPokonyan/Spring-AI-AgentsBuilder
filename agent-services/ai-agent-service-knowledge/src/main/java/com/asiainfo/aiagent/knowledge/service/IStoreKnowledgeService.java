@@ -47,5 +47,5 @@ public interface IStoreKnowledgeService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    Boolean insertQaByBo(StoreKnowledgeBo bo);
+    StoreKnowledgeVo insertQaByBo(StoreKnowledgeBo bo);
 }

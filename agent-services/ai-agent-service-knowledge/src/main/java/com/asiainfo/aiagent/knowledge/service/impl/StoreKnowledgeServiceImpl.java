@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Collection;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * 知识库Service业务层处理
@@ -62,7 +61,9 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
     @Override
     public TableDataInfo<StoreKnowledgeVo> queryPageList(StoreKnowledgeBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<StoreKnowledge> lqw = buildQueryWrapper(bo);
-        Page<StoreKnowledgeVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+
+        Page<StoreKnowledgeVo> result = baseMapper.selectKonwledgeVoPage(pageQuery.build(), lqw);
+
         return TableDataInfo.build(result);
     }
 
@@ -108,24 +109,26 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
     @Override
     @Transactional
-    public Boolean insertQaByBo(StoreKnowledgeBo bo) {
+    public StoreKnowledgeVo insertQaByBo(StoreKnowledgeBo bo) {
         Assert.notEmpty(bo.getFile(),"文件不能为空");
 
-        List<StoreDocBo> docList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
+        List<StoreDocVo> voList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
                         () -> new ServiceException("暂不支持此拆分策略"))
                 .split(SplitDto.builder()
                         .file(bo.getFile())
-                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build())
-                .stream().map(item -> {
+                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build());
 
-                   return JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class);
-                })
-                .collect(Collectors.toList());
-
+        List<StoreDocBo> boList = voList.stream().map(item -> JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class)).collect(Collectors.toList());
         bo.setDocType(SplitType.DEFAULT_QA.getKey());
-        bo.setDocuments(docList);
+        bo.setDocuments(boList);
+        insertByBo(bo);
 
-        return insertByBo(bo);
+
+        StoreKnowledgeVo knowledgeVo = BeanUtil.toBean(bo, StoreKnowledgeVo.class);
+        knowledgeVo.setDocuments(voList);
+        knowledgeVo.setDocCount(voList.size());
+        knowledgeVo.setSegCount(voList.stream().mapToInt(item -> item.getDocuments().size()).sum());
+        return knowledgeVo;
     }
 
     /**

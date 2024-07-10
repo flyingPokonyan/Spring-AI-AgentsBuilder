@@ -49,7 +49,7 @@ public class StoreKnowledgeBo extends BaseEntity {
     /**
      * 类型
      */
-    private String type;
+    private Integer type;
 
 
     /**

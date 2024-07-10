@@ -8,6 +8,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 
@@ -61,6 +62,21 @@ public class StoreDocVo implements Serializable {
     @ExcelProperty(value = "描述")
     private String descr;
 
+
+    /**
+     * 创建时间
+     */
+    private Date createTime;
+
+
+    /**
+     * 更新时间
+     */
+    private Date updateTime;
+
+    private Long charCount;
+
+    private Long segCount;
 
     private Long knowledgeId;
 

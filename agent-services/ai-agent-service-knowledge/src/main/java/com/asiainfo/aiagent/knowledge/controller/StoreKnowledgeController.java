@@ -86,8 +86,8 @@ public class StoreKnowledgeController extends BaseController {
     @SaCheckPermission("knowledge:knowledge:add")
     @Log(title = "知识库", businessType = BusinessType.INSERT)
     @PostMapping("/qa")
-    public R<Void> addQa(@Validated(AddGroup.class) StoreKnowledgeBo bo) {
-        return toAjax(storeKnowledgeService.insertQaByBo(bo));
+    public R<StoreKnowledgeVo> addQa(@Validated(AddGroup.class) StoreKnowledgeBo bo) {
+        return R.ok(storeKnowledgeService.insertQaByBo(bo));
     }
 
 

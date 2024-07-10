@@ -59,7 +59,7 @@ public class StoreDocServiceImpl implements IStoreDocService {
     @Override
     public TableDataInfo<StoreDocVo> queryPageList(StoreDocBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<StoreDoc> lqw = buildQueryWrapper(bo);
-        Page<StoreDocVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<StoreDocVo> result = baseMapper.selectDocVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

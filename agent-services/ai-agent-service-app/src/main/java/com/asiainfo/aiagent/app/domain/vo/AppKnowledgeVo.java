@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
 import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -23,7 +24,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = AppKnowledge.class)
-public class AppKnowledgeVo implements Serializable {
+public class AppKnowledgeVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

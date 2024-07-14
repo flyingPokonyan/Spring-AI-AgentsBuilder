@@ -11,6 +11,7 @@ import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -92,6 +93,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     public Boolean insertBatchByBo(List<StoreDocSegBo> segBoList) {
 
         segBoList.forEach(seg->{
+            seg.setId(IdWorker.getId());
             seg.setBlockId(UUID.randomUUID().toString());
         });
 
@@ -106,9 +108,20 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
                 })
                 .collect(Collectors.toList());
 
+        boolean save = baseMapper.insertBatch(segList);
 
-        return baseMapper.insertBatch(segList);
+
+        return save;
     }
+
+    @Override
+    public List<StoreDocSegVo> getVoByDocIds(List<Long> docIds) {
+        if (CollectionUtils.isEmpty(docIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectVoBatchIds(docIds);
+    }
+
     /**
      * 新增文档片段
      */
@@ -119,6 +132,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         StoreDoc storeDoc = storeDocMapper.selectById(bo.getDocId());
 
         Assert.notNull(storeDoc, "文档不存在");
+        bo.setId(IdWorker.getId());
 
         bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getKey()));
 
@@ -157,6 +171,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         if (!docSeg.getContent().equals(bo.getContent())){
             vectorStore.delete(List.of(docSeg.getBlockId()));
             bo.setBlockId(docSeg.getBlockId());
+            bo.setId(docSeg.getId());
             List<Document> documents = DocUtil.storeDocSeg2Documents(List.of(bo));
             vectorStore.add(documents);
         }

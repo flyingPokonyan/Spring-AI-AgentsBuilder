@@ -3,6 +3,7 @@ package com.asiainfo.aiagent.app.controller;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.service.ChatService;
+import com.asiainfo.aiagent.common.core.domain.R;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
@@ -22,15 +23,23 @@ public class ChatController {
     @PostMapping(value = "/simple",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> simpleChat(@RequestBody ChatMessageDto dto){
         return v2ChatService.simpleStreamChat(dto).map(res->  ServerSentEvent.<ChatMessageVo>builder().data(res)
+                        .event("message")
                 .build()) //发生异常时发送空对象
                 .onErrorResume(e -> Flux.empty());
+    }
+
+    @PostMapping("/open")
+    public R<String> chatOpen(@RequestBody ChatMessageDto dto) {
+        return R.ok(v2ChatService.chatOpen(dto));
     }
 
 
     @PostMapping(value = "/message",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@RequestBody ChatMessageDto dto) {
-        return v2ChatService.streamChat1(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
+
+        return v2ChatService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
                         .data(res)
+                        .event("message")
                         .build()
                 )
                 //发生异常时发送空对象

@@ -1,12 +1,17 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.bo.ChatRecordsBo;
@@ -14,10 +19,12 @@ import com.asiainfo.aiagent.app.domain.vo.ChatRecordsVo;
 import com.asiainfo.aiagent.app.domain.ChatRecords;
 import com.asiainfo.aiagent.app.mapper.ChatRecordsMapper;
 import com.asiainfo.aiagent.app.service.IChatRecordsService;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 对话记录Service业务层处理
@@ -27,16 +34,31 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
-public class ChatRecordsServiceImpl implements IChatRecordsService {
+public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatRecords> implements IChatRecordsService {
 
     private final ChatRecordsMapper baseMapper;
+
+    private final IChatRecordsDocsService chatRecordsDocsService;
+
+    private final IStoreDocService storeDocService;
 
     /**
      * 查询对话记录
      */
     @Override
     public ChatRecordsVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        ChatRecordsVo chatRecordsVo = baseMapper.selectVoById(id);
+
+        List<Long> docIds = chatRecordsDocsService.getByRecordId(id)
+                .stream().map(ChatRecordsDocs::getDocId)
+                .collect(Collectors.toList());
+
+        if (!CollectionUtils.isEmpty(docIds)){
+            List<StoreDocVo> storeDocVos = storeDocService.getVoByIds(docIds);
+
+            chatRecordsVo.setHitDocs(storeDocVos);
+        }
+        return chatRecordsVo;
     }
 
     /**
@@ -61,9 +83,7 @@ public class ChatRecordsServiceImpl implements IChatRecordsService {
     private LambdaQueryWrapper<ChatRecords> buildQueryWrapper(ChatRecordsBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ChatRecords> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getChatContent()), ChatRecords::getChatContent, bo.getChatContent());
         lqw.eq(StringUtils.isNotBlank(bo.getMedias()), ChatRecords::getMedias, bo.getMedias());
-        lqw.eq(StringUtils.isNotBlank(bo.getFrom()), ChatRecords::getFrom, bo.getFrom());
         lqw.eq(StringUtils.isNotBlank(bo.getSessionId()), ChatRecords::getSessionId, bo.getSessionId());
         return lqw;
     }
@@ -108,5 +128,14 @@ public class ChatRecordsServiceImpl implements IChatRecordsService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<ChatRecords> getLastBySessionId(String sessionId, int lastN) {
+        return baseMapper.selectList(new LambdaQueryWrapper<ChatRecords>()
+                .eq(ChatRecords::getSessionId, sessionId)
+                .orderByDesc(ChatRecords::getCreateTime)
+                .last("limit " + lastN));
+
     }
 }

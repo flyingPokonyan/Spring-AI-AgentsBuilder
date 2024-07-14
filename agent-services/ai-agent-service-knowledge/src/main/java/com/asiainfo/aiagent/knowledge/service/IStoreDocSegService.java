@@ -53,4 +53,6 @@ public interface IStoreDocSegService extends IService<StoreDocSeg> {
     List<StoreDocSeg> getByBlockIds(List<String> blockIds);
 
     Boolean insertBatchByBo(List<StoreDocSegBo> segBoList);
+
+    List<StoreDocSegVo> getVoByDocIds(List<Long> docIds);
 }

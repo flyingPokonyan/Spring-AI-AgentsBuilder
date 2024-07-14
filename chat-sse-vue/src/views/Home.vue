@@ -128,7 +128,7 @@ const messages = ref([
         }),
         onmessage(msg) {
           console.log('msg',msg)
-          if(msg.event === ''){
+          if(msg.event === 'message'){
             const data = JSON.parse(msg.data);
           console.info(data.content)
           messages.value[messages.value.length - 1].text += data.content;

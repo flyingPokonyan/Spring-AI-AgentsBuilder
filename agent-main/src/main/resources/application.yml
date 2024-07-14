@@ -44,6 +44,7 @@ logging:
   level:
     com.asiainfo.aiagent: @logging.level@
     org.springframework: warn
+    org.springframework.web.client: debug
     tech.powerjob.worker.background: warn
   config: classpath:logback-plus.xml
 

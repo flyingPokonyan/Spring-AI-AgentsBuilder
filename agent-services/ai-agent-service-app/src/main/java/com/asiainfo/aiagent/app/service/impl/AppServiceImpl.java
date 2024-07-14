@@ -1,5 +1,9 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
+import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
+import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -14,16 +18,19 @@ import com.asiainfo.aiagent.app.domain.vo.AppVo;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.mapper.AppMapper;
 import com.asiainfo.aiagent.app.service.IAppService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 应用Service业务层处理
  *
  * @author Yang Chao
- * @date 2024-07-04
+ * @date 2024-07-09
  */
 @RequiredArgsConstructor
 @Service
@@ -31,12 +38,23 @@ public class AppServiceImpl implements IAppService {
 
     private final AppMapper baseMapper;
 
+    private final IAppKnowledgeService appKnowledgeService;
+
+    private final IQuestionCategoryService questionCategoryService;
+
     /**
      * 查询应用
      */
     @Override
     public AppVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        AppVo appVo = baseMapper.selectVoById(id);
+
+        appVo.setKnowledgeIds(appKnowledgeService.getByAppIds(List.of(appVo.getId()))
+                .stream().map(AppKnowledge::getKnowledgeId).collect(Collectors.toList()));
+
+        appVo.setQuestionCategories(questionCategoryService.getByAppIds(List.of(appVo.getId())));
+
+        return appVo;
     }
 
     /**
@@ -63,11 +81,9 @@ public class AppServiceImpl implements IAppService {
         LambdaQueryWrapper<App> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), App::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), App::getDescr, bo.getDescr());
+        lqw.eq(StringUtils.isNotBlank(bo.getLogo()), App::getLogo, bo.getLogo());
         lqw.eq(bo.getMultipleWheels() != null, App::getMultipleWheels, bo.getMultipleWheels());
         lqw.eq(StringUtils.isNotBlank(bo.getPrologue()), App::getPrologue, bo.getPrologue());
-        lqw.eq(bo.getQuestionOptimize() != null, App::getQuestionOptimize, bo.getQuestionOptimize());
-        lqw.eq(bo.getParamId() != null, App::getParamId, bo.getParamId());
-        lqw.eq(bo.getCategoryId() != null, App::getCategoryId, bo.getCategoryId());
         return lqw;
     }
 
@@ -75,6 +91,7 @@ public class AppServiceImpl implements IAppService {
      * 新增应用
      */
     @Override
+    @Transactional
     public Boolean insertByBo(AppBo bo) {
         App add = MapstructUtils.convert(bo, App.class);
         validEntityBeforeSave(add);
@@ -82,6 +99,16 @@ public class AppServiceImpl implements IAppService {
         if (flag) {
             bo.setId(add.getId());
         }
+        // 添加知识库关联
+        List<AppKnowledge> appKnowledgeList = bo.getKnowledgeIds().stream().map(id -> {
+            AppKnowledge appKnowledge = new AppKnowledge();
+            appKnowledge.setAppId(add.getId());
+            appKnowledge.setKnowledgeId(id);
+            return appKnowledge;
+        }).collect(Collectors.toList());
+        appKnowledgeService.saveBatch(appKnowledgeList);
+        // 添加问题分类
+        questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
         return flag;
     }
 
@@ -89,9 +116,34 @@ public class AppServiceImpl implements IAppService {
      * 修改应用
      */
     @Override
+    @Transactional
     public Boolean updateByBo(AppBo bo) {
         App update = MapstructUtils.convert(bo, App.class);
         validEntityBeforeSave(update);
+
+        // 删除知识库关联
+        appKnowledgeService.deleteByAppIds(List.of(update.getId()));
+
+        // 添加新知识库关联
+        if (!CollectionUtils.isEmpty(bo.getKnowledgeIds())){
+            List<AppKnowledge> appKnowledgeList = bo.getKnowledgeIds().stream().map(id -> {
+                AppKnowledge appKnowledge = new AppKnowledge();
+                appKnowledge.setAppId(update.getId());
+                appKnowledge.setKnowledgeId(id);
+                return appKnowledge;
+            }).collect(Collectors.toList());
+
+            appKnowledgeService.saveBatch(appKnowledgeList);
+        }
+
+        // 删除问题分类
+        questionCategoryService.deleteByAppIds(List.of(update.getId()));
+
+        // 更新问题分类
+        if (!CollectionUtils.isEmpty(bo.getQuestionCategories())){
+            questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
+        }
+
         return baseMapper.updateById(update) > 0;
     }
 
@@ -106,10 +158,19 @@ public class AppServiceImpl implements IAppService {
      * 批量删除应用
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除问题类型
+        questionCategoryService.deleteByAppIds(ids);
+        //  删除知识库关联
+        appKnowledgeService.deleteByAppIds(ids);
+        // todo 删除反馈记录 （删除反馈关联文档）
+
+        // todo 删除会话 （删除问答记录）
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 }

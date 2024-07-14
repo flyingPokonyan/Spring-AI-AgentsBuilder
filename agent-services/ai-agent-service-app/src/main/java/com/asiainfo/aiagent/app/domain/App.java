@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.app.domain;
 
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -11,11 +12,11 @@ import java.io.Serial;
  * 应用对象 app_app
  *
  * @author Yang Chao
- * @date 2024-07-04
+ * @date 2024-07-09
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("app_app")
+@TableName(value = "app_app",autoResultMap = true)
 public class App extends BaseEntity {
 
     @Serial
@@ -38,6 +39,16 @@ public class App extends BaseEntity {
     private String descr;
 
     /**
+     * logo地址
+     */
+    private String logo;
+
+    /**
+     * 应用类型
+     */
+    private Integer type;
+
+    /**
      * 是否多轮对话，1：是：0否
      */
     private Integer multipleWheels;
@@ -48,19 +59,61 @@ public class App extends BaseEntity {
     private String prologue;
 
     /**
-     * 问题优化，1：开启，0：关闭
+     * 默认提示词模版
      */
-    private Integer questionOptimize;
+    private String defaultPrompt;
 
-    /**
-     * 参数设置id
-     */
-    private Long paramId;
 
-    /**
-     * 应用类型
-     */
-    private Long categoryId;
+    @TableField(value = "model_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private ModelSetting modelSetting;
 
+    @TableField(value = "knowledge_store_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private KnowledgeStoreSetting knowledgeStoreSetting;
+
+
+    @Data
+    public static class ModelSetting{
+
+        private Float temperature = 0.3f;
+
+        private Integer topK = 3;
+
+    }
+
+    @Data
+    public static class KnowledgeStoreSetting{
+
+        /**
+         * embedding：向量检索
+         */
+        private String searchMode;
+
+        private Integer topK;
+
+        private Integer topP;
+
+        private Integer maxAnswerLength;
+
+        private Double similarity = 0.5;
+
+        private Integer maxParagraphCharNumber = 3000;
+
+        private NoReferencesSetting noReferencesSetting;
+    }
+
+    @Data
+    public static class NoReferencesSetting{
+
+        /**
+         * designated_answer: 指定回复
+         * ai_questioning：继续向ai提问
+         */
+        private String status;
+
+        private String value;
+
+    }
 
 }

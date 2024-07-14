@@ -15,8 +15,8 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("app_feedback_docs")
-public class AppFeedbackDocs extends BaseEntity {
+@TableName("app_chat_records_docs")
+public class ChatRecordsDocs extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -43,9 +43,9 @@ public class AppFeedbackDocs extends BaseEntity {
     private Long docId;
 
     /**
-     * 反馈id
+     * 对话
      */
-    private Long feedbackId;
+    private Long chatId;
 
 
 }

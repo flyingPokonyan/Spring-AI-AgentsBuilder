@@ -47,5 +47,9 @@ public interface IQuestionCategoryService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    List<QuestionCategory> getByAppId(Long appId);
+    List<QuestionCategory> getByAppIds(Collection<Long> appId);
+
+    Boolean insertBatchByBo(List<QuestionCategoryBo> questionCategories);
+
+    Boolean deleteByAppIds(Collection<Long> ids);
 }

@@ -1,8 +1,8 @@
 package com.asiainfo.aiagent.app.service;
 
-import com.asiainfo.aiagent.app.domain.AppFeedbackDocs;
-import com.asiainfo.aiagent.app.domain.vo.AppFeedbackDocsVo;
-import com.asiainfo.aiagent.app.domain.bo.AppFeedbackDocsBo;
+import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.app.domain.bo.ChatRecordsDocsBo;
+import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 
@@ -15,35 +15,37 @@ import java.util.List;
  * @author Yang Chao
  * @date 2024-07-09
  */
-public interface IAppFeedbackDocsService {
+public interface IChatRecordsDocsService {
 
     /**
      * 查询反馈关联文档
      */
-    AppFeedbackDocsVo queryById(Long id);
+    ChatRecordsDocsVo queryById(Long id);
 
     /**
      * 查询反馈关联文档列表
      */
-    TableDataInfo<AppFeedbackDocsVo> queryPageList(AppFeedbackDocsBo bo, PageQuery pageQuery);
+    TableDataInfo<ChatRecordsDocsVo> queryPageList(ChatRecordsDocsBo bo, PageQuery pageQuery);
 
     /**
      * 查询反馈关联文档列表
      */
-    List<AppFeedbackDocsVo> queryList(AppFeedbackDocsBo bo);
+    List<ChatRecordsDocsVo> queryList(ChatRecordsDocsBo bo);
 
     /**
      * 新增反馈关联文档
      */
-    Boolean insertByBo(AppFeedbackDocsBo bo);
+    Boolean insertByBo(ChatRecordsDocsBo bo);
 
     /**
      * 修改反馈关联文档
      */
-    Boolean updateByBo(AppFeedbackDocsBo bo);
+    Boolean updateByBo(ChatRecordsDocsBo bo);
 
     /**
      * 校验并批量删除反馈关联文档信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<ChatRecordsDocs> getByRecordId(Long recordId);
 }

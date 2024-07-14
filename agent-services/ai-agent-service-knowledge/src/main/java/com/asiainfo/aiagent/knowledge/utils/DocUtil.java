@@ -47,33 +47,33 @@ public class DocUtil {
 
 
     private static List<Document> docSeg2TextDocuments(List<StoreDocSegBo> segBoList) {
-        return segBoList.stream().map(storeDocSegVo -> {
+        return segBoList.stream().map(docSegBo -> {
 
-            Assert.hasText(storeDocSegVo.getDocType(),() ->  "类型不能为空");
-            Assert.notNull(storeDocSegVo.getKnowledgeId(),() ->  "知识库id不能为空");
-            Assert.notNull(storeDocSegVo.getId(),() ->  "文档id不能为空");
+            Assert.hasText(docSegBo.getDocType(),() ->  "类型不能为空");
+            Assert.notNull(docSegBo.getKnowledgeId(),() ->  "知识库id不能为空");
+            Assert.notNull(docSegBo.getId(),() ->  "文档id不能为空");
 
-            Map<String, Object> metaData = buildMetaData(storeDocSegVo);
+            Map<String, Object> metaData = buildMetaData(docSegBo);
 
-            String content = storeDocSegVo.getContent();
+            String content = docSegBo.getContent();
 
-            return new Document(storeDocSegVo.getBlockId(), content, metaData);
+            return new Document(docSegBo.getBlockId(), content, metaData);
         }).collect(Collectors.toList());
     }
 
     @NotNull
     private static List<Document> docSeg2QaDocuments(List<StoreDocSegBo> segBoList) {
-        return segBoList.stream().map(storeDocSegVo -> {
-            Assert.hasText(storeDocSegVo.getDocType(),() ->  "类型不能为空");
-            Assert.notNull(storeDocSegVo.getKnowledgeId(),() ->  "知识库id不能为空");
-            Assert.notNull(storeDocSegVo.getDocId(),() ->  "文档id不能为空");
-            Map<String, Object> metaData = buildMetaData(storeDocSegVo);
+        return segBoList.stream().map(docSegBo -> {
+            Assert.hasText(docSegBo.getDocType(),() ->  "类型不能为空");
+            Assert.notNull(docSegBo.getKnowledgeId(),() ->  "知识库id不能为空");
+            Assert.notNull(docSegBo.getDocId(),() ->  "文档id不能为空");
+            Map<String, Object> metaData = buildMetaData(docSegBo);
 
-            String content = storeDocSegVo.getContent();
+            String content = docSegBo.getContent();
 
             metaData.put(METADATA_CONTENT, content);
 
-            return new Document(storeDocSegVo.getBlockId(), storeDocSegVo.getTitle(), metaData);
+            return new Document(docSegBo.getBlockId(), docSegBo.getTitle(), metaData);
 
         }).collect(Collectors.toList());
     }
@@ -88,6 +88,8 @@ public class DocUtil {
         customMetadata.put(METADATA_TITLE, bo.getTitle());
 
         customMetadata.put(METADATA_PARENT_DOC_ID, bo.getDocId());
+
+        customMetadata.put(METADATA_SEGMENT_ID,bo.getId());
 
         customMetadata.put(METADATA_KNOWLEDGE_ID, bo.getKnowledgeId());
 

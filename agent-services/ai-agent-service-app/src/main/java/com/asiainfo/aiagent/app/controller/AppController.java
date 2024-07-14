@@ -26,7 +26,7 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
  * 应用
  *
  * @author Yang Chao
- * @date 2024-07-04
+ * @date 2024-07-09
  */
 @Validated
 @RequiredArgsConstructor
@@ -35,7 +35,8 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 public class AppController extends BaseController {
 
     private final IAppService appService;
-    
+
+
 
     /**
      * 查询应用列表

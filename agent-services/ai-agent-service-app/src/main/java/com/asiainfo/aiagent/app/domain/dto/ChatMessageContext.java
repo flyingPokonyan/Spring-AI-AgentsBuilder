@@ -1,10 +1,15 @@
 package com.asiainfo.aiagent.app.domain.dto;
 
+import com.asiainfo.aiagent.app.domain.App;
+import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.prompt.domain.PromptTemplate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * chat message context
@@ -18,10 +23,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ChatMessageContext {
 
-    private PromptTemplate promptTemplate;
+
+    private String promptTemplate;
 
     private String question;
 
+    private App app;
+
+    private List<Long> knowledgeIds;
+
     private String relatedDoc;
+
+    private String sessionId;
+
+    private QuestionCategory category;
 
 }

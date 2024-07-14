@@ -1,11 +1,16 @@
 package com.asiainfo.aiagent.app.strategy.impl;
 
+import com.asiainfo.aiagent.app.constants.PromptPart;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.enums.AppChatModel;
+import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.common.PrecisionStrategyCommon;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
 import org.springframework.ai.chat.client.ChatClient;
@@ -18,6 +23,10 @@ import org.springframework.stereotype.Component;
 import java.util.HashMap;
 import java.util.Map;
 
+import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
+import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_CATEGORY_ID;
+import static com.asiainfo.aiagent.app.constants.PromptPart.QUESTION;
+
 /**
  * 精准问答场景策略实现
  *
@@ -29,8 +38,8 @@ import java.util.Map;
 public class PrecisionQaStrategyImpl extends PrecisionStrategyCommon {
 
 
-    public PrecisionQaStrategyImpl(ChatClient chatClient, VectorStore vectorStore, StoreDocMapper storeDocMapper, IStoreDocSegService docSegService, OllamaChatProperties properties, ThreadPoolTaskExecutor taskExecutor) {
-        super(chatClient, vectorStore, storeDocMapper, docSegService, properties, taskExecutor);
+    public PrecisionQaStrategyImpl(ChatClient chatClient, VectorStore vectorStore, OllamaChatProperties properties, AiMessageChatMemory chatMemory) {
+        super(chatClient, vectorStore, properties, chatMemory);
     }
 
     @Override
@@ -40,17 +49,10 @@ public class PrecisionQaStrategyImpl extends PrecisionStrategyCommon {
 
 
     @Override
-    protected String buildPrompt(ChatMessageContext context) {
-        Map<String, Object> variables = new HashMap<>();
-        variables.put(ParamsConstants.QUESTION, context.getQuestion());
-        variables.put(ParamsConstants.DATA, context.getRelatedDoc());
-
-        SystemPromptTemplate template = new SystemPromptTemplate(context.getPromptTemplate().getContent());
-
-        Prompt prompt = template.create(variables);
-
-        log.info("问题：{}", prompt.getContents());
-
-        return prompt.getContents();
+    protected ChatClient.ChatClientRequest getChatRequest(ChatMessageContext context) {
+        return chatClient.prompt()
+                .user(user->{
+                    user.text(context.getPromptTemplate() + PromptPart.Q_PART.replace(QUESTION,context.getQuestion()));
+                });
     }
 }

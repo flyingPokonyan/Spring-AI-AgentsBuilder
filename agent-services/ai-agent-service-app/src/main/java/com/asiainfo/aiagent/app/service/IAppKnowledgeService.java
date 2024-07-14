@@ -5,6 +5,7 @@ import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
 import com.asiainfo.aiagent.app.domain.bo.AppKnowledgeBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.List;
  * @author Yang Chao
  * @date 2024-07-09
  */
-public interface IAppKnowledgeService {
+public interface IAppKnowledgeService extends IService<AppKnowledge> {
 
     /**
      * 查询应用知识库关联
@@ -47,5 +48,7 @@ public interface IAppKnowledgeService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    List<AppKnowledge> getByAppId(Long appId);
+    List<AppKnowledge> getByAppIds(Collection<Long> appId);
+
+    void deleteByAppIds(Collection<Long> ids);
 }

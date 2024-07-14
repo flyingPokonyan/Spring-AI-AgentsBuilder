@@ -13,7 +13,7 @@ import java.util.List;
  * 应用Service接口
  *
  * @author Yang Chao
- * @date 2024-07-04
+ * @date 2024-07-09
  */
 public interface IAppService {
 

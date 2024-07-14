@@ -14,10 +14,12 @@ import com.asiainfo.aiagent.app.domain.vo.QuestionCategoryVo;
 import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.app.mapper.QuestionCategoryMapper;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 问题类型Service业务层处理
@@ -63,7 +65,6 @@ public class QuestionCategoryServiceImpl implements IQuestionCategoryService {
         LambdaQueryWrapper<QuestionCategory> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), QuestionCategory::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getChatModel()), QuestionCategory::getChatModel, bo.getChatModel());
-        lqw.eq(bo.getPromptId() != null, QuestionCategory::getPromptId, bo.getPromptId());
         lqw.eq(bo.getAppId() != null, QuestionCategory::getAppId, bo.getAppId());
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), QuestionCategory::getDescr, bo.getDescr());
         return lqw;
@@ -112,8 +113,25 @@ public class QuestionCategoryServiceImpl implements IQuestionCategoryService {
     }
 
     @Override
-    public List<QuestionCategory> getByAppId(Long appId) {
+    public List<QuestionCategory> getByAppIds(Collection<Long> appIds) {
         return baseMapper.selectList(new LambdaQueryWrapper<QuestionCategory>()
-                .eq(QuestionCategory::getAppId,appId));
+                .in(QuestionCategory::getAppId,appIds));
+    }
+
+    @Override
+    public Boolean insertBatchByBo(List<QuestionCategoryBo> questionCategories) {
+        if (CollectionUtils.isEmpty(questionCategories)){
+            return false;
+        }
+        List<QuestionCategory> categoryList = questionCategories.stream().map(item -> MapstructUtils.convert(item, QuestionCategory.class)).collect(Collectors.toList());
+        return baseMapper.insertBatch(categoryList);
+    }
+
+
+
+    @Override
+    public Boolean deleteByAppIds(Collection<Long> appIds) {
+        List<Long> ids = getByAppIds(appIds).stream().map(QuestionCategory::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(ids, true);
     }
 }

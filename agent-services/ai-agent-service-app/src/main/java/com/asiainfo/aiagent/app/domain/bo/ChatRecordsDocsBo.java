@@ -1,6 +1,6 @@
 package com.asiainfo.aiagent.app.domain.bo;
 
-import com.asiainfo.aiagent.app.domain.AppFeedbackDocs;
+import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
@@ -17,8 +17,8 @@ import jakarta.validation.constraints.*;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AutoMapper(target = AppFeedbackDocs.class, reverseConvertGenerate = false)
-public class AppFeedbackDocsBo extends BaseEntity {
+@AutoMapper(target = ChatRecordsDocs.class, reverseConvertGenerate = false)
+public class ChatRecordsDocsBo extends BaseEntity {
 
     /**
      * id
@@ -45,10 +45,9 @@ public class AppFeedbackDocsBo extends BaseEntity {
     private Long docId;
 
     /**
-     * 反馈id
+     * 对话
      */
-    @NotNull(message = "反馈id不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long feedbackId;
+    private Long chatId;
 
 
 }

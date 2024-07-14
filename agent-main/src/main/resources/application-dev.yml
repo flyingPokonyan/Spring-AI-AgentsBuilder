@@ -62,7 +62,6 @@ spring:
           temperature: 0.0
       embedding:
         options:
-#          model: milkey/gte:large-zh-f16
           model: smartcreation/bge-large-zh-v1.5
       base-url: http://10.1.249.65:11434
       readTimeout: 36000000
@@ -70,15 +69,15 @@ spring:
     vectorstore:
       milvus:
         client:
-          host: 10.1.249.198
-          port: 19530
+          host: ${milvus.host}
+          port: ${milvus.port}
           rpc-deadline-ms: 10000
         #          uri: ${milvus.uri}
         embedding-dimension: 1024
         collection-name: ${milvus.collection-name}
         database-name: ${milvus.db-name}
-        #        indexType: IVF_FLAT
-        metricType: L2
+#        indexType: IVF_FLAT
+        metricType: COSINE
         initialize-schema: true
 
 #      chroma:
@@ -90,8 +89,10 @@ spring:
 
 milvus:
   db-name: nms
-  collection-name: alarm
-  uri: https://10.1.249.198:19530
+  collection-name: alarm_test
+  host: 10.1.249.198
+  port: 19530
+  uri: https://${milvus.host}:${milvus.port}
   packages:
   open-log: true
 --- # redis 单机配置(单机与集群只能开启一个另一个需要注释掉)

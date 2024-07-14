@@ -14,14 +14,20 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static org.springframework.ai.reader.TextReader.CHARSET_METADATA;
+
 @SpringBootTest
 @Slf4j
+@ActiveProfiles("local")
 public class StoreTest {
 
     @Autowired
@@ -39,17 +45,14 @@ public class StoreTest {
 
     @Test
     public void testMilvus(){
-        Optional<Boolean> delete = embeddingStore.delete(List.of("e7114833-20d0-4c1f-8c5b-c9b1e9f01425"));
-
-        delete.orElseThrow(()->new RuntimeException("删除失败"));
+        embeddingStore.add(List.of(new Document("测试Milvus查询", Map.of(CHARSET_METADATA, "UTF-8"))));
 
 
     }
 
     @Test
     public void testTongyi(){
-        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query("## Mar  7 09:58:42 219.158.0.237 RP/0/0/CPU0:Mar  7 01:57:38.099 : isis[1006]: %ROUTING-ISIS-5-ADJCHANGE : Adjacency to xrv-236 (GigabitEthernet0/0/0/0) (L2) Down, Holdtime expired ，这条告警什么意思？")
-                .withTopK(1));
+        List<Document> documents = embeddingStore.similaritySearch(SearchRequest.query("Milvus"));
 
         System.out.println(documents);
     }

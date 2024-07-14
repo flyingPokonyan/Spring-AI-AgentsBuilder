@@ -5,13 +5,15 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
 import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -23,7 +25,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = ChatRecords.class)
-public class ChatRecordsVo implements Serializable {
+public class ChatRecordsVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -35,10 +37,10 @@ public class ChatRecordsVo implements Serializable {
     private Long id;
 
     /**
-     * 内容
+     * 问题
      */
-    @ExcelProperty(value = "内容")
-    private String chatContent;
+    @ExcelProperty(value = "问题")
+    private String question;
 
     /**
      * 媒体内容如图片链接、语音链接
@@ -47,16 +49,39 @@ public class ChatRecordsVo implements Serializable {
     private String medias;
 
     /**
-     * 来源：user、system、ai
+     * 回答
      */
-    @ExcelProperty(value = "来源：user、system、ai")
-    private String from;
+    private String answer;
+
+
+    /**
+     * 耗费时长
+     */
+    private Integer spendTime;
 
     /**
      * 回话id
      */
     @ExcelProperty(value = "回话id")
     private String sessionId;
+
+    /**
+     * 问题分类id
+     */
+    private Long qCategoryId;
+
+    /**
+     * 状态，-1：未解决，0：待解决/正常 1：已解决
+     */
+    private Integer status;
+
+    /**
+     * 是否有用，1：有用，0：无用
+     */
+    private Integer useful;
+
+
+    private List<StoreDocVo> hitDocs;
 
 
 }

@@ -1,17 +1,14 @@
 package com.asiainfo.aiagent.app.domain.vo;
 
-import com.asiainfo.aiagent.app.domain.AppFeedbackDocs;
+import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
-
 
 
 /**
@@ -22,8 +19,8 @@ import java.util.Date;
  */
 @Data
 @ExcelIgnoreUnannotated
-@AutoMapper(target = AppFeedbackDocs.class)
-public class AppFeedbackDocsVo implements Serializable {
+@AutoMapper(target = ChatRecordsDocs.class)
+public class ChatRecordsDocsVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -53,10 +50,9 @@ public class AppFeedbackDocsVo implements Serializable {
     private Long docId;
 
     /**
-     * 反馈id
+     * 对话
      */
-    @ExcelProperty(value = "反馈id")
-    private Long feedbackId;
+    private Long chatId;
 
 
 }

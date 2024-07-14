@@ -1,7 +1,8 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.app.domain.bo.ChatRecordsDocsBo;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
-import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -9,11 +10,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.asiainfo.aiagent.app.domain.bo.AppFeedbackDocsBo;
-import com.asiainfo.aiagent.app.domain.vo.AppFeedbackDocsVo;
-import com.asiainfo.aiagent.app.domain.AppFeedbackDocs;
-import com.asiainfo.aiagent.app.mapper.AppFeedbackDocsMapper;
-import com.asiainfo.aiagent.app.service.IAppFeedbackDocsService;
+import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
+import com.asiainfo.aiagent.app.mapper.ChatRecordsDocsMapper;
+import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
 
 import java.util.List;
 import java.util.Map;
@@ -27,15 +26,15 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
-public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
+public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
 
-    private final AppFeedbackDocsMapper baseMapper;
+    private final ChatRecordsDocsMapper baseMapper;
 
     /**
      * 查询反馈关联文档
      */
     @Override
-    public AppFeedbackDocsVo queryById(Long id){
+    public ChatRecordsDocsVo queryById(Long id){
         return baseMapper.selectVoById(id);
     }
 
@@ -43,9 +42,9 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
      * 查询反馈关联文档列表
      */
     @Override
-    public TableDataInfo<AppFeedbackDocsVo> queryPageList(AppFeedbackDocsBo bo, PageQuery pageQuery) {
-        LambdaQueryWrapper<AppFeedbackDocs> lqw = buildQueryWrapper(bo);
-        Page<AppFeedbackDocsVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+    public TableDataInfo<ChatRecordsDocsVo> queryPageList(ChatRecordsDocsBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<ChatRecordsDocs> lqw = buildQueryWrapper(bo);
+        Page<ChatRecordsDocsVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -53,18 +52,18 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
      * 查询反馈关联文档列表
      */
     @Override
-    public List<AppFeedbackDocsVo> queryList(AppFeedbackDocsBo bo) {
-        LambdaQueryWrapper<AppFeedbackDocs> lqw = buildQueryWrapper(bo);
+    public List<ChatRecordsDocsVo> queryList(ChatRecordsDocsBo bo) {
+        LambdaQueryWrapper<ChatRecordsDocs> lqw = buildQueryWrapper(bo);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<AppFeedbackDocs> buildQueryWrapper(AppFeedbackDocsBo bo) {
+    private LambdaQueryWrapper<ChatRecordsDocs> buildQueryWrapper(ChatRecordsDocsBo bo) {
         Map<String, Object> params = bo.getParams();
-        LambdaQueryWrapper<AppFeedbackDocs> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getSegId() != null, AppFeedbackDocs::getSegId, bo.getSegId());
-        lqw.eq(bo.getKnowledgeId() != null, AppFeedbackDocs::getKnowledgeId, bo.getKnowledgeId());
-        lqw.eq(bo.getDocId() != null, AppFeedbackDocs::getDocId, bo.getDocId());
-        lqw.eq(bo.getFeedbackId() != null, AppFeedbackDocs::getFeedbackId, bo.getFeedbackId());
+        LambdaQueryWrapper<ChatRecordsDocs> lqw = Wrappers.lambdaQuery();
+        lqw.eq(bo.getSegId() != null, ChatRecordsDocs::getSegId, bo.getSegId());
+        lqw.eq(bo.getKnowledgeId() != null, ChatRecordsDocs::getKnowledgeId, bo.getKnowledgeId());
+        lqw.eq(bo.getDocId() != null, ChatRecordsDocs::getDocId, bo.getDocId());
+        lqw.eq(bo.getChatId() != null, ChatRecordsDocs::getChatId, bo.getChatId());
         return lqw;
     }
 
@@ -72,8 +71,8 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
      * 新增反馈关联文档
      */
     @Override
-    public Boolean insertByBo(AppFeedbackDocsBo bo) {
-        AppFeedbackDocs add = MapstructUtils.convert(bo, AppFeedbackDocs.class);
+    public Boolean insertByBo(ChatRecordsDocsBo bo) {
+        ChatRecordsDocs add = MapstructUtils.convert(bo, ChatRecordsDocs.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -86,8 +85,8 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
      * 修改反馈关联文档
      */
     @Override
-    public Boolean updateByBo(AppFeedbackDocsBo bo) {
-        AppFeedbackDocs update = MapstructUtils.convert(bo, AppFeedbackDocs.class);
+    public Boolean updateByBo(ChatRecordsDocsBo bo) {
+        ChatRecordsDocs update = MapstructUtils.convert(bo, ChatRecordsDocs.class);
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
     }
@@ -95,7 +94,7 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(AppFeedbackDocs entity){
+    private void validEntityBeforeSave(ChatRecordsDocs entity){
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -108,5 +107,12 @@ public class AppFeedbackDocsServiceImpl implements IAppFeedbackDocsService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<ChatRecordsDocs> getByRecordId(Long recordId) {
+
+        return baseMapper.selectList(new LambdaQueryWrapper<ChatRecordsDocs>()
+                .eq(ChatRecordsDocs::getChatId,recordId));
     }
 }

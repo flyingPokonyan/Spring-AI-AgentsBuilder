@@ -33,4 +33,13 @@ public enum AppChatModel {
     private String key;
 
     private String name;
+
+    public static AppChatModel getByKey(String key) {
+        for (AppChatModel model : AppChatModel.values()) {
+            if (model.getKey().equals(key)) {
+                return model;
+            }
+        }
+        return null;
+    }
 }

@@ -33,7 +33,8 @@ public class QuestionCategoryBo extends BaseEntity {
     private String name;
 
     /**
-     * 对话模式，precision_qa：精准问答模式，precision_de: 精准决策模式，summary_qa：总结问答模式
+     * 对话模式，
+     * precision_qa：精准问答模式，precision_de: 精准决策模式，summary_qa：总结问答模式
      */
     @NotBlank(message = "对话模式，precision_qa：精准问答模式，precision_de: 精准决策模式，summary_qa：总结问答模式不能为空", groups = { AddGroup.class, EditGroup.class })
     private String chatModel;
@@ -53,8 +54,11 @@ public class QuestionCategoryBo extends BaseEntity {
     /**
      * 描述
      */
-    @NotBlank(message = "描述不能为空", groups = { AddGroup.class, EditGroup.class })
     private String descr;
 
+    /**
+     * 提示词模版
+     */
+    private String prompt;
 
 }

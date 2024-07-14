@@ -38,9 +38,10 @@ public class QuestionCategory extends BaseEntity {
     private String chatModel;
 
     /**
-     * 提示词模版id
+     * 提示词模版
      */
-    private Long promptId;
+    private String prompt;
+
 
     /**
      * 应用id

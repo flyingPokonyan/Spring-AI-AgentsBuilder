@@ -55,4 +55,5 @@ public interface IStoreDocService {
     void templateExport(HttpServletResponse response);
 
 
+    List<StoreDocVo> getVoByIds(List<Long> docIds);
 }

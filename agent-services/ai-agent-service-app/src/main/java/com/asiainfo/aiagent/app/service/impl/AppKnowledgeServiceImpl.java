@@ -7,6 +7,7 @@ import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.bo.AppKnowledgeBo;
@@ -18,6 +19,7 @@ import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 应用知识库关联Service业务层处理
@@ -27,7 +29,7 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
-public class AppKnowledgeServiceImpl implements IAppKnowledgeService {
+public class AppKnowledgeServiceImpl extends ServiceImpl<AppKnowledgeMapper, AppKnowledge> implements IAppKnowledgeService {
 
     private final AppKnowledgeMapper baseMapper;
 
@@ -109,9 +111,15 @@ public class AppKnowledgeServiceImpl implements IAppKnowledgeService {
     }
 
     @Override
-    public List<AppKnowledge> getByAppId(Long appId) {
+    public List<AppKnowledge> getByAppIds(Collection<Long> appId) {
 
         return baseMapper.selectList(new LambdaQueryWrapper<AppKnowledge>()
                 .in(AppKnowledge::getAppId,appId));
+    }
+
+    @Override
+    public void deleteByAppIds(Collection<Long> appIds) {
+        List<Long> ids = getByAppIds(appIds).stream().map(AppKnowledge::getId).collect(Collectors.toList());
+        deleteWithValidByIds(ids,true);
     }
 }

@@ -1,29 +1,29 @@
 package com.asiainfo.aiagent.app.domain.vo;
 
-import com.asiainfo.aiagent.app.domain.App;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import com.asiainfo.aiagent.app.domain.App;
+import com.asiainfo.aiagent.app.domain.QuestionCategory;
+import com.asiainfo.aiagent.app.domain.bo.QuestionCategoryBo;
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
-
+import java.util.List;
 
 
 /**
  * 应用视图对象 app_app
  *
  * @author Yang Chao
- * @date 2024-07-04
+ * @date 2024-07-09
  */
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = App.class)
-public class AppVo implements Serializable {
+public class AppVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -47,6 +47,17 @@ public class AppVo implements Serializable {
     private String descr;
 
     /**
+     * logo地址
+     */
+    @ExcelProperty(value = "logo地址")
+    private String logo;
+
+    /**
+     * 应用类型
+     */
+    private Integer type;
+
+    /**
      * 是否多轮对话，1：是：0否
      */
     @ExcelProperty(value = "是否多轮对话，1：是：0否")
@@ -59,22 +70,24 @@ public class AppVo implements Serializable {
     private String prologue;
 
     /**
-     * 问题优化，1：开启，0：关闭
+     * 默认提示词模版
      */
-    @ExcelProperty(value = "问题优化，1：开启，0：关闭")
-    private Integer questionOptimize;
+    @ExcelProperty(value = "默认提示词模版")
+    private String defaultPrompt;
+
+
+    private App.ModelSetting modelSetting;
+
+
+    private App.KnowledgeStoreSetting knowledgeStoreSetting;
 
     /**
-     * 参数设置id
+     * 知识库id列表
      */
-    @ExcelProperty(value = "参数设置id")
-    private Long paramId;
+    private List<Long> knowledgeIds;
 
-    /**
-     * 应用类型
-     */
-    @ExcelProperty(value = "应用类型")
-    private Long categoryId;
+
+    private List<QuestionCategory> questionCategories;
 
 
 }

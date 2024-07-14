@@ -5,6 +5,7 @@ import com.asiainfo.aiagent.app.domain.vo.ChatRecordsVo;
 import com.asiainfo.aiagent.app.domain.bo.ChatRecordsBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.List;
  * @author Yang Chao
  * @date 2024-07-04
  */
-public interface IChatRecordsService {
+public interface IChatRecordsService extends IService<ChatRecords> {
 
     /**
      * 查询对话记录
@@ -46,4 +47,6 @@ public interface IChatRecordsService {
      * 校验并批量删除对话记录信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<ChatRecords> getLastBySessionId(String sessionId, int lastN);
 }

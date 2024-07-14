@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
 import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -23,7 +24,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = QuestionCategory.class)
-public class QuestionCategoryVo implements Serializable {
+public class QuestionCategoryVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -46,11 +47,13 @@ public class QuestionCategoryVo implements Serializable {
     @ExcelProperty(value = "对话模式，precision_qa：精准问答模式，precision_de: 精准决策模式，summary_qa：总结问答模式")
     private String chatModel;
 
+
     /**
-     * 提示词模版id
+     * 提示词模版
      */
-    @ExcelProperty(value = "提示词模版id")
-    private Long promptId;
+    @ExcelProperty(value = "提示词模版")
+    private String prompt;
+
 
     /**
      * 应用id

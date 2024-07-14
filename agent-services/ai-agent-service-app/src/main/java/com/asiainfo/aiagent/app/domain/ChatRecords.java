@@ -2,8 +2,7 @@ package com.asiainfo.aiagent.app.domain;
 
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 
 import java.io.Serial;
 
@@ -16,6 +15,9 @@ import java.io.Serial;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("app_chat_records")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ChatRecords extends BaseEntity {
 
     @Serial
@@ -30,7 +32,7 @@ public class ChatRecords extends BaseEntity {
     /**
      * 内容
      */
-    private String chatContent;
+    private String question;
 
     /**
      * 媒体内容如图片链接、语音链接
@@ -38,14 +40,35 @@ public class ChatRecords extends BaseEntity {
     private String medias;
 
     /**
-     * 来源：user、system、ai
+     * 回答
      */
-    private String from;
+    private String answer;
+
+
+    /**
+     * 耗费时长
+     */
+    private Integer spendTime;
 
     /**
      * 回话id
      */
     private String sessionId;
+
+    /**
+     * 问题分类id
+     */
+    private Long qCategoryId;
+
+    /**
+     * 状态，-1：未解决，0：待解决/正常 1：已解决
+     */
+    private Integer status;
+
+    /**
+     * 是否有用，1：有用，0：无用
+     */
+    private Integer useful;
 
 
 }

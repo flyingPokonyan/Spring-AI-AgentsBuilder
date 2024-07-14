@@ -10,6 +10,8 @@ public class DocMetaData {
 
     public static final String METADATA_PARENT_DOC_ID = "doc_id";
 
+    public static final String METADATA_SEGMENT_ID = "seg_id";
+
     public static final String METADATA_KNOWLEDGE_ID = "knowledge_id";
 
     public static final String METADATA_TYPE = "type";

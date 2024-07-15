@@ -119,12 +119,12 @@ public class ChatServiceImpl implements ChatService {
                 return Flux.just(ChatMessageVo.builder().content("应用未关联知识库，请先添加知识库").build());
             }
         }
-        String strategyName = AppChatModel.getByKey(category.getChatModel()).getName();
+        String strategy = Optional.ofNullable(category.getChatModel()).orElse(AppChatModel.NONE.getKey());
 
         // 执行对应模式策略
         try {
-            return appChatContext.getService(Optional.ofNullable(category.getChatModel()).orElse(),
-                    ()->new StreamException("暂不支持"+ strategyName +"聊天模式"))
+            return appChatContext.getService(strategy,
+                    ()->new StreamException("暂不支持"+ strategy +"聊天模式"))
                     .streamChat(ChatMessageContext.builder()
                             .promptTemplate(dto.getPrompt())
                             .category(category)

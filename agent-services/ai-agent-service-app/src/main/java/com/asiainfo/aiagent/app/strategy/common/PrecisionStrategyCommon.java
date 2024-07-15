@@ -1,12 +1,11 @@
 package com.asiainfo.aiagent.app.strategy.common;
 
 import com.asiainfo.aiagent.app.advisor.QAAdvisor;
-import com.asiainfo.aiagent.app.constants.ChatSettings;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.AppChatStrategy;
-import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -16,7 +15,6 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.ai.vectorstore.filter.Filter;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
@@ -24,7 +22,6 @@ import java.util.Optional;
 
 import static com.asiainfo.aiagent.app.constants.ChatSettings.*;
 import static com.asiainfo.aiagent.app.constants.PromptPart.DOC_PART;
-import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.IN;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -47,8 +44,6 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
     public Flux<ChatMessageVo> streamChat(ChatMessageContext context) {
         log.info("streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
 
-
-
         OllamaOptions options = properties.getOptions();
         options.withTemperature(DEFAULT_TEMPERATURE);
 
@@ -56,17 +51,20 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
         // 调用大模型生成回答
         return getChatRequest(context).options(options)
                 .advisors(advisor -> {
+                    // 上下文参数
                     advisor.params(Map.of(
                             QUESTION_CATEGORY_ID, context.getCategory().getId(),
                             QUESTION_ANSWER_ID, chatId,
                             START_TIME,System.currentTimeMillis()));
 
+                    if (EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels())){
+                        // 开启多轮对话
+                        chatMemory.useChatHistory(advisor, context.getSessionId(), null);
+                    }
+                    // 问答能力
                     advisor.advisors(new QAAdvisor(vectorStore, buildSearchRequest(context), DOC_PART));
 
-                    chatMemory.useChatHistory(advisor, context.getSessionId(), null);
-
-                })
-                .stream()
+                }).stream()
                 .chatResponse().map(response ->
                      ChatMessageVo.builder()
                              .appId(context.getApp().getId().toString())

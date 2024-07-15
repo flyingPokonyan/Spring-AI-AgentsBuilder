@@ -13,6 +13,8 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AppChatModel {
 
+    NONE("none", "无"),
+
     /**
      * 一个问题对应一个文档
      */

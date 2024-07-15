@@ -21,8 +21,6 @@ import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
 import com.asiainfo.aiagent.common.core.exception.StreamException;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
-import com.asiainfo.aiagent.prompt.domain.PromptTemplate;
-import com.asiainfo.aiagent.prompt.mapper.PromptTemplateMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -30,10 +28,11 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
@@ -72,16 +71,16 @@ public class ChatServiceImpl implements ChatService {
         List<QuestionCategory> categoryList = qcService.getByAppIds(List.of(dto.getAppId()));
 
         App app = appMapper.selectById(dto.getAppId());
-        if (app == null){
+        if (app == null) {
             log.error("应用不存在");
             return Flux.just(ChatMessageVo.builder().content("应用不存在").build());
         }
 
         App.KnowledgeStoreSetting knowledgeStoreSetting = app.getKnowledgeStoreSetting();
 
-        if (CollectionUtils.isEmpty(categoryList)){
+        if (CollectionUtils.isEmpty(categoryList)) {
             log.error("当前应用未关联问题分类，请先添加问题分类");
-            if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())){
+            if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
 
                 return Flux.just(ChatMessageVo.builder().content("当前应用暂无关联问题分类，请先添加问题分类").build());
             }
@@ -89,17 +88,17 @@ public class ChatServiceImpl implements ChatService {
         }
         // 调用大模型进行问题归类
         QuestionCategory category = null;
-        if (!CollectionUtils.isEmpty(categoryList)){
-             category = classifyQuestion(categoryList,dto.getQuestion());
+        if (!CollectionUtils.isEmpty(categoryList)) {
+            category = classifyQuestion(categoryList, dto.getQuestion());
 
-            if (category == null){
+            if (category == null) {
                 log.error("问题不在回答类型范围内");
-                if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())){
+                if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                     // todo 引导用户提问
                     return Flux.just(ChatMessageVo.builder().content("问题不在回答范围内").build());
                 }
                 dto.setPrompt(app.getDefaultPrompt());
-            }else {
+            } else {
                 dto.setPrompt(category.getPrompt());
             }
         }
@@ -112,19 +111,19 @@ public class ChatServiceImpl implements ChatService {
                 .stream().map(AppKnowledge::getKnowledgeId)
                 .collect(Collectors.toList());
 
-        if (CollectionUtils.isEmpty(knowledgeIds)){
-            log.error("应用: {} 未关联知识库",dto.getAppId());
-            if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())){
+        if (CollectionUtils.isEmpty(knowledgeIds)) {
+            log.error("应用: {} 未关联知识库", dto.getAppId());
+            if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                 // todo 跳过RAG直接提问大模型 OR 提示用户添加知识库
                 return Flux.just(ChatMessageVo.builder().content("应用未关联知识库，请先添加知识库").build());
             }
         }
-        String strategy = Optional.ofNullable(category.getChatModel()).orElse(AppChatModel.NONE.getKey());
+        String strategy = category == null ? AppChatModel.NONE.name() : category.getChatModel();
 
         // 执行对应模式策略
         try {
             return appChatContext.getService(strategy,
-                    ()->new StreamException("暂不支持"+ strategy +"聊天模式"))
+                            () -> new StreamException("暂不支持" + strategy + "聊天模式"))
                     .streamChat(ChatMessageContext.builder()
                             .promptTemplate(dto.getPrompt())
                             .category(category)
@@ -134,10 +133,10 @@ public class ChatServiceImpl implements ChatService {
                             .app(app)
                             .build());
         } catch (StreamException e) {
-            log.error("=============》对话未知异常",e);
+            log.error("=============》对话未知异常", e);
             return Flux.just(ChatMessageVo.builder().content(e.getMessage()).build());
-        }catch (Exception e){
-            log.error("=============》对话未知异常",e);
+        } catch (Exception e) {
+            log.error("=============》对话未知异常", e);
             return Flux.just(ChatMessageVo.builder().content("系统异常，请稍后重试").build());
         }
     }
@@ -145,7 +144,7 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public String chatOpen(ChatMessageDto dto) {
         App app = appMapper.selectById(dto.getAppId());
-        Assert.notNull(app,"应用不存在");
+        Assert.notNull(app, "应用不存在");
         ChatSession chatSession = new ChatSession();
         chatSession.setAppId(app.getId());
         chatSession.setName(DateUtil.now() + "会话");
@@ -155,14 +154,14 @@ public class ChatServiceImpl implements ChatService {
     }
 
     private QuestionCategory classifyQuestion(List<QuestionCategory> categoryList, String question) {
-        String categoryNameList =  "- " + categoryList.stream().map(QuestionCategory::getName).collect(joining("\n- "));
+        String categoryNameList = "- " + categoryList.stream().map(QuestionCategory::getName).collect(joining("\n- "));
 
-        log.info("开始问题归类=====分类列表：{}",categoryNameList);
+        log.info("开始问题归类=====分类列表：{}", categoryNameList);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put(ParamsConstants.QUESTION, question);
 
-        SystemPromptTemplate template = new SystemPromptTemplate(classifyQuestionPrompt + categoryNameList +  "\n问题：\n{question}");
+        SystemPromptTemplate template = new SystemPromptTemplate(classifyQuestionPrompt + categoryNameList + "\n问题：\n{question}");
 
         Prompt prompt = template.create(variables);
 
@@ -170,7 +169,7 @@ public class ChatServiceImpl implements ChatService {
                 .system(prompt.getContents())
                 .call().content();
 
-        log.info("问题：{} 归类为：{}",question,categoryName);
+        log.info("问题：{} 归类为：{}", question, categoryName);
 
         return CollectionUtil.findOne(categoryList, category -> categoryName.contains(category.getName()));
     }
@@ -178,8 +177,8 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto) {
 
-        Assert.notEmpty(dto.getPrompt(),"提示词不能为空");
-        Assert.notEmpty(dto.getQuestion(),"提示词不能为空");
+        Assert.notEmpty(dto.getPrompt(), "提示词不能为空");
+        Assert.notEmpty(dto.getQuestion(), "提示词不能为空");
         SystemPromptTemplate template = new SystemPromptTemplate(dto.getPrompt());
 
         Prompt prompt = template.create(Map.of(ParamsConstants.QUESTION, dto.getQuestion()));
@@ -188,7 +187,7 @@ public class ChatServiceImpl implements ChatService {
                 .system(prompt.getContents())
                 .stream().content()
 
-                .map(answer->ChatMessageVo.builder()
+                .map(answer -> ChatMessageVo.builder()
                         .content(answer).build())
                 .concatWith(Flux.just(ChatMessageVo.builder()
                         .content("").isEnd(true).build()));

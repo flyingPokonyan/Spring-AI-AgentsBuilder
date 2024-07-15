@@ -102,6 +102,7 @@ public class AiMessageChatMemory implements ChatMemory {
         if (CollectionUtils.isEmpty(recordsList)){
             return Collections.emptyList();
         }
+        CollectionUtil.reverse(recordsList);
         List<Message> messages = new ArrayList<>();
         for (ChatRecords chatRecords : recordsList) {
             messages.addAll(toSpringAiMessage(chatRecords));

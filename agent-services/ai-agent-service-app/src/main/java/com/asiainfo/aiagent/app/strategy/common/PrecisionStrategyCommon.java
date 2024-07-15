@@ -6,6 +6,7 @@ import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.AppChatStrategy;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
+import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -15,6 +16,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
@@ -22,6 +24,7 @@ import java.util.Optional;
 
 import static com.asiainfo.aiagent.app.constants.ChatSettings.*;
 import static com.asiainfo.aiagent.app.constants.PromptPart.DOC_PART;
+import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.IN;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -53,11 +56,11 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
                 .advisors(advisor -> {
                     // 上下文参数
                     advisor.params(Map.of(
-                            QUESTION_CATEGORY_ID, context.getCategory().getId(),
+                            QUESTION_CATEGORY_ID, context.getCategory() == null ? 0 : context.getCategory().getId(),
                             QUESTION_ANSWER_ID, chatId,
-                            START_TIME,System.currentTimeMillis()));
+                            START_TIME, System.currentTimeMillis()));
 
-                    if (EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels())){
+                    if (EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels())) {
                         // 开启多轮对话
                         chatMemory.useChatHistory(advisor, context.getSessionId(), null);
                     }
@@ -66,12 +69,12 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
 
                 }).stream()
                 .chatResponse().map(response ->
-                     ChatMessageVo.builder()
-                             .appId(context.getApp().getId().toString())
-                            .content(response.getResult().getOutput().getContent())
-                            .isEnd(false)
-                                    .build()
-                ).concatWith(Flux.just( ChatMessageVo.builder()
+                        ChatMessageVo.builder()
+                                .appId(context.getApp().getId().toString())
+                                .content(response.getResult().getOutput().getContent())
+                                .isEnd(false)
+                                .build()
+                ).concatWith(Flux.just(ChatMessageVo.builder()
                         .content("")
                         .appId(context.getApp().getId().toString())
                         .isEnd(true)
@@ -91,7 +94,7 @@ public abstract class PrecisionStrategyCommon implements AppChatStrategy {
         return SearchRequest.query(context.getQuestion())
                 .withTopK(1)
                 .withSimilarityThreshold(Optional.ofNullable(context.getApp().getKnowledgeStoreSetting().getSimilarity()).orElse(DEFAULT_MAX_SCORE))
-//                .withFilterExpression(new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(context.getKnowledgeIds())))
+                .withFilterExpression(new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(context.getKnowledgeIds())))
                 ;
 
     }

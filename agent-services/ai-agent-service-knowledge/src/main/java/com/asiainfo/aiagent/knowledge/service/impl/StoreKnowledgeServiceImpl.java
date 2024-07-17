@@ -33,6 +33,7 @@ import com.asiainfo.aiagent.knowledge.domain.StoreKnowledge;
 import com.asiainfo.aiagent.knowledge.mapper.StoreKnowledgeMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -145,6 +146,10 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
     @Override
     public List<SearchVo> search(SearchDto dto) {
+
+        if (CollectionUtils.isEmpty(dto.getKnowledgeIds())){
+            dto.setKnowledgeIds(List.of(dto.getKnowledgeId()));
+        }
 
         DocSearchStrategy strategy = docSearchContext.getService(dto.getSearchMode(), () -> new ServiceException("暂不支持此检索模式" + dto.getSearchMode()));
 

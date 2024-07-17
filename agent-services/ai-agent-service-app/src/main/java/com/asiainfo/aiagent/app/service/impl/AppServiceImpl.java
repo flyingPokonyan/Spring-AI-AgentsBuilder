@@ -8,6 +8,9 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
+import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -21,6 +24,7 @@ import com.asiainfo.aiagent.app.service.IAppService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -41,6 +45,8 @@ public class AppServiceImpl implements IAppService {
     private final IAppKnowledgeService appKnowledgeService;
 
     private final IQuestionCategoryService questionCategoryService;
+
+    private final IStoreKnowledgeService storeKnowledgeService;
 
     /**
      * 查询应用
@@ -172,5 +178,15 @@ public class AppServiceImpl implements IAppService {
         // todo 删除会话 （删除问答记录）
 
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<SearchVo> hitTest(SearchDto dto) {
+        List<Long> knowledgeIds = appKnowledgeService.getByAppIds(List.of(dto.getAppId())).stream().map(AppKnowledge::getKnowledgeId).collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(knowledgeIds)){
+            return Collections.emptyList();
+        }
+        dto.setKnowledgeIds(knowledgeIds);
+        return storeKnowledgeService.search(dto);
     }
 }

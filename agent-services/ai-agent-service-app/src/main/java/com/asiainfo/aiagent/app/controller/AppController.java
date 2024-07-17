@@ -2,6 +2,8 @@ package com.asiainfo.aiagent.app.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -37,6 +39,10 @@ public class AppController extends BaseController {
     private final IAppService appService;
 
 
+    @GetMapping("/hitTest")
+    public R<List<SearchVo>> hitTest(SearchDto dto) {
+        return R.ok(appService.hitTest(dto));
+    }
 
     /**
      * 查询应用列表

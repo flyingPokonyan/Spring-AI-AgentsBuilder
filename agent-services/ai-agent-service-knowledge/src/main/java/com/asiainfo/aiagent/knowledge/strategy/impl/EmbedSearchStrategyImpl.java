@@ -40,7 +40,7 @@ public class EmbedSearchStrategyImpl extends DocSearchCommon {
         // 过滤指定知识库id下的所有被启用的文本块
         var exp = new Filter.Expression(
                 AND,
-                new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(dto.getKnowledgeId())),
+                new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(dto.getKnowledgeIds())),
                 new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
         );
 

@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class SearchDto {
 
@@ -31,10 +33,17 @@ public class SearchDto {
     @NotBlank(message = "检索方式不能为空")
     private String searchMode;
 
+    private Long appId;
 
     /**
      * 知识库id
      */
-    @NotNull(message = "知识库id不能为空")
     private Long knowledgeId;
+
+
+    private List<Long> knowledgeIds;
+
+
+
+
 }

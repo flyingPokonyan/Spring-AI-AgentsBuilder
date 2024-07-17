@@ -5,6 +5,8 @@ import com.asiainfo.aiagent.app.domain.vo.AppVo;
 import com.asiainfo.aiagent.app.domain.bo.AppBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +48,6 @@ public interface IAppService {
      * 校验并批量删除应用信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<SearchVo> hitTest(SearchDto dto);
 }

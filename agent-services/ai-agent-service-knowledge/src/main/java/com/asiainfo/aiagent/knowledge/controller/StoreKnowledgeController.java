@@ -2,6 +2,8 @@ package com.asiainfo.aiagent.knowledge.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -35,6 +37,12 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 public class StoreKnowledgeController extends BaseController {
 
     private final IStoreKnowledgeService storeKnowledgeService;
+
+    @SaCheckPermission("knowledge:knowledge:list")
+    @GetMapping("/hitTest")
+    public R<List<SearchVo>> hitTest(SearchDto dto) {
+        return R.ok(storeKnowledgeService.search(dto));
+    }
 
     /**
      * 查询知识库列表

@@ -1,6 +1,8 @@
 package com.asiainfo.aiagent.knowledge.service;
 
 import com.asiainfo.aiagent.knowledge.domain.StoreKnowledge;
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -48,4 +50,6 @@ public interface IStoreKnowledgeService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     StoreKnowledgeVo insertQaByBo(StoreKnowledgeBo bo);
+
+    List<SearchVo> search(SearchDto dto);
 }

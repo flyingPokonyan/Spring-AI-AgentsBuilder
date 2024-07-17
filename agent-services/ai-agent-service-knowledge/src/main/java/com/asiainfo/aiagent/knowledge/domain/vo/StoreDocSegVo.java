@@ -64,8 +64,11 @@ public class StoreDocSegVo extends BaseEntity implements Serializable {
     /**
      * 文档id
      */
-    @ExcelProperty(value = "文档id")
     private Long docId;
+
+    @ExcelProperty(value = "文档")
+    private String docName;
+
 
     /**
      * 是否启用

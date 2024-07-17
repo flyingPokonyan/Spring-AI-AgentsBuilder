@@ -8,16 +8,24 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
+import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
+import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.asiainfo.aiagent.knowledge.strategy.DocSearchStrategy;
+import com.asiainfo.aiagent.knowledge.strategy.context.DocSearchContext;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
@@ -45,7 +53,11 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
     private final IStoreDocService storeDocService;
 
+    private final IStoreDocSegService storeSegService;
+
     private final DocSplitContext docSplitContext;
+
+    private final DocSearchContext docSearchContext;
 
     /**
      * 查询知识库
@@ -129,6 +141,25 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         knowledgeVo.setDocCount(voList.size());
         knowledgeVo.setSegCount(voList.stream().mapToInt(item -> item.getDocuments().size()).sum());
         return knowledgeVo;
+    }
+
+    @Override
+    public List<SearchVo> search(SearchDto dto) {
+
+        DocSearchStrategy strategy = docSearchContext.getService(dto.getSearchMode(), () -> new ServiceException("暂不支持此检索模式" + dto.getSearchMode()));
+
+        List<Document> documents = strategy.search(dto);
+
+        List<Long> segIds = documents.stream().map(doc -> (Long) doc.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID)).collect(Collectors.toList());
+
+        List<StoreDocSegVo> docSegVos = storeSegService.getVoByIds(segIds);
+
+        return docSegVos.stream().map(seg->{
+            SearchVo searchVo = BeanUtil.toBean(seg, SearchVo.class);
+            searchVo.setSimilarity(null);
+            return searchVo;
+        }).collect(Collectors.toList());
+
     }
 
     /**

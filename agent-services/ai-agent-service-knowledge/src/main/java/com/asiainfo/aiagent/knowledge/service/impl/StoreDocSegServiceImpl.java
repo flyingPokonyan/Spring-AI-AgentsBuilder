@@ -11,6 +11,8 @@ import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -117,6 +119,17 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
             return Collections.emptyList();
         }
         return baseMapper.selectVoBatchIds(docIds);
+    }
+
+    @Override
+    public List<StoreDocSegVo> getVoByIds(List<Long> segIds) {
+        if (CollectionUtils.isEmpty(segIds)){
+            return Collections.emptyList();
+        }
+        QueryWrapper<StoreDocSeg> qw = Wrappers.query();
+        qw.in("sds.id",segIds);
+
+        return baseMapper.selectVoByWrapper(qw);
     }
 
     /**

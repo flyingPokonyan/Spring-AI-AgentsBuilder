@@ -34,7 +34,7 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 标题
      */
-    @NotBlank(message = "标题不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "标题不能为空", groups = { AddGroup.class })
     private String title;
 
     /**
@@ -45,7 +45,7 @@ public class StoreDocSegBo extends BaseEntity {
     /**
      * 内容
      */
-    @NotBlank(message = "内容不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "内容不能为空", groups = { AddGroup.class })
     private String content;
 
     /**

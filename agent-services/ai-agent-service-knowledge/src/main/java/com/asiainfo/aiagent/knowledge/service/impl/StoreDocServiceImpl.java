@@ -1,13 +1,17 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
+import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -42,6 +46,8 @@ public class StoreDocServiceImpl implements IStoreDocService {
     private final StoreDocMapper baseMapper;
 
     private final IStoreDocSegService storeDocSegService;
+
+    private final DocSplitContext docSplitContext;
 
 
     /**
@@ -78,6 +84,7 @@ public class StoreDocServiceImpl implements IStoreDocService {
         lqw.eq(bo.getStatus() != null, StoreDoc::getStatus, bo.getStatus());
         lqw.eq(bo.getEnabled() != null, StoreDoc::getEnabled, bo.getEnabled());
         lqw.eq(StringUtils.isNotBlank(bo.getDealMethod()), StoreDoc::getDealMethod, bo.getDealMethod());
+        lqw.eq(bo.getKnowledgeId()!=null, StoreDoc::getKnowledgeId, bo.getKnowledgeId());
         lqw.eq(StringUtils.isNotBlank(bo.getDescr()), StoreDoc::getDescr, bo.getDescr());
         return lqw;
     }
@@ -198,6 +205,13 @@ public class StoreDocServiceImpl implements IStoreDocService {
             doc.setDocuments(segNap.get(doc.getId()));
         });
         return storeDocVos;
+    }
+
+    @Override
+    public List<StoreDocVo> split(String strategy, SplitDto dto) {
+
+
+        return null;
     }
 
 

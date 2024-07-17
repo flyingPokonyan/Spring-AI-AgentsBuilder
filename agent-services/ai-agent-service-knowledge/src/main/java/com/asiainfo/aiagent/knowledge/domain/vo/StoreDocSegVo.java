@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.knowledge.domain.vo;
 
+import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -25,7 +26,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = StoreDocSeg.class)
-public class StoreDocSegVo implements Serializable {
+public class StoreDocSegVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -77,6 +78,12 @@ public class StoreDocSegVo implements Serializable {
      */
     @ExcelProperty(value = "备注")
     private String remark;
+
+    /**
+     * qa: 问答对
+     * text：普通文本
+     */
+    private String docType;
 
     private Long knowledgeId;
 

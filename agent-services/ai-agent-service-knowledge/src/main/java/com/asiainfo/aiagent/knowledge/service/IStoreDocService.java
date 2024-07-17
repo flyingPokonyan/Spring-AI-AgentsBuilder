@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.knowledge.service;
 
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
+import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -56,4 +57,6 @@ public interface IStoreDocService {
 
 
     List<StoreDocVo> getVoByIds(List<Long> docIds);
+
+    List<StoreDocVo> split(String strategy, SplitDto dto);
 }

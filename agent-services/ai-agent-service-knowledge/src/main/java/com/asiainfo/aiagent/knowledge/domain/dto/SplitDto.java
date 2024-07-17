@@ -46,4 +46,9 @@ public class SplitDto {
      */
     private boolean autoClean;
 
+    /**
+     * 是否自动生成标题
+     */
+    private boolean generateTitle;
+
 }

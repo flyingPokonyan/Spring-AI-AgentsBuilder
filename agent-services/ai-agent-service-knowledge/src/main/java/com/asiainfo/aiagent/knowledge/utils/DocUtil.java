@@ -1,7 +1,5 @@
 package com.asiainfo.aiagent.knowledge.utils;
 
-import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
-import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
@@ -16,11 +14,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-
 import static com.asiainfo.aiagent.knowledge.constants.DocMetaData.*;
 import static org.springframework.ai.reader.TextReader.CHARSET_METADATA;
 
 public class DocUtil {
+
+
 
 
     public static List<StoreDocSegVo> documents2StoreDocSegVo(List<Document> documents) {

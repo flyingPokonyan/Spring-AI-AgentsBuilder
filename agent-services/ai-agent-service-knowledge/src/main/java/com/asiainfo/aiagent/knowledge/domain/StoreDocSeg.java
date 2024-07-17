@@ -62,6 +62,12 @@ public class StoreDocSeg extends BaseEntity {
      */
     private String remark;
 
+    /**
+     * qa: 问答对
+     * text：普通文本
+     */
+    private String docType;
+
     private Long knowledgeId;
 
 

@@ -17,4 +17,6 @@ public class DocMetaData {
     public static final String METADATA_TYPE = "type";
 
     public static final String METADATA_CONTENT = "content";
+
+    public static final String METADATA_ENABLE = "enabled";
 }

@@ -163,9 +163,19 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      */
     @Override
     public Boolean updateByBo(StoreDocSegBo bo) {
+        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getKey()));
+
         StoreDocSeg docSeg = baseMapper.selectById(bo.getId());
 
         Assert.notNull(docSeg, "文档片段不存在");
+
+        bo.setKnowledgeId(docSeg.getKnowledgeId());
+
+        bo.setDocId(docSeg.getDocId());
+
+        bo.setTitle(docSeg.getTitle());
+
+        bo.setContent(docSeg.getContent());
 
         // 更新向量库文档
         if (!docSeg.getContent().equals(bo.getContent())){

@@ -112,14 +112,14 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
     public StoreKnowledgeVo insertQaByBo(StoreKnowledgeBo bo) {
         Assert.notEmpty(bo.getFile(),"文件不能为空");
 
-        List<StoreDocVo> voList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
+        List<StoreDocVo> voList = docSplitContext.getService(SplitType.DEFAULT_QA.getDocType(),
                         () -> new ServiceException("暂不支持此拆分策略"))
                 .split(SplitDto.builder()
                         .file(bo.getFile())
-                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build());
+                        .splitStrategy(SplitType.DEFAULT_QA.getDocType()).build());
 
         List<StoreDocBo> boList = voList.stream().map(item -> JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class)).collect(Collectors.toList());
-        bo.setDocType(SplitType.DEFAULT_QA.getKey());
+        bo.setDocType(SplitType.DEFAULT_QA.getDocType());
         bo.setDocuments(boList);
         insertByBo(bo);
 

@@ -124,15 +124,15 @@ public class StoreDocController extends BaseController {
     @Log(title = "知识库文档", businessType = BusinessType.INSERT)
     @PostMapping("/qa")
     public R<Void> addQa(@Validated(AddGroup.class) StoreDocBo bo) {
-        List<StoreDocBo> docBoList = docSplitContext.getService(SplitType.DEFAULT_QA.getKey(),
+        List<StoreDocBo> docBoList = docSplitContext.getService(SplitType.DEFAULT_QA.getDocType(),
                         () -> new ServiceException("暂不支持此拆分策略"))
                 .split(SplitDto.builder()
                         .file(bo.getFile())
-                        .splitStrategy(SplitType.DEFAULT_QA.getKey()).build())
+                        .splitStrategy(SplitType.DEFAULT_QA.getDocType()).build())
                 .stream().map(item -> {
                     StoreDocBo storeDocBo = JSONUtil.parseObj(JSONUtil.toJsonStr(item)).toBean(StoreDocBo.class);
                     storeDocBo.setKnowledgeId(bo.getKnowledgeId());
-                    storeDocBo.setType(SplitType.DEFAULT_QA.getKey());
+                    storeDocBo.setType(SplitType.DEFAULT_QA.getDocType());
                     return storeDocBo;
                 }).collect(Collectors.toList());
 

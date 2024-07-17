@@ -92,7 +92,7 @@ public class CustomizeSplitImpl extends DocSplitCommon {
         return segDocments.stream().map(document -> {
             Map<String, Object> metadata = document.getMetadata();
 
-            metadata.put(METADATA_TYPE, type().getKey());
+            metadata.put(METADATA_TYPE, type().getDocType());
 
             metadata.put(METADATA_TITLE, Optional.ofNullable(metadata.get(SECTION_SUMMARY_METADATA_KEY)).orElse(getDefaultTitle(document.getContent())));
 

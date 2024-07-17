@@ -38,7 +38,7 @@ public class DocUtil {
         String docType = segBoList.get(0).getDocType();
 
 
-        if(SplitType.DEFAULT_QA.getKey().equals(docType)){
+        if(SplitType.DEFAULT_QA.getDocType().equals(docType)){
             return docSeg2QaDocuments(segBoList);
         }
         return  docSeg2TextDocuments(segBoList);
@@ -93,6 +93,8 @@ public class DocUtil {
         customMetadata.put(METADATA_KNOWLEDGE_ID, bo.getKnowledgeId());
 
         customMetadata.put(METADATA_DOC_NAME, bo.getTitle());
+
+        customMetadata.put(METADATA_ENABLE, bo.getEnabled());
 
         return customMetadata;
     }

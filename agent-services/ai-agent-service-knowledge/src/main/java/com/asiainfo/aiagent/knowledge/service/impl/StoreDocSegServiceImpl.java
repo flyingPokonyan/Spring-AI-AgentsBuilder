@@ -108,10 +108,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
                 })
                 .collect(Collectors.toList());
 
-        boolean save = baseMapper.insertBatch(segList);
-
-
-        return save;
+        return baseMapper.insertBatch(segList);
     }
 
     @Override
@@ -134,7 +131,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         Assert.notNull(storeDoc, "文档不存在");
         bo.setId(IdWorker.getId());
 
-        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getKey()));
+        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getDocType()));
 
         bo.setBlockId(UUID.randomUUID().toString());
 
@@ -163,7 +160,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      */
     @Override
     public Boolean updateByBo(StoreDocSegBo bo) {
-        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getKey()));
+        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getDocType()));
 
         StoreDocSeg docSeg = baseMapper.selectById(bo.getId());
 
@@ -173,10 +170,9 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
         bo.setDocId(docSeg.getDocId());
 
-        bo.setTitle(docSeg.getTitle());
+        bo.setTitle(StringUtils.isNotBlank(bo.getTitle())?bo.getTitle():docSeg.getTitle());
 
-        bo.setContent(docSeg.getContent());
-
+        bo.setEnabled(Optional.ofNullable(bo.getEnabled()).orElse(docSeg.getEnabled()));
         // 更新向量库文档
         if (!docSeg.getContent().equals(bo.getContent())){
             vectorStore.delete(List.of(docSeg.getBlockId()));

@@ -101,7 +101,7 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
         return documents.stream().map(document -> {
             Map<String, Object> metadata = document.getMetadata();
             String title = getTitle(document.getContent());
-            metadata.put(METADATA_TYPE, type().getKey());
+            metadata.put(METADATA_TYPE, type().getDocType());
             metadata.put(METADATA_TITLE,title);
             metadata.put(METADATA_CONTENT, document.getContent());
             return new Document(title, metadata);

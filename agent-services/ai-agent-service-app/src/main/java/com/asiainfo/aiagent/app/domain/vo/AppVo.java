@@ -70,6 +70,11 @@ public class AppVo extends BaseEntity implements Serializable {
     private String prologue;
 
     /**
+     * 问题优化
+     */
+    private Integer questionOptimize;
+
+    /**
      * 默认提示词模版
      */
     @ExcelProperty(value = "默认提示词模版")

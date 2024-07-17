@@ -1,17 +1,75 @@
 package com.asiainfo.aiagent.app.strategy.common;
 
+import com.asiainfo.aiagent.app.advisor.QAAdvisor;
+import com.asiainfo.aiagent.app.advisor.SummaryAdvisor;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
+import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.AppChatStrategy;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
+import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
+import com.asiainfo.aiagent.knowledge.enums.DocType;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.Filter;
 import reactor.core.publisher.Flux;
 
-public abstract class SummaryStrategyCommon implements AppChatStrategy {
+import java.util.Optional;
+
+import static com.asiainfo.aiagent.app.constants.PromptPart.DOC_PART;
+import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
+import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.EQ;
+
+@Slf4j
+public abstract class SummaryStrategyCommon extends BaseChatStrategy implements AppChatStrategy {
+
+
+    public SummaryStrategyCommon(ChatClient chatClient, VectorStore vectorStore, OllamaChatProperties properties, AiMessageChatMemory chatMemory) {
+        super(chatClient, vectorStore, properties, chatMemory);
+    }
+
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessageContext context) {
+        log.info("streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
 
-        // 根据分数限制取出相似度最高的N个文本块
+        OllamaOptions options = properties.getOptions();
+        options.withTemperature(context.getApp().getModelSetting().getTemperature());
 
-        // ReRank重排
-        return null;
+        // 调用大模型生成回答
+        return baseStreamResponse(getChatRequest(context).options(options)
+                .advisors(advisor -> {
+                    setBaseAdvisor(advisor, context);
+                    // 问答能力
+                    advisor.advisors(new SummaryAdvisor(vectorStore, buildSearchRequest(context), DOC_PART));
+
+                }), context);
+    }
+
+    protected abstract ChatClient.ChatClientRequest getChatRequest(ChatMessageContext context);
+
+    /**
+     * 在关联的知识库中根据分数限制取出相似度最高的1个文本块
+     *
+     * @param context context
+     * @return {@link SearchRequest}
+     */
+    private SearchRequest buildSearchRequest(ChatMessageContext context) {
+        // 过滤指定知识库id下的所有被启用的文本块
+        var exp = new Filter.Expression(
+                AND,
+                new Filter.Expression(AND, new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(context.getKnowledgeIds())), new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_TYPE), new Filter.Value(SplitType.CUSTOMIZE.getDocType()))),
+                new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
+        );
+
+        return SearchRequest.query(context.getQuestion())
+                .withTopK(context.getApp().getKnowledgeStoreSetting().getTopN())
+                .withSimilarityThreshold(Optional.ofNullable(context.getApp().getKnowledgeStoreSetting().getSimilarity()).orElse(DEFAULT_MAX_SCORE))
+                .withFilterExpression(exp);
+
     }
 }

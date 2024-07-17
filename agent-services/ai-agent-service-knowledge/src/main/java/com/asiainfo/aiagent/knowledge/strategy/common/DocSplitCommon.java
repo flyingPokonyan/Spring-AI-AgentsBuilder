@@ -107,7 +107,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
 
             metadata.put(METADATA_DOC_NAME, docFileName);
             metadata.put(METADATA_TIME, new Date());
-            metadata.put(METADATA_ENABLE,true);
+            metadata.put(METADATA_ENABLE,1);
             // todo 用户id
 
         });

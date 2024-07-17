@@ -63,6 +63,10 @@ public class AppBo extends BaseEntity {
      * 开场白
      */
     private String prologue;
+    /**
+     * 问题优化
+     */
+    private Integer questionOptimize;
 
     /**
      * 默认提示词模版

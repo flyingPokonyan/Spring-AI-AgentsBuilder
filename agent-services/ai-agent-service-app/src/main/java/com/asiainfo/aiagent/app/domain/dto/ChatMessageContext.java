@@ -38,4 +38,8 @@ public class ChatMessageContext {
 
     private QuestionCategory category;
 
+    private Long chatId;
+
+    private Integer hisWindowSize;
+
 }

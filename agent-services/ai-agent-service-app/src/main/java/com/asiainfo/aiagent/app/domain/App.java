@@ -3,6 +3,7 @@ package com.asiainfo.aiagent.app.domain;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -59,6 +60,11 @@ public class App extends BaseEntity {
     private String prologue;
 
     /**
+     * 问题优化
+     */
+    private Integer questionOptimize;
+
+    /**
      * 默认提示词模版
      */
     private String defaultPrompt;
@@ -78,7 +84,12 @@ public class App extends BaseEntity {
 
         private Float temperature = 0.3f;
 
-        private Integer topK = 3;
+        @JsonProperty("top_k")
+        private Integer topK;
+        @JsonProperty("top_p")
+        private Integer topP;
+        @JsonProperty("max_answer_length")
+        private Integer maxAnswerLength;
 
     }
 
@@ -88,18 +99,18 @@ public class App extends BaseEntity {
         /**
          * embedding：向量检索
          */
-        private String searchMode;
+        @JsonProperty("search_mode")
+        private String searchMode = "embedding";
 
-        private Integer topK;
-
-        private Integer topP;
-
-        private Integer maxAnswerLength;
+        @JsonProperty("top_n")
+        private Integer topN = 3;
 
         private Double similarity = 0.5;
 
+        @JsonProperty("max_paragraph_char_number")
         private Integer maxParagraphCharNumber = 3000;
 
+        @JsonProperty("no_references_setting")
         private NoReferencesSetting noReferencesSetting;
     }
 

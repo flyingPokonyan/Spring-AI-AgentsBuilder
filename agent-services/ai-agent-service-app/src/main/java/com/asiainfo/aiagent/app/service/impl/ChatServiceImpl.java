@@ -19,8 +19,10 @@ import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.StreamException;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -73,7 +75,7 @@ public class ChatServiceImpl implements ChatService {
         App app = appMapper.selectById(dto.getAppId());
         if (app == null) {
             log.error("应用不存在");
-            return Flux.just(ChatMessageVo.builder().content("应用不存在").build());
+            return Flux.just(ChatMessageVo.builder().isEnd(true).content("应用不存在").build());
         }
 
         App.KnowledgeStoreSetting knowledgeStoreSetting = app.getKnowledgeStoreSetting();
@@ -82,10 +84,15 @@ public class ChatServiceImpl implements ChatService {
             log.error("当前应用未关联问题分类，请先添加问题分类");
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
 
-                return Flux.just(ChatMessageVo.builder().content("当前应用暂无关联问题分类，请先添加问题分类").build());
+                return Flux.just(ChatMessageVo.builder().isEnd(true).content("当前应用暂无关联问题分类，请先添加问题分类").build());
             }
             dto.setPrompt(app.getDefaultPrompt());
         }
+        // todo 问题优化
+        if (EnableStatus.ENABLE.getCode().equals(app.getQuestionOptimize())){
+
+        }
+
         // 调用大模型进行问题归类
         QuestionCategory category = null;
         if (!CollectionUtils.isEmpty(categoryList)) {
@@ -95,7 +102,7 @@ public class ChatServiceImpl implements ChatService {
                 log.error("问题不在回答类型范围内");
                 if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                     // todo 引导用户提问
-                    return Flux.just(ChatMessageVo.builder().content("问题不在回答范围内").build());
+                    return Flux.just(ChatMessageVo.builder().content("问题不在回答范围内").isEnd(true).build());
                 }
                 dto.setPrompt(app.getDefaultPrompt());
             } else {
@@ -115,30 +122,25 @@ public class ChatServiceImpl implements ChatService {
             log.error("应用: {} 未关联知识库", dto.getAppId());
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                 // todo 跳过RAG直接提问大模型 OR 提示用户添加知识库
-                return Flux.just(ChatMessageVo.builder().content("应用未关联知识库，请先添加知识库").build());
+                return Flux.just(ChatMessageVo.builder().content("应用未关联知识库，请先添加知识库")
+                        .isEnd(true).build());
             }
         }
         String strategy = category == null ? AppChatModel.NONE.name() : category.getChatModel();
 
         // 执行对应模式策略
-        try {
-            return appChatContext.getService(strategy,
-                            () -> new StreamException("暂不支持" + strategy + "聊天模式"))
-                    .streamChat(ChatMessageContext.builder()
-                            .promptTemplate(dto.getPrompt())
-                            .category(category)
-                            .sessionId(dto.getSessionId())
-                            .question(dto.getQuestion())
-                            .knowledgeIds(knowledgeIds)
-                            .app(app)
-                            .build());
-        } catch (StreamException e) {
-            log.error("=============》对话未知异常", e);
-            return Flux.just(ChatMessageVo.builder().content(e.getMessage()).build());
-        } catch (Exception e) {
-            log.error("=============》对话未知异常", e);
-            return Flux.just(ChatMessageVo.builder().content("系统异常，请稍后重试").build());
-        }
+
+        return appChatContext.getService(strategy,
+                        () -> new StreamException("暂不支持" + strategy + "聊天模式"))
+                .streamChat(ChatMessageContext.builder()
+                        .promptTemplate(dto.getPrompt())
+                        .category(category)
+                        .chatId(IdWorker.getId())
+                        .sessionId(dto.getSessionId())
+                        .question(dto.getQuestion())
+                        .knowledgeIds(knowledgeIds)
+                        .app(app)
+                        .build());
     }
 
     @Override
@@ -176,6 +178,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public Flux<ChatMessageVo> simpleStreamChat(ChatMessageDto dto) {
+
 
         Assert.notEmpty(dto.getPrompt(), "提示词不能为空");
         Assert.notEmpty(dto.getQuestion(), "提示词不能为空");

@@ -38,6 +38,12 @@ public class StoreKnowledgeController extends BaseController {
 
     private final IStoreKnowledgeService storeKnowledgeService;
 
+    /**
+     * 命中测试
+     *
+     * @param dto dto
+     * @return {@link R}<{@link List}<{@link SearchVo}>>
+     */
     @SaCheckPermission("knowledge:knowledge:list")
     @GetMapping("/hitTest")
     public R<List<SearchVo>> hitTest(SearchDto dto) {

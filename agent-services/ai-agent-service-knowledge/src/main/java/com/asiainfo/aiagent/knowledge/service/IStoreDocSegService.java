@@ -56,5 +56,5 @@ public interface IStoreDocSegService extends IService<StoreDocSeg> {
 
     List<StoreDocSegVo> getVoByDocIds(List<Long> docIds);
 
-    List<StoreDocSegVo> getVoByIds(List<Long> segIds);
+    List<StoreDocSegVo> getVoByIds(Collection<Long> segIds);
 }

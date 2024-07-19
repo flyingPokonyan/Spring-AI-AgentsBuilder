@@ -35,10 +35,15 @@ import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
 import java.util.stream.Collectors;
+
+import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
 
 /**
  * 知识库Service业务层处理
@@ -155,15 +160,16 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
         List<Document> documents = strategy.search(dto);
 
-        List<Long> segIds = documents.stream().map(doc -> (Long) doc.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID)).collect(Collectors.toList());
+        Map<Long, Float> segIdMap = documents.stream().collect(Collectors.toMap(k -> (Long) k.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME)));
 
-        List<StoreDocSegVo> docSegVos = storeSegService.getVoByIds(segIds);
+        List<StoreDocSegVo> docSegVos = storeSegService.getVoByIds(segIdMap.keySet());
 
         return docSegVos.stream().map(seg->{
             SearchVo searchVo = BeanUtil.toBean(seg, SearchVo.class);
-            searchVo.setSimilarity(null);
+            BigDecimal decimal = BigDecimal.valueOf((1 - segIdMap.get(seg.getId())));
+            searchVo.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
             return searchVo;
-        }).collect(Collectors.toList());
+        }).sorted(Comparator.comparing(SearchVo::getSimilarity).reversed()).collect(Collectors.toList());
 
     }
 

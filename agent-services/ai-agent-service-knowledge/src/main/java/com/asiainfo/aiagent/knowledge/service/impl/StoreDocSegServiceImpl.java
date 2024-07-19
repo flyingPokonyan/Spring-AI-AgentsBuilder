@@ -122,7 +122,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     }
 
     @Override
-    public List<StoreDocSegVo> getVoByIds(List<Long> segIds) {
+    public List<StoreDocSegVo> getVoByIds(Collection<Long> segIds) {
         if (CollectionUtils.isEmpty(segIds)){
             return Collections.emptyList();
         }

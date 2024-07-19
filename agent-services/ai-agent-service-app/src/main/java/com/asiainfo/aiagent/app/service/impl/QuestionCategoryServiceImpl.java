@@ -14,6 +14,7 @@ import com.asiainfo.aiagent.app.domain.vo.QuestionCategoryVo;
 import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.app.mapper.QuestionCategoryMapper;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -130,8 +131,12 @@ public class QuestionCategoryServiceImpl implements IQuestionCategoryService {
 
 
     @Override
+    @Transactional
     public Boolean deleteByAppIds(Collection<Long> appIds) {
         List<Long> ids = getByAppIds(appIds).stream().map(QuestionCategory::getId).collect(Collectors.toList());
+        if (CollectionUtils.isEmpty(ids)){
+            return false;
+        }
         return deleteWithValidByIds(ids, true);
     }
 }

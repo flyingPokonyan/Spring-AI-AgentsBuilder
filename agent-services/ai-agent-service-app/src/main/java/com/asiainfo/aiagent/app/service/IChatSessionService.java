@@ -46,4 +46,9 @@ public interface IChatSessionService {
      * 校验并批量删除会话信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean deleteByAppIds(Collection<Long> appIds);
+
+    List<ChatSession> getByAppIds(Collection<Long> appIds);
+
 }

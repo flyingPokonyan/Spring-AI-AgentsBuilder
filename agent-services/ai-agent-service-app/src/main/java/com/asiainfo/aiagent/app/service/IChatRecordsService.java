@@ -49,4 +49,8 @@ public interface IChatRecordsService extends IService<ChatRecords> {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<ChatRecords> getLastBySessionId(String sessionId, int lastN);
+
+    Boolean deleteBySessionIds(Collection<Long> sessionIds);
+
+    List<ChatRecords> getBySessionIds(Collection<Long> sessionIds);
 }

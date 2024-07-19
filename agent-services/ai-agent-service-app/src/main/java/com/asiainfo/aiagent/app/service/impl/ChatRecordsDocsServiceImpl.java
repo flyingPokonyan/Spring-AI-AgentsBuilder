@@ -13,10 +13,14 @@ import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
 import com.asiainfo.aiagent.app.mapper.ChatRecordsDocsMapper;
 import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 反馈关联文档Service业务层处理
@@ -110,9 +114,17 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
     }
 
     @Override
-    public List<ChatRecordsDocs> getByRecordId(Long recordId) {
-
+    public List<ChatRecordsDocs> getByRecordIds(Collection<Long> recordIds) {
+        if (CollectionUtils.isEmpty(recordIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectList(new LambdaQueryWrapper<ChatRecordsDocs>()
-                .eq(ChatRecordsDocs::getChatId,recordId));
+                .in(ChatRecordsDocs::getChatId,recordIds));
+    }
+
+    @Override
+    public Boolean deleteByRecordIds(Collection<Long> recordIds) {
+        List<Long> ids = getByRecordIds(recordIds).stream().map(ChatRecordsDocs::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(ids,true);
     }
 }

@@ -80,6 +80,11 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
      */
     private Integer useful;
 
+    /**
+     * 命中分类
+     */
+    private String qCategoryName;
+
 
     private List<StoreDocVo> hitDocs;
 

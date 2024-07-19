@@ -102,7 +102,9 @@ public class ChatServiceImpl implements ChatService {
                 log.error("问题不在回答类型范围内");
                 if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                     // todo 引导用户提问
-                    return Flux.just(ChatMessageVo.builder().content("问题不在回答范围内").isEnd(true).build());
+                    return Flux.just(ChatMessageVo.builder()
+                            .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue())
+                            .isEnd(true).build());
                 }
                 dto.setPrompt(app.getDefaultPrompt());
             } else {

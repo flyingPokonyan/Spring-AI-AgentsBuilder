@@ -8,6 +8,7 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -19,8 +20,10 @@ import com.asiainfo.aiagent.app.domain.vo.ChatRecordsVo;
 import com.asiainfo.aiagent.app.domain.ChatRecords;
 import com.asiainfo.aiagent.app.mapper.ChatRecordsMapper;
 import com.asiainfo.aiagent.app.service.IChatRecordsService;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -49,7 +52,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     public ChatRecordsVo queryById(Long id){
         ChatRecordsVo chatRecordsVo = baseMapper.selectVoById(id);
 
-        List<Long> docIds = chatRecordsDocsService.getByRecordId(id)
+        List<Long> docIds = chatRecordsDocsService.getByRecordIds(List.of(id))
                 .stream().map(ChatRecordsDocs::getDocId)
                 .collect(Collectors.toList());
 
@@ -66,8 +69,8 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
      */
     @Override
     public TableDataInfo<ChatRecordsVo> queryPageList(ChatRecordsBo bo, PageQuery pageQuery) {
-        LambdaQueryWrapper<ChatRecords> lqw = buildQueryWrapper(bo);
-        Page<ChatRecordsVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        QueryWrapper<ChatRecords> qw = buildQueryWrapper(bo);
+        Page<ChatRecordsVo> result = baseMapper.getVoPage(pageQuery.build(), qw);
         return TableDataInfo.build(result);
     }
 
@@ -76,11 +79,18 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
      */
     @Override
     public List<ChatRecordsVo> queryList(ChatRecordsBo bo) {
-        LambdaQueryWrapper<ChatRecords> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<ChatRecords> lqw = buildLambdaQueryWrapper(bo);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<ChatRecords> buildQueryWrapper(ChatRecordsBo bo) {
+    private QueryWrapper<ChatRecords> buildQueryWrapper(ChatRecordsBo bo) {
+        Map<String, Object> params = bo.getParams();
+        QueryWrapper<ChatRecords> qw = Wrappers.query();
+        qw.eq(StringUtils.isNotBlank(bo.getSessionId()), "acr.session_id", bo.getSessionId());
+        return qw;
+    }
+
+    private LambdaQueryWrapper<ChatRecords> buildLambdaQueryWrapper(ChatRecordsBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ChatRecords> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getMedias()), ChatRecords::getMedias, bo.getMedias());
@@ -123,10 +133,13 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
      * 批量删除对话记录
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除关联文档记录
+        chatRecordsDocsService.deleteByRecordIds(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -137,5 +150,21 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
                 .orderByDesc(ChatRecords::getCreateTime)
                 .last("limit " + lastN));
 
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteBySessionIds(Collection<Long> sessionIds) {
+        List<Long> ids = getBySessionIds(sessionIds).stream().map(ChatRecords::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(ids,true);
+    }
+
+    @Override
+    public List<ChatRecords> getBySessionIds(Collection<Long> sessionIds) {
+        if (CollectionUtils.isEmpty(sessionIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<ChatRecords>()
+                .in(ChatRecords::getSessionId,sessionIds));
     }
 }

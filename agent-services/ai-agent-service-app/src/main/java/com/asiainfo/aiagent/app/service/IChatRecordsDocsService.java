@@ -47,5 +47,9 @@ public interface IChatRecordsDocsService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    List<ChatRecordsDocs> getByRecordId(Long recordId);
+    List<ChatRecordsDocs> getByRecordIds(Collection<Long> recordIds);
+
+    Boolean deleteByRecordIds(Collection<Long> recordIds);
+
+
 }

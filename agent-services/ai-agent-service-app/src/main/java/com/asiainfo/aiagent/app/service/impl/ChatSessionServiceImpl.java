@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import com.asiainfo.aiagent.app.service.IChatRecordsService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -14,10 +15,14 @@ import com.asiainfo.aiagent.app.domain.vo.ChatSessionVo;
 import com.asiainfo.aiagent.app.domain.ChatSession;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
 import com.asiainfo.aiagent.app.service.IChatSessionService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 会话Service业务层处理
@@ -30,6 +35,8 @@ import java.util.Collection;
 public class ChatSessionServiceImpl implements IChatSessionService {
 
     private final ChatSessionMapper baseMapper;
+
+    private final IChatRecordsService chatRecordsService;
 
     /**
      * 查询会话
@@ -101,10 +108,30 @@ public class ChatSessionServiceImpl implements IChatSessionService {
      * 批量删除会话
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除对话记录
+        chatRecordsService.deleteBySessionIds(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByAppIds(Collection<Long> appIds) {
+        List<Long> ids = getByAppIds(appIds).stream().map(ChatSession::getId).collect(Collectors.toList());
+
+        return deleteWithValidByIds(ids, true);
+    }
+
+    @Override
+    public List<ChatSession> getByAppIds(Collection<Long> appIds) {
+        if (CollectionUtils.isEmpty(appIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<ChatSession>()
+                .in(ChatSession::getAppId,appIds));
     }
 }

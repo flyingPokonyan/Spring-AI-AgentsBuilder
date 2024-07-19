@@ -7,6 +7,10 @@ import com.asiainfo.aiagent.common.core.domain.R;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.exception.StreamException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.web.bind.annotation.*;
@@ -19,15 +23,11 @@ public class ChatController {
 
     private final ChatService v2ChatService;
 
+    private final ChatModel chatModel;
+
     @GetMapping
-    public Flux<ServerSentEvent<String>> test(Integer appId){
-        if (appId == null){
-            throw new StreamException("服务异常");
-        }
-        return Flux.just(ServerSentEvent.<String>builder().data("success")
-                .event("message").build())
-                .onErrorResume(e -> Flux.just(ServerSentEvent.<String>builder().data("error")
-                        .event("message").build()));
+    public Flux<String> test(String message){
+        return chatModel.stream(message);
     }
 
     @PostMapping(value = "/simple",produces = MediaType.TEXT_EVENT_STREAM_VALUE)

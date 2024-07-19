@@ -3,6 +3,7 @@ package com.asiainfo.aiagent.app.service.impl;
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
 import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
+import com.asiainfo.aiagent.app.service.IChatSessionService;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
@@ -47,6 +48,8 @@ public class AppServiceImpl implements IAppService {
     private final IQuestionCategoryService questionCategoryService;
 
     private final IStoreKnowledgeService storeKnowledgeService;
+
+    private final IChatSessionService chatSessionService;
 
     /**
      * 查询应用
@@ -114,6 +117,10 @@ public class AppServiceImpl implements IAppService {
         }).collect(Collectors.toList());
         appKnowledgeService.saveBatch(appKnowledgeList);
         // 添加问题分类
+
+        bo.getQuestionCategories().forEach(item->{
+            item.setAppId(add.getId());
+        });
         questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
         return flag;
     }
@@ -147,6 +154,9 @@ public class AppServiceImpl implements IAppService {
 
         // 更新问题分类
         if (!CollectionUtils.isEmpty(bo.getQuestionCategories())){
+            bo.getQuestionCategories().forEach(item->{
+                item.setAppId(update.getId());
+            });
             questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
         }
 
@@ -173,9 +183,9 @@ public class AppServiceImpl implements IAppService {
         questionCategoryService.deleteByAppIds(ids);
         //  删除知识库关联
         appKnowledgeService.deleteByAppIds(ids);
-        // todo 删除反馈记录 （删除反馈关联文档）
 
-        // todo 删除会话 （删除问答记录）
+        //  删除会话 （删除问答记录）
+        chatSessionService.deleteByAppIds(ids);
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }

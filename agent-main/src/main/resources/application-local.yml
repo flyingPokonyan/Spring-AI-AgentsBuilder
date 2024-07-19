@@ -60,6 +60,7 @@ spring:
         options:
           model: qwen2
           temperature: 0.0
+        enabled: false
       embedding:
         options:
           model: smartcreation/bge-large-zh-v1.5
@@ -79,7 +80,16 @@ spring:
         #        indexType: IVF_FLAT
         metricType: COSINE
         initialize-schema: true
-
+    asiainfo-cloud:
+      base-url: http://10.19.93.242:12346/
+      enabled: true
+      chat:
+        model: Qwen2-72B
+        temperature: 0.3
+        max-tokens: 2048
+        top-k: 1
+        top-p: 1
+        n: 1
 milvus:
   db-name: nms
   collection-name: alarm_test

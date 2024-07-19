@@ -9,6 +9,7 @@
         <module>agent-main</module>
         <module>agent-job</module>
         <module>agent-job-server</module>
+        <module>agent-llm-sdks</module>
     </modules>
 
     <groupId>com.asiainfo</groupId>
@@ -25,7 +26,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <hutool.version>5.8.22</hutool.version>
         <spring.cloud.version>2023.0.1.0</spring.cloud.version>
-
+        <asposr.version>21.11</asposr.version>
         <spring-ai.version>1.0.0-M1</spring-ai.version>
         <easy-excel.version>3.3.3</easy-excel.version>
         <spring-boot.mybatis>3.0.3</spring-boot.mybatis>
@@ -44,6 +45,7 @@
         <springdoc.version>2.2.0</springdoc.version>
         <therapi-javadoc.version>0.15.0</therapi-javadoc.version>
         <poi.version>5.2.3</poi.version>
+        <flexmark.version>0.62.2</flexmark.version>
         <alibaba-ttl.version>2.14.4</alibaba-ttl.version>
         <mapstruct-plus.version>1.3.5</mapstruct-plus.version>
         <mapstruct-plus.lombok.version>0.2.0</mapstruct-plus.lombok.version>
@@ -257,6 +259,22 @@
                 <artifactId>okhttp</artifactId>
                 <version>${okhttp.version}</version>
             </dependency>
+<!--            docx转markdiwn-->
+            <dependency>
+                <groupId>com.aspose</groupId>
+                <artifactId>aspose-words</artifactId>
+                <version>${asposr.version}</version>
+                <type>pom</type>
+            </dependency>
+
+            <!-- https://mvnrepository.com/artifact/com.vladsch.flexmark/flexmark-all -->
+            <dependency>
+                <groupId>com.vladsch.flexmark</groupId>
+                <artifactId>flexmark-all</artifactId>
+                <version>${flexmark.version}</version>
+                <scope>compile</scope>
+            </dependency>
+
 
 
         </dependencies>
@@ -366,10 +384,18 @@
         </resources>
     </build>
     <repositories>
+
         <repository>
             <id>central</id>
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
+        <repository>
+            <id>AsposeJavaAPI</id>
+            <name>Aspose Java API</name>
+            <url>https://repository.aspose.com/repo/</url>
+        </repository>
+
+
         <repository>
             <id>spring-milestones</id>
             <name>Spring Milestones</name>

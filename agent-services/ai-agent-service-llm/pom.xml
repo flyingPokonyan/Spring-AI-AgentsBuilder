@@ -29,6 +29,12 @@
             <artifactId>spring-ai-ollama-spring-boot-starter</artifactId>
         </dependency>
 
+<!--        <dependency>-->
+<!--            <groupId>com.asiainfo</groupId>-->
+<!--            <artifactId>agent-llm-asiainfocloud-starter</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
     </dependencies>
 
 </project>

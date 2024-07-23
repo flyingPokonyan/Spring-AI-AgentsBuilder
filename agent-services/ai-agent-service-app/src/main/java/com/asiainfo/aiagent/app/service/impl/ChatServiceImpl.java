@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.app.constants.ChatSettings;
+import com.asiainfo.aiagent.app.constants.PromptPart;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
 import com.asiainfo.aiagent.app.domain.ChatSession;
@@ -56,6 +57,12 @@ public class ChatServiceImpl implements ChatService {
 
     private final IAppKnowledgeService appKnowledgeService;
 
+    private final String questionOptimizePrompt = """
+            你是一个问题优化助手，你可以将用户的问题针对指定领域进行优化。
+            你需要遵循以下要求：
+            - 优化后的问题尽量简练，不要篡改原问题语义
+            - 你只需回答优化后的问题，不需要解释，不需要出现除了问题内容以外的字样
+            """;
 
     private static String classifyQuestionPrompt = "你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。\n" +
             "你需要将用户的问题按照给定的已知分类列表进行分类，并按如下要求执行。\n" +
@@ -88,9 +95,9 @@ public class ChatServiceImpl implements ChatService {
             }
             dto.setPrompt(app.getDefaultPrompt());
         }
-        // todo 问题优化
+        // 问题优化
         if (EnableStatus.ENABLE.getCode().equals(app.getQuestionOptimize())){
-
+            dto.setQuestion(questionOptimize(dto.getQuestion()));
         }
 
         // 调用大模型进行问题归类
@@ -111,8 +118,6 @@ public class ChatServiceImpl implements ChatService {
                 dto.setPrompt(category.getPrompt());
             }
         }
-
-        // 根据归类名称查询数据库，获取分类对应聊天模式/以及对应提示词模版
 
 
         // 获取关联知识库id
@@ -145,6 +150,8 @@ public class ChatServiceImpl implements ChatService {
                         .build());
     }
 
+
+
     @Override
     public String chatOpen(ChatMessageDto dto) {
         App app = appMapper.selectById(dto.getAppId());
@@ -155,6 +162,14 @@ public class ChatServiceImpl implements ChatService {
 
         chatSessionMapper.insert(chatSession);
         return chatSession.getId().toString();
+    }
+
+    private String questionOptimize(String question) {
+        String resQuestion = chatClient.prompt()
+                .user(questionOptimizePrompt + PromptPart.Q_PART.replace(PromptPart.QUESTION, question))
+                .call().content();
+        log.info("优化后问题：{}", resQuestion);
+        return resQuestion;
     }
 
     private QuestionCategory classifyQuestion(List<QuestionCategory> categoryList, String question) {

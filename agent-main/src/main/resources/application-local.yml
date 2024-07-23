@@ -60,7 +60,7 @@ spring:
         options:
           model: qwen2
           temperature: 0.0
-        enabled: false
+        enabled: true
       embedding:
         options:
           model: smartcreation/bge-large-zh-v1.5
@@ -82,7 +82,7 @@ spring:
         initialize-schema: true
     asiainfo-cloud:
       base-url: http://10.19.93.242:12346/
-      enabled: true
+      enabled: false
       chat:
         model: Qwen2-72B
         temperature: 0.3

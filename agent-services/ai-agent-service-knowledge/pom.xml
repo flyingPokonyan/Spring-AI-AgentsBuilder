@@ -22,6 +22,14 @@
             <groupId>com.aspose</groupId>
             <artifactId>aspose-words</artifactId>
             <type>pom</type>
+<!--            <classifier>jdk17</classifier>-->
+        </dependency>
+
+        <dependency>
+            <groupId>com.aspose</groupId>
+            <artifactId>aspose-pdf</artifactId>
+<!--            <type>pom</type>-->
+            <classifier>jdk17</classifier>
         </dependency>
 
 <!--        <dependency>-->

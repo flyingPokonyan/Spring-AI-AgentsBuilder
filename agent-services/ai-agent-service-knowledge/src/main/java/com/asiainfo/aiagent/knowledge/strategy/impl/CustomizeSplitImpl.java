@@ -59,6 +59,7 @@ public class CustomizeSplitImpl extends DocSplitCommon {
             storeDocSegVo.setContent(doc.getContent());
             storeDocSegVo.setCharCount(Long.valueOf(doc.getContent().length()));
             storeDocSegVo.setTitle((String) metadata.get(METADATA_TITLE));
+            storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
             return storeDocSegVo;
         }).collect(Collectors.toList());
         storeDocVo.setDocuments(segVoList);
@@ -96,7 +97,7 @@ public class CustomizeSplitImpl extends DocSplitCommon {
 
             metadata.put(METADATA_TITLE, Optional.ofNullable(metadata.get(SECTION_SUMMARY_METADATA_KEY)).orElse(getDefaultTitle(document.getContent())));
 
-            return new Document(document.getContent(), metadata);
+            return document;
         }).collect(Collectors.toList());
     }
 

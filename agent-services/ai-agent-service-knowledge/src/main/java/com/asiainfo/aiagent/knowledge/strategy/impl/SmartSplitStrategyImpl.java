@@ -8,13 +8,9 @@ import com.asiainfo.aiagent.knowledge.enums.DocType;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.spliter.MdTreeSplitter;
 import com.asiainfo.aiagent.knowledge.strategy.common.DocSplitCommon;
-import lombok.SneakyThrows;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.document.MetadataMode;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
-import org.springframework.ai.transformer.SummaryMetadataEnricher;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -39,15 +35,12 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
 //            re.compile("(?<=\\n)(?<!#)###### (?!#).*|(?<=^)(?<!#)###### (?!#).*")]
 
 
-
     private static Set<String> SUPPORT_SUFFIX
             = Set.of(DocType.MD.getKey(),
             DocType.TXT.getKey(),
             DocType.DOC.getKey(),
             DocType.DOCX.getKey(),
             DocType.PDF.getKey());
-
-
 
 
     public SmartSplitStrategyImpl(ChatModel chatModel) {
@@ -69,8 +62,9 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
             storeDocSegVo.setBlockId(doc.getId());
             storeDocSegVo.setContent(doc.getContent());
             storeDocSegVo.setCharCount((long) doc.getContent().length());
-            String title = (String) metadata.get(SECTION_SUMMARY_METADATA_KEY);
+            String title = (String) metadata.get(METADATA_TITLE);
             storeDocSegVo.setTitle(title);
+            storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
             return storeDocSegVo;
         }).collect(Collectors.toList());
 
@@ -81,18 +75,22 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
 
     @Override
     protected List<Document> getDocuments(MultipartFile file, SplitDto dto) {
-
-
-        File markDown = toMarkDown(file);
-
-        TikaDocumentReader docReader = new TikaDocumentReader(new FileSystemResource(markDown));
-
-        // 拆分文档
-
+        List<Document> documents = null;
         MdTreeSplitter treeSplitter = new MdTreeSplitter();
-        List<Document> documents = treeSplitter.split(docReader.read());
-        // 清除临时文件
-        removeTmpFile(markDown);
+        if (DocType.MD.getKey().equals(FileUtil.getSuffix(file.getOriginalFilename()))) {
+            TikaDocumentReader reader = new TikaDocumentReader(file.getResource());
+            documents = treeSplitter.split(reader.read());
+        } else {
+            File markDown = toMarkDown(file);
+
+            TikaDocumentReader docReader = new TikaDocumentReader(new FileSystemResource(markDown));
+
+            // 拆分文档
+            documents = treeSplitter.split(docReader.read());
+            // 清除临时文件
+            removeTmpFile(markDown);
+        }
+
 
         // 文档总结
 
@@ -102,16 +100,17 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
             Map<String, Object> metadata = document.getMetadata();
             String title = getTitle(document.getContent());
             metadata.put(METADATA_TYPE, type().getDocType());
-            metadata.put(METADATA_TITLE,title);
+            metadata.put(METADATA_TITLE, title);
             metadata.put(METADATA_CONTENT, document.getContent());
-            return new Document(title, metadata);
+            return document;
+//            return new Document(title, metadata);
         }).collect(Collectors.toList());
     }
 
     @Override
     public Boolean isSupport(MultipartFile file) {
         String suffix = FileUtil.getSuffix(file.getOriginalFilename());
-        if (StringUtils.isEmpty(suffix)){
+        if (StringUtils.isEmpty(suffix)) {
             return false;
         }
         return SUPPORT_SUFFIX.contains(suffix);
@@ -119,7 +118,7 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
 
     public String getTitle(String content) {
         for (String s : content.split("\n")) {
-            if (StringUtils.hasText(s)){
+            if (StringUtils.hasText(s)) {
                 return s;
             }
         }

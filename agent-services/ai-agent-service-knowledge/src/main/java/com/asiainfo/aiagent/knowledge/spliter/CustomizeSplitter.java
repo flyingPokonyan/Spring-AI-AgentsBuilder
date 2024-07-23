@@ -38,14 +38,14 @@ public class CustomizeSplitter extends TokenTextSplitter {
 
 
     @Override
-    protected List<String> splitText(String text) {
+    public List<String> splitText(String text) {
         if (StringUtils.hasText(splitKey)) {
             return splitByKey(text);
         }
         return super.splitText(text);
     }
 
-    private List<String> splitByKey(String text) {
+    public List<String> splitByKey(String text) {
         List<String> segments = new ArrayList<>();
         String[] blocks = text.split(splitKey);
         for (String block : blocks) {

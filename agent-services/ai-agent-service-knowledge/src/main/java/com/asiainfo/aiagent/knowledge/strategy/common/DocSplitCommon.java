@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.knowledge.strategy.common;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.enums.DocType;
@@ -84,7 +85,14 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
     }
 
     protected void removeTmpFile(File markDown) {
-        FileUtil.del(markDown.getAbsoluteFile().getParent());
+        String path = markDown.getAbsoluteFile().getParent();
+        for (File file : FileUtil.ls(path)) {
+            boolean del = FileUtil.del(file);
+            if (!del){
+                log.error("临时文件：{}删除失败", file.getAbsolutePath());
+            }
+        }
+        FileUtil.del(path);
     }
 
     @SneakyThrows
@@ -94,7 +102,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
         return switch (DocType.getByKey(suffix)) {
             case DOC, DOCX -> AsposeUtil.docx2Md(file.getInputStream());
             case PDF -> AsposeUtil.pdf2Md(file.getInputStream());
-            default -> file.getResource().getFile();
+            default -> throw new IllegalArgumentException("不支持的文件类型");
         };
 
     }
@@ -107,7 +115,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
 
             metadata.put(METADATA_DOC_NAME, docFileName);
             metadata.put(METADATA_TIME, new Date());
-            metadata.put(METADATA_ENABLE,1);
+            metadata.put(METADATA_ENABLE, EnableStatus.ENABLE.getCode());
             // todo 用户id
 
         });

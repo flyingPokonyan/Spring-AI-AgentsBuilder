@@ -29,36 +29,38 @@ public abstract class BaseChatStrategy {
 
     protected final AiMessageChatMemory chatMemory;
 
-    protected Map<String,Object> getBaseParams(ChatMessageContext context) {
+    protected Map<String, Object> getBaseParams(ChatMessageContext context) {
         return Map.of(
                 QUESTION_CATEGORY_ID, context.getCategory() == null ? 0 : context.getCategory().getId(),
                 QUESTION_ANSWER_ID, context.getChatId(),
-                START_TIME, System.currentTimeMillis());
+                START_TIME, System.currentTimeMillis(),
+                APP_ID,context.getApp().getId(),
+                MEMORY_HISTORY, EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels()));
     }
 
-    protected void setBaseAdvisor(ChatClient.AdvisorSpec advisorSpec,ChatMessageContext context){
+    protected void setBaseAdvisor(ChatClient.AdvisorSpec advisorSpec, ChatMessageContext context) {
         // 公共上下文参数
         advisorSpec.params(getBaseParams(context));
 
-        if (EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels())) {
-            // 开启多轮对话
-            chatMemory.useChatHistory(advisorSpec, context.getSessionId(), context.getHisWindowSize());
-        }
+        // 开启多轮对话
+        chatMemory.useChatHistory(advisorSpec, context.getSessionId(), context.getHisWindowSize());
+
     }
 
-    protected Flux<ChatMessageVo> baseStreamResponse(ChatClient.ChatClientRequest request,ChatMessageContext context){
+    protected Flux<ChatMessageVo> baseStreamResponse(ChatClient.ChatClientRequest request, ChatMessageContext context) {
         return request.stream()
                 .chatResponse().map(response ->
                         ChatMessageVo.builder()
-                                .appId(context.getApp().getId().toString())
+                                .sessionId(context.getApp().getId().toString())
                                 .content(response.getResult().getOutput().getContent())
+                                .id(context.getChatId().toString())
                                 .isEnd(false)
                                 .build()
                 ).concatWith(Flux.just(ChatMessageVo.builder()
                         .content("")
-                        .appId(context.getApp().getId().toString())
+                        .sessionId(context.getApp().getId().toString())
                         .isEnd(true)
-                        .chatId(context.getChatId().toString())
+                        .id(context.getChatId().toString())
                         .build()));
     }
 }

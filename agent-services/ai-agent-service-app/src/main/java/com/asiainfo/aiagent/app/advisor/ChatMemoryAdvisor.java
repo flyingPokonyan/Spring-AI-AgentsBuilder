@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.advisor;
 
 import com.asiainfo.aiagent.app.constants.ChatSettings;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.AdvisedRequest;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -14,9 +15,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static com.asiainfo.aiagent.app.constants.ChatSettings.MEMORY_HISTORY;
 import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
 import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
 
+@Slf4j
 public class ChatMemoryAdvisor extends MessageChatMemoryAdvisor {
     public ChatMemoryAdvisor(ChatMemory chatMemory) {
         super(chatMemory);
@@ -32,12 +35,18 @@ public class ChatMemoryAdvisor extends MessageChatMemoryAdvisor {
 
         int chatMemoryRetrieveSize = this.doGetChatMemoryRetrieveSize(context);
 
-        // 1. Retrieve the chat memory for the current conversation.
-        List<Message> memoryMessages = this.getChatMemoryStore().get(conversationId, chatMemoryRetrieveSize);
-
         // 2. Advise the request messages list.
         List<Message> advisedMessages = new ArrayList<>(request.messages());
-        advisedMessages.addAll(memoryMessages);
+
+        // 1. Retrieve the chat memory for the current conversation.
+        Boolean memoryHistory = (Boolean) context.get(MEMORY_HISTORY);
+
+        if (memoryHistory){
+            log.info("开启上下文记忆");
+            List<Message> memoryMessages = this.getChatMemoryStore().get(conversationId, chatMemoryRetrieveSize);
+
+            advisedMessages.addAll(memoryMessages);
+        }
 
         // 3. Create a new request with the advised messages.
         AdvisedRequest advisedRequest = AdvisedRequest.from(request).withMessages(advisedMessages).build();

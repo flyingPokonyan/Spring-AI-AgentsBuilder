@@ -15,7 +15,7 @@ import static com.asiainfo.aiagent.app.constants.PromptPart.QUESTION;
 
 @Component
 @Slf4j
-public class DefaultStrategyImpl extends PrecisionStrategyCommon {
+public class DefaultStrategyImpl extends SummaryQaStrategyImpl {
     public DefaultStrategyImpl(ChatClient chatClient, VectorStore vectorStore, OllamaChatProperties properties, AiMessageChatMemory chatMemory) {
         super(chatClient, vectorStore, properties, chatMemory);
     }

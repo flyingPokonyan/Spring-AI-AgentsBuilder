@@ -10,7 +10,7 @@ public class ChatMessageDto {
     private String question;
 
     @NotBlank(message = "会话ID不能为空")
-    private String sessionId;
+    private Long sessionId;
 
     private String prompt;
 

@@ -12,4 +12,5 @@ import com.asiainfo.aiagent.common.mybatis.core.mapper.BaseMapperPlus;
  */
 public interface AppMapper extends BaseMapperPlus<App, AppVo> {
 
+
 }

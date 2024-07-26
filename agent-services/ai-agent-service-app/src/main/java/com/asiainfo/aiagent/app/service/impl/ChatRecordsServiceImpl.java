@@ -6,8 +6,12 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -45,6 +49,10 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
     private final IStoreDocService storeDocService;
 
+    private final IStoreDocSegService docSegService;
+
+    private final IStoreKnowledgeService knowledgeService;
+
     /**
      * 查询对话记录
      */
@@ -52,14 +60,23 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     public ChatRecordsVo queryById(Long id){
         ChatRecordsVo chatRecordsVo = baseMapper.selectVoById(id);
 
-        List<Long> docIds = chatRecordsDocsService.getByRecordIds(List.of(id))
-                .stream().map(ChatRecordsDocs::getDocId)
+        List<ChatRecordsDocs> recordsDocs = chatRecordsDocsService.getByRecordIds(List.of(id));
+
+        List<Long> segIds =
+                recordsDocs.stream().map(ChatRecordsDocs::getSegId)
                 .collect(Collectors.toList());
 
-        if (!CollectionUtils.isEmpty(docIds)){
-            List<StoreDocVo> storeDocVos = storeDocService.getVoByIds(docIds);
+        List<Long> knowledgeIds =
+                recordsDocs.stream().map(ChatRecordsDocs::getKnowledgeId)
+                        .collect(Collectors.toList());
 
-            chatRecordsVo.setHitDocs(storeDocVos);
+        if (!CollectionUtils.isEmpty(segIds)){
+            List<StoreDocSegVo> docSegVos = docSegService.getVoByIds(segIds);
+
+            List<StoreKnowledgeVo> knowledgeVos = knowledgeService.getVoByIds(knowledgeIds);
+
+            chatRecordsVo.setHitDocs(docSegVos);
+            chatRecordsVo.setHitKnowledges(knowledgeVos);
         }
         return chatRecordsVo;
     }

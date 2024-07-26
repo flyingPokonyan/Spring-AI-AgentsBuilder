@@ -18,7 +18,9 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import reactor.core.publisher.Flux;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static com.asiainfo.aiagent.app.constants.PromptPart.DOC_PART;
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
@@ -42,9 +44,11 @@ public abstract class PrecisionStrategyCommon extends BaseChatStrategy implement
         // 调用大模型生成回答
         return baseStreamResponse(getChatRequest(context).options(options)
                 .advisors(advisor -> {
-                    setBaseAdvisor(advisor, context);
+
                     // 问答能力
                     advisor.advisors(new QAAdvisor(vectorStore, buildSearchRequest(context), DOC_PART));
+
+                    setBaseAdvisor(advisor, context);
 
                 }), context);
     }
@@ -58,11 +62,12 @@ public abstract class PrecisionStrategyCommon extends BaseChatStrategy implement
      * @return {@link SearchRequest}
      */
     private SearchRequest buildSearchRequest(ChatMessageContext context) {
+        List<String> knowledgeIds = context.getKnowledgeIds().stream().map(String::valueOf).collect(Collectors.toList());
 
         // 过滤指定知识库id下的所有被启用的问答对
         var exp = new Filter.Expression(
                 AND,
-                new Filter.Expression(AND, new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(context.getKnowledgeIds())), new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_TYPE), new Filter.Value(SplitType.DEFAULT_QA.getDocType()))),
+                new Filter.Expression(AND, new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(knowledgeIds)), new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_TYPE), new Filter.Value(SplitType.DEFAULT_QA.getDocType()))),
                 new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
                 );
 

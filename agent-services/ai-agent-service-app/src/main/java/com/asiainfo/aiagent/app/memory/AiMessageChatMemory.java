@@ -67,6 +67,7 @@ public class AiMessageChatMemory implements ChatMemory {
                 .question(userMsg.getContent())
                 .qCategoryId((Long) userMsg.getMetadata().get(ChatSettings.QUESTION_CATEGORY_ID))
                 .answer(aiMessage.getContent())
+                .appId((Long) userMsg.getMetadata().get(ChatSettings.APP_ID))
 //                .spendTime(Integer.valueOf(userMsg.getMetadata().get(ChatSettings.SPEND_TIME).toString()))
                 .sessionId(conversationId)
                 .build();
@@ -89,9 +90,9 @@ public class AiMessageChatMemory implements ChatMemory {
             Map<String, Object> metadata = doc.getMetadata();
             ChatRecordsDocs chatRecordsDocs = new ChatRecordsDocs();
             chatRecordsDocs.setChatId(chatId);
-            chatRecordsDocs.setKnowledgeId((Long) metadata.get(DocMetaData.METADATA_KNOWLEDGE_ID));
-            chatRecordsDocs.setDocId((Long) metadata.get(DocMetaData.METADATA_PARENT_DOC_ID));
-            chatRecordsDocs.setSegId((Long) metadata.get(DocMetaData.METADATA_SEGMENT_ID));
+            chatRecordsDocs.setKnowledgeId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_KNOWLEDGE_ID)));
+            chatRecordsDocs.setDocId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_PARENT_DOC_ID)));
+            chatRecordsDocs.setSegId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_SEGMENT_ID)));
             return chatRecordsDocs;
         }).collect(Collectors.toList());
     }

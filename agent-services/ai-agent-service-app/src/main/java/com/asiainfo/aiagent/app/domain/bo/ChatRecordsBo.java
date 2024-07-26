@@ -42,6 +42,11 @@ public class ChatRecordsBo extends BaseEntity {
      */
     private String answer;
 
+    /**
+     * 应用id
+     */
+    private Long appId;
+
 
     /**
      * 耗费时长
@@ -66,7 +71,7 @@ public class ChatRecordsBo extends BaseEntity {
     private Integer status;
 
     /**
-     * 是否有用，1：有用，0：无用
+     * 是否有用，1：有用，-1：无用
      */
     private Integer useful;
 

@@ -18,6 +18,7 @@ import com.asiainfo.aiagent.app.mapper.AppMapper;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
 import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
+import com.asiainfo.aiagent.app.service.IAppService;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
@@ -53,7 +54,7 @@ public class ChatServiceImpl implements ChatService {
 
     private final ChatSessionMapper chatSessionMapper;
 
-    private final AppMapper appMapper;
+    private final IAppService appService;
 
     private final IAppKnowledgeService appKnowledgeService;
 
@@ -76,16 +77,17 @@ public class ChatServiceImpl implements ChatService {
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
         // todo 应用鉴权
 
-        // 获取当前应用所有问题分类
-        List<QuestionCategory> categoryList = qcService.getByAppIds(List.of(dto.getAppId()));
-
-        App app = appMapper.selectById(dto.getAppId());
+        App app = appService.getBySessionId(dto.getSessionId());
         if (app == null) {
             log.error("应用不存在");
             return Flux.just(ChatMessageVo.builder().isEnd(true).content("应用不存在").build());
         }
 
+        dto.setAppId(app.getId());
         App.KnowledgeStoreSetting knowledgeStoreSetting = app.getKnowledgeStoreSetting();
+
+        // 获取当前应用所有问题分类
+        List<QuestionCategory> categoryList = qcService.getByAppIds(List.of(dto.getAppId()));
 
         if (CollectionUtils.isEmpty(categoryList)) {
             log.error("当前应用未关联问题分类，请先添加问题分类");
@@ -143,7 +145,7 @@ public class ChatServiceImpl implements ChatService {
                         .promptTemplate(dto.getPrompt())
                         .category(category)
                         .chatId(IdWorker.getId())
-                        .sessionId(dto.getSessionId())
+                        .sessionId(dto.getSessionId().toString())
                         .question(dto.getQuestion())
                         .knowledgeIds(knowledgeIds)
                         .app(app)
@@ -154,7 +156,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public String chatOpen(ChatMessageDto dto) {
-        App app = appMapper.selectById(dto.getAppId());
+        App app = appService.getById(dto.getAppId());
         Assert.notNull(app, "应用不存在");
         ChatSession chatSession = new ChatSession();
         chatSession.setAppId(app.getId());

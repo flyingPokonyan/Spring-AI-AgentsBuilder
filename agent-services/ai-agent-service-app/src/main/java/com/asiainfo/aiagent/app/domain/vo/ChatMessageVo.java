@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.app.domain.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,11 +14,14 @@ public class ChatMessageVo {
 
     private String content;
 
-    private String appId;
+    @JsonProperty("chat_id")
+    private String sessionId;
 
+    @JsonProperty("is_end")
     private Boolean isEnd;
 
-    private String chatId;
+    private String id;
 
     private Boolean operate;
+
 }

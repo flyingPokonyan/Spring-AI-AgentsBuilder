@@ -25,7 +25,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <hutool.version>5.8.22</hutool.version>
-        <spring.cloud.version>2023.0.1.0</spring.cloud.version>
+        <spring.cloud.version>2023.0.1.2</spring.cloud.version>
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
         <spring-ai.version>1.0.0-M1</spring-ai.version>
@@ -33,6 +33,7 @@
         <spring-boot.mybatis>3.0.3</spring-boot.mybatis>
         <dynamic-ds.version>4.2.0</dynamic-ds.version>
         <alibaba-ttl.version>2.14.4</alibaba-ttl.version>
+        <uni-ai.version>0.1.5</uni-ai.version>
         <fastjson.version>1.2.83</fastjson.version>
         <ip2region.version>2.7.0</ip2region.version>
         <powerjob.version>4.3.3</powerjob.version>
@@ -112,6 +113,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
             <!-- hutool 的依赖配置-->
             <dependency>
                 <groupId>cn.hutool</groupId>

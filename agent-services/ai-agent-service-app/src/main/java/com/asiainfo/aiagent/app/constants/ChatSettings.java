@@ -8,6 +8,11 @@ public class ChatSettings {
 
     public static final String START_TIME = "start_time";
 
+    public static final String APP_ID = "app_id";
+
+
+    public static final String MEMORY_HISTORY = "memory_history";
+
 
     public static final String SPEND_TIME = "start_time";
 

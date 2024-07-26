@@ -61,12 +61,17 @@ public class ChatRecords extends BaseEntity {
     private Long qCategoryId;
 
     /**
+     * 应用id
+     */
+    private Long appId;
+
+    /**
      * 状态，-1：未解决，0：待解决/正常 1：已解决
      */
     private Integer status;
 
     /**
-     * 是否有用，1：有用，0：无用
+     * 是否有用，1：有用，-1：无用
      */
     private Integer useful;
 

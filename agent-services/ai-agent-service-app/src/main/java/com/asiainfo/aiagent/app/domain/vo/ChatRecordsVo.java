@@ -6,7 +6,9 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
 import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -53,6 +55,11 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
      */
     private String answer;
 
+    /**
+     * 应用id
+     */
+    private Long appId;
+
 
     /**
      * 耗费时长
@@ -76,7 +83,7 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
     private Integer status;
 
     /**
-     * 是否有用，1：有用，0：无用
+     * 是否有用，1：有用，-1：无用
      */
     private Integer useful;
 
@@ -86,7 +93,9 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
     private String qCategoryName;
 
 
-    private List<StoreDocVo> hitDocs;
+    private List<StoreDocSegVo> hitDocs;
+
+    private List<StoreKnowledgeVo> hitKnowledges;
 
 
 }

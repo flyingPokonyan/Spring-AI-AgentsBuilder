@@ -50,4 +50,8 @@ public interface IAppService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<SearchVo> hitTest(SearchDto dto);
+
+    App getBySessionId(Long sessionId);
+
+    App getById(Long appId);
 }

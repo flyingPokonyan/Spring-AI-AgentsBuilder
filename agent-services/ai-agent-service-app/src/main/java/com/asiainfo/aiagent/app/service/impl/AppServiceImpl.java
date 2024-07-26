@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.service.impl;
 
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.app.domain.vo.ChatSessionVo;
 import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
 import com.asiainfo.aiagent.app.service.IChatSessionService;
@@ -198,5 +199,17 @@ public class AppServiceImpl implements IAppService {
         }
         dto.setKnowledgeIds(knowledgeIds);
         return storeKnowledgeService.search(dto);
+    }
+
+    @Override
+    public App getBySessionId(Long sessionId) {
+        ChatSessionVo sessionVo = chatSessionService.queryById(sessionId);
+        if (sessionVo == null)return null;
+        return baseMapper.selectById(sessionVo.getAppId());
+    }
+
+    @Override
+    public App getById(Long appId) {
+        return baseMapper.selectById(appId);
     }
 }

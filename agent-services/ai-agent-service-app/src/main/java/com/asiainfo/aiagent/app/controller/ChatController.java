@@ -67,7 +67,7 @@ public class ChatController {
 
     @PostMapping("/open")
     public R<String> chatOpen(@RequestBody ChatMessageDto dto) {
-        return R.ok(v2ChatService.chatOpen(dto));
+        return R.ok("",v2ChatService.chatOpen(dto));
     }
 
 

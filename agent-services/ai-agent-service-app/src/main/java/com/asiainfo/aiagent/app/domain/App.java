@@ -84,11 +84,10 @@ public class App extends BaseEntity {
 
         private Float temperature = 0.3f;
 
-        @JsonProperty("top_k")
         private Integer topK;
-        @JsonProperty("top_p")
+
         private Integer topP;
-        @JsonProperty("max_answer_length")
+
         private Integer maxAnswerLength;
 
     }
@@ -99,18 +98,18 @@ public class App extends BaseEntity {
         /**
          * embedding：向量检索
          */
-        @JsonProperty("search_mode")
+
         private String searchMode = "embedding";
 
-        @JsonProperty("top_n")
+
         private Integer topN = 3;
 
         private Double similarity = 0.5;
 
-        @JsonProperty("max_paragraph_char_number")
+
         private Integer maxParagraphCharNumber = 3000;
 
-        @JsonProperty("no_references_setting")
+
         private NoReferencesSetting noReferencesSetting;
     }
 

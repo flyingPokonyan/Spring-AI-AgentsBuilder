@@ -37,10 +37,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
@@ -171,6 +168,15 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
             return searchVo;
         }).sorted(Comparator.comparing(SearchVo::getSimilarity).reversed()).collect(Collectors.toList());
 
+    }
+
+    @Override
+    public List<StoreKnowledgeVo> getVoByIds(List<Long> knowledgeIds) {
+        if (CollectionUtils.isEmpty(knowledgeIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectVoList(new LambdaQueryWrapper<StoreKnowledge>()
+                .in(StoreKnowledge::getId, knowledgeIds));
     }
 
     /**

@@ -60,6 +60,7 @@ public class CustomizeSplitImpl extends DocSplitCommon {
             storeDocSegVo.setCharCount(Long.valueOf(doc.getContent().length()));
             storeDocSegVo.setTitle((String) metadata.get(METADATA_TITLE));
             storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
+            storeDocSegVo.setEnabled((Integer) doc.getMetadata().get(METADATA_ENABLE));
             return storeDocSegVo;
         }).collect(Collectors.toList());
         storeDocVo.setDocuments(segVoList);

@@ -45,6 +45,7 @@ public class DefaultQaSplitStrategyImpl extends DocSplitCommon {
             storeDocSegVo.setCharCount(Long.valueOf(content.length()));
             storeDocSegVo.setTitle(doc.getContent());
             storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
+            storeDocSegVo.setEnabled((Integer) doc.getMetadata().get(METADATA_ENABLE));
             return storeDocSegVo;
         }).collect(Collectors.toList());
 

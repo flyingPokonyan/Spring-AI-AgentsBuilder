@@ -172,14 +172,17 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      * 修改文档片段
      */
     @Override
+    @Transactional
     public Boolean updateByBo(StoreDocSegBo bo) {
-        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getDocType()));
+//        bo.setDocType(Optional.ofNullable(bo.getDocType()).orElse(SplitType.DEFAULT_QA.getDocType()));
 
         StoreDocSeg docSeg = baseMapper.selectById(bo.getId());
 
         Assert.notNull(docSeg, "文档片段不存在");
 
         bo.setKnowledgeId(docSeg.getKnowledgeId());
+
+        bo.setDocType(docSeg.getDocType());
 
         bo.setDocId(docSeg.getDocId());
 
@@ -191,6 +194,9 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
             vectorStore.delete(List.of(docSeg.getBlockId()));
             bo.setBlockId(docSeg.getBlockId());
             bo.setId(docSeg.getId());
+            if (StringUtils.isEmpty(bo.getContent())){
+                bo.setContent(docSeg.getContent());
+            }
             List<Document> documents = DocUtil.storeDocSeg2Documents(List.of(bo));
             vectorStore.add(documents);
         }

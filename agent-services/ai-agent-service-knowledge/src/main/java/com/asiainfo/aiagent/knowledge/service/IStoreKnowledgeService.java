@@ -52,4 +52,6 @@ public interface IStoreKnowledgeService {
     StoreKnowledgeVo insertQaByBo(StoreKnowledgeBo bo);
 
     List<SearchVo> search(SearchDto dto);
+
+    List<StoreKnowledgeVo> getVoByIds(List<Long> knowledgeIds);
 }

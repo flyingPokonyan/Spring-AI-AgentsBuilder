@@ -5,9 +5,12 @@
 <mapper namespace="com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper">
 
     <select id="selectVoByWrapper" resultType="com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo">
-        select sds.*,sd.title as doc_name
+        select sds.*,
+               sd.title as doc_name,
+               sk.name as knowledge_name
         from store_doc_seg sds
                  left join store_doc sd on sds.doc_id = sd.id
+                 left join store_knowledge sk on sds.knowledge_id = sk.id
             ${ew.customSqlSegment}
         order by create_time desc
     </select>

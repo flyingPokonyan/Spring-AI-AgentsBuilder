@@ -86,11 +86,11 @@ public class DocUtil {
 
         customMetadata.put(METADATA_TITLE, bo.getTitle());
 
-        customMetadata.put(METADATA_PARENT_DOC_ID, bo.getDocId());
+        customMetadata.put(METADATA_PARENT_DOC_ID, bo.getDocId().toString());
 
-        customMetadata.put(METADATA_SEGMENT_ID,bo.getId());
+        customMetadata.put(METADATA_SEGMENT_ID,bo.getId().toString());
 
-        customMetadata.put(METADATA_KNOWLEDGE_ID, bo.getKnowledgeId());
+        customMetadata.put(METADATA_KNOWLEDGE_ID, bo.getKnowledgeId().toString());
 
         customMetadata.put(METADATA_DOC_NAME, bo.getTitle());
 

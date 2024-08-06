@@ -29,7 +29,7 @@ public class SplitDto {
     /**
      * 拆分关键字，splitType自定义时必传
      */
-    private String splitKey;
+    private List<String> splitKey;
 
     /**
      * 最大段大小，splitType自定义时必传

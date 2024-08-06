@@ -10,15 +10,15 @@ import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
-import com.asiainfo.aiagent.common.idempotent.annotation.RepeatSubmit;
-import com.asiainfo.aiagent.common.log.annotation.Log;
+import com.asiainfo.aiagent.common.web.annotation.RepeatSubmit;
+import com.asiainfo.aiagent.common.web.annotation.Log;
 import com.asiainfo.aiagent.common.web.core.BaseController;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.common.core.domain.R;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
-import com.asiainfo.aiagent.common.log.enums.BusinessType;
-import com.asiainfo.aiagent.common.excel.utils.ExcelUtil;
+import com.asiainfo.aiagent.common.web.enums.BusinessType;
+import com.asiainfo.aiagent.common.core.excel.utils.ExcelUtil;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
@@ -89,8 +89,8 @@ public class StoreKnowledgeController extends BaseController {
     @Log(title = "知识库", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody StoreKnowledgeBo bo) {
-        return toAjax(storeKnowledgeService.insertByBo(bo));
+    public R<StoreKnowledgeVo> add(@Validated(AddGroup.class) @RequestBody StoreKnowledgeBo bo) {
+        return R.ok(storeKnowledgeService.insertByBo(bo));
     }
 
 

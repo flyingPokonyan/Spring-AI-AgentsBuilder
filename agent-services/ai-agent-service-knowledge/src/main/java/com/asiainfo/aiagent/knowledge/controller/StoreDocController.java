@@ -3,15 +3,12 @@ package com.asiainfo.aiagent.knowledge.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.json.JSONUtil;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
-import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
+import com.asiainfo.aiagent.knowledge.domain.dto.UploadDocDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
-import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
-import com.asiainfo.aiagent.knowledge.strategy.DocSplitStrategy;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,20 +16,19 @@ import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
-import com.asiainfo.aiagent.common.idempotent.annotation.RepeatSubmit;
-import com.asiainfo.aiagent.common.log.annotation.Log;
+import com.asiainfo.aiagent.common.web.annotation.RepeatSubmit;
+import com.asiainfo.aiagent.common.web.annotation.Log;
 import com.asiainfo.aiagent.common.web.core.BaseController;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.common.core.domain.R;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
-import com.asiainfo.aiagent.common.log.enums.BusinessType;
-import com.asiainfo.aiagent.common.excel.utils.ExcelUtil;
+import com.asiainfo.aiagent.common.web.enums.BusinessType;
+import com.asiainfo.aiagent.common.core.excel.utils.ExcelUtil;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 知识库文档
@@ -104,6 +100,20 @@ public class StoreDocController extends BaseController {
     public R<StoreDocVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(storeDocService.queryById(id));
+    }
+
+    /**
+     * 批量新增知识库文档
+     */
+    @SaCheckPermission("knowledge:doc:add")
+    @Log(title = "知识库文档", businessType = BusinessType.INSERT)
+    @PostMapping("/batch")
+    public R<Void> batchAdd(@Validated(AddGroup.class) @RequestBody UploadDocDto dto) {
+        dto.getDocuments().forEach(doc->{
+            doc.setType(dto.getDocType());
+            doc.setKnowledgeId(dto.getKnowledgeId());
+        });
+        return toAjax(storeDocService.insertBatchByBo(dto.getDocuments()));
     }
 
     /**

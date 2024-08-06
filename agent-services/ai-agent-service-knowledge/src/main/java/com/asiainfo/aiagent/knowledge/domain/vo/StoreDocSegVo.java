@@ -4,10 +4,6 @@ import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 

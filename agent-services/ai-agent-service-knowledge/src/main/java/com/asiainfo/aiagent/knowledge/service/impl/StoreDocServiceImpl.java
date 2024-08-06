@@ -170,7 +170,9 @@ public class StoreDocServiceImpl implements IStoreDocService {
     @Transactional
     public Boolean deletByKnowledgeIds(Collection<Long> konwledgeIds) {
 
-        List<Long> docIds = getByKnowledgeIds(konwledgeIds).stream().map(StoreDoc::getId).collect(Collectors.toList());
+        List<Long> docIds = getByKnowledgeIds(konwledgeIds)
+                .stream().map(StoreDoc::getId)
+                .collect(Collectors.toList());
 
 
         return deleteWithValidByIds(docIds,true);
@@ -230,9 +232,14 @@ public class StoreDocServiceImpl implements IStoreDocService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
 
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
+
         storeDocSegService.deleteByDocId(ids);
 
-        return baseMapper.deleteBatchIds(ids) > 0;
+        baseMapper.deleteBatchIds(ids);
+        return true;
     }
 
 

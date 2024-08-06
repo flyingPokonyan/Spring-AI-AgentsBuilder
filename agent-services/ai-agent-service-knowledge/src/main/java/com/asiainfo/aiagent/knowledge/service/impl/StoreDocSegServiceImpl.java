@@ -232,13 +232,18 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     public Boolean deleteByDocId(Collection<Long> ids) {
         List<StoreDocSeg> docSegList = getByDocIds(ids);
 
+        if (CollectionUtils.isEmpty(docSegList)){
+            return true;
+        }
+
         List<String> blockIds = docSegList.stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
 
         vectorStore.delete(blockIds);
 
         List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
 
-        return baseMapper.deleteBatchIds(segIds) > 0;
+        baseMapper.deleteBatchIds(segIds);
+        return true;
     }
 
     @Override

@@ -37,7 +37,7 @@ public interface IStoreKnowledgeService {
     /**
      * 新增知识库
      */
-    Boolean insertByBo(StoreKnowledgeBo bo);
+    StoreKnowledgeVo insertByBo(StoreKnowledgeBo bo);
 
     /**
      * 修改知识库

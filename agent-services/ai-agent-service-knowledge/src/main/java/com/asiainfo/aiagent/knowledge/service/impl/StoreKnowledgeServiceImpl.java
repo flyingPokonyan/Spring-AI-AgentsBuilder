@@ -105,7 +105,7 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
      */
     @Override
     @Transactional
-    public Boolean insertByBo(StoreKnowledgeBo bo) {
+    public StoreKnowledgeVo insertByBo(StoreKnowledgeBo bo) {
         StoreKnowledge add = MapstructUtils.convert(bo, StoreKnowledge.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
@@ -118,8 +118,13 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
             doc.setType(bo.getDocType());
         });
         // 添加文档与文档段
+        storeDocService.insertBatchByBo(bo.getDocuments());
 
-        return storeDocService.insertBatchByBo(bo.getDocuments());
+        StoreKnowledgeVo knowledgeVo = BeanUtil.toBean(bo, StoreKnowledgeVo.class);
+        knowledgeVo.setDocCount(bo.getDocuments().size());
+        knowledgeVo.setSegCount(bo.getDocuments().stream().mapToInt(item -> item.getDocuments().size()).sum());
+        knowledgeVo.setCharCount(bo.getDocuments().stream().mapToLong(item -> item.getDocuments().stream().mapToLong(doc -> doc.getCharCount()).sum()).sum());
+        return knowledgeVo;
     }
 
     @Override
@@ -143,6 +148,8 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         knowledgeVo.setDocuments(voList);
         knowledgeVo.setDocCount(voList.size());
         knowledgeVo.setSegCount(voList.stream().mapToInt(item -> item.getDocuments().size()).sum());
+        knowledgeVo.setCharCount(voList.stream().mapToLong(item -> item.getDocuments().stream().mapToLong(doc -> doc.getCharCount()).sum()).sum());
+
         return knowledgeVo;
     }
 
@@ -205,11 +212,14 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         // 删除文档和文档块
 
         storeDocService.deletByKnowledgeIds(ids);
-
-        return baseMapper.deleteBatchIds(ids) > 0;
+        baseMapper.deleteBatchIds(ids);
+        return true;
     }
 
 

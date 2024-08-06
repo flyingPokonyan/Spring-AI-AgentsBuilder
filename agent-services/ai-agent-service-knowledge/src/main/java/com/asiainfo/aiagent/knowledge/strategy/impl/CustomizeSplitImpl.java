@@ -83,7 +83,7 @@ public class CustomizeSplitImpl extends DocSplitCommon {
 
         TikaDocumentReader docReader = new TikaDocumentReader(file.getResource());
 
-        CustomizeSplitter splitter = new CustomizeSplitter(dto.getSplitKey(),dto.getSegLength(),dto.isAutoClean());
+        CustomizeSplitter splitter = new CustomizeSplitter(dto.getSplitKey().get(0),dto.getSegLength(),dto.isAutoClean());
 
         List<Document> segDocments = splitter.apply(docReader.read());
 
@@ -105,11 +105,14 @@ public class CustomizeSplitImpl extends DocSplitCommon {
     private void handleParam(SplitDto dto) {
         dto.setSegLength(Optional.ofNullable(dto.getSegLength()).orElse(DEFAULT_SEG_LENGTH));
 
-        if (StringUtils.hasText(dto.getSplitKey())){
-            if (keySet.contains(dto.getSplitKey())){
-                throw new ServiceException("非法字符");
+        for (String splitKey : dto.getSplitKey()) {
+            if (StringUtils.hasText(splitKey)){
+                if (keySet.contains(splitKey)){
+                    throw new ServiceException("非法字符");
+                }
             }
         }
+
     }
 
 

@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import com.asiainfo.aiagent.common.json.utils.JsonUtils;
+import com.asiainfo.aiagent.common.core.utils.JsonUtils;
 import org.springframework.stereotype.Component;
 import tech.powerjob.worker.core.processor.ProcessResult;
 import tech.powerjob.worker.core.processor.TaskContext;

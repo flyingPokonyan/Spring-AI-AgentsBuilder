@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.StopWatch;
 import com.asiainfo.aiagent.common.core.utils.SpringUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
-import com.asiainfo.aiagent.common.json.utils.JsonUtils;
+import com.asiainfo.aiagent.common.core.utils.JsonUtils;
 import com.asiainfo.aiagent.common.web.filter.RepeatedlyRequestWrapper;
 import org.springframework.http.MediaType;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -22,7 +22,7 @@ import java.util.Map;
  * web的调用时间统计拦截器
  * dev环境有效
  *
- * 
+ *
  * @since 3.3.0
  */
 @Slf4j

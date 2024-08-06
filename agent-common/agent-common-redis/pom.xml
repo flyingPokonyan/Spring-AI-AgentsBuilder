@@ -22,6 +22,7 @@
             <artifactId>agent-common-core</artifactId>
             <version>${revision}</version>
         </dependency>
+
         <!--redisson-->
         <dependency>
             <groupId>org.redisson</groupId>

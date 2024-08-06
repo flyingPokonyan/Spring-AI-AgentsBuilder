@@ -22,11 +22,6 @@
             <artifactId>agent-common-core</artifactId>
             <version>${revision}</version>
         </dependency>
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>agent-common-json</artifactId>
-            <version>${revision}</version>
-        </dependency>
 
         <dependency>
             <groupId>com.asiainfo</groupId>
@@ -40,11 +35,7 @@
             <version>8.0.28</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>agent-common-log</artifactId>
-            <version>${revision}</version>
-        </dependency>
+
 
         <dependency>
             <groupId>com.asiainfo</groupId>
@@ -52,17 +43,7 @@
             <version>${revision}</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>agent-common-excel</artifactId>
-            <version>${revision}</version>
-        </dependency>
 
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>agent-common-idempotent</artifactId>
-            <version>${revision}</version>
-        </dependency>
 
     </dependencies>
 

@@ -123,16 +123,17 @@ const messages = ref([
         },
         body: JSON.stringify({
           question: inputText.value,
-          appId: 1,
-          sessionId: 1
+          sessionId: 2
         }),
         onmessage(msg) {
           console.log('msg',msg)
           if(msg.event === 'message'){
             const data = JSON.parse(msg.data);
           console.info(data.content)
-          messages.value[messages.value.length - 1].text += data.content;
-                }
+          if (data.content !== ''){
+            messages.value[messages.value.length - 1].text += data.content;
+          }
+         }
          else if (msg.event === 'close') {
                       controller.abort();
                }

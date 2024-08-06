@@ -4,3 +4,4 @@ com.asiainfo.aiagent.common.core.config.AgentConfig
 com.asiainfo.aiagent.common.core.config.ThreadPoolConfig
 com.asiainfo.aiagent.common.core.config.ValidatorConfig
 com.asiainfo.aiagent.common.core.utils.SpringUtils
+com.asiainfo.aiagent.common.core.config.JacksonConfig

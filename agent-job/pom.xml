@@ -17,11 +17,7 @@
     </properties>
 
     <dependencies>
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>agent-common-json</artifactId>
-            <version>${revision}</version>
-        </dependency>
+
 
         <!--PowerJob-->
         <dependency>

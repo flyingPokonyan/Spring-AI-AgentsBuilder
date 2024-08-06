@@ -3,7 +3,7 @@ package com.asiainfo.aiagent.common.core.constant;
 /**
  * 缓存的key 常量
  *
- * 
+ *
  */
 public interface CacheConstants {
 
@@ -21,5 +21,11 @@ public interface CacheConstants {
      * 字典管理 cache key
      */
     String SYS_DICT_KEY = "sys_dict:";
+
+    String AGENT_NODE_KEY = "agent_workflow:node:";
+
+    String AGENT_CHAIN_KEY = "agent_workflow:chain";
+
+    String AGENT_NODE_CMP_KEY = "agent_workflow:node_cmp";
 
 }

@@ -3,15 +3,11 @@ package com.asiainfo.aiagent.prompt.domain.vo;
 import com.asiainfo.aiagent.prompt.domain.PromptTemplate;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
-
 
 
 /**

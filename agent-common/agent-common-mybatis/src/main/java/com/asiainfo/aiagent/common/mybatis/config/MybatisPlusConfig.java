@@ -1,6 +1,8 @@
 package com.asiainfo.aiagent.common.mybatis.config;
 
 import cn.hutool.core.net.NetUtil;
+import com.asiainfo.aiagent.common.mybatis.handler.InjectionMetaObjectHandler;
+import com.asiainfo.aiagent.common.mybatis.interceptor.PlusDataPermissionInterceptor;
 import com.baomidou.mybatisplus.autoconfigure.DdlApplicationRunner;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
@@ -10,14 +12,10 @@ import com.baomidou.mybatisplus.extension.ddl.IDdl;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import com.asiainfo.aiagent.common.core.factory.YmlPropertySourceFactory;
-import com.asiainfo.aiagent.common.mybatis.handler.InjectionMetaObjectHandler;
-import com.asiainfo.aiagent.common.mybatis.interceptor.PlusDataPermissionInterceptor;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.PropertySource;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import java.util.List;
@@ -25,12 +23,11 @@ import java.util.List;
 /**
  * mybatis-plus配置类(下方注释有插件介绍)
  *
- * 
+ *
  */
 @EnableTransactionManagement(proxyTargetClass = true)
 @AutoConfiguration(before = MybatisPlusAutoConfiguration.class)
 @MapperScan("${mybatis-plus.mapperPackage}")
-@PropertySource(value = "classpath:common-mybatis.yml", factory = YmlPropertySourceFactory.class)
 public class MybatisPlusConfig {
 
     @Bean
@@ -60,7 +57,7 @@ public class MybatisPlusConfig {
         // 设置最大单页限制数量，默认 500 条，-1 不受限制
         paginationInnerInterceptor.setMaxLimit(-1L);
         // 分页合理化
-        paginationInnerInterceptor.setOverflow(true);
+        paginationInnerInterceptor.setOverflow(false);
         return paginationInnerInterceptor;
     }
 

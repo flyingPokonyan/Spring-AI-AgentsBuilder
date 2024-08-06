@@ -4,20 +4,17 @@ import cn.dev33.satoken.dao.SaTokenDao;
 import cn.dev33.satoken.jwt.StpLogicJwtForSimple;
 import cn.dev33.satoken.stp.StpInterface;
 import cn.dev33.satoken.stp.StpLogic;
-import com.asiainfo.aiagent.common.core.factory.YmlPropertySourceFactory;
 import com.asiainfo.aiagent.common.satoken.core.dao.PlusSaTokenDao;
 import com.asiainfo.aiagent.common.satoken.core.service.SaPermissionImpl;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.PropertySource;
 
 /**
  * sa-token 配置
  *
- * 
+ *
  */
 @AutoConfiguration
-@PropertySource(value = "classpath:common-satoken.yml", factory = YmlPropertySourceFactory.class)
 public class SaTokenConfig {
 
     @Bean

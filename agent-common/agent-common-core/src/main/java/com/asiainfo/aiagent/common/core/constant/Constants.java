@@ -3,7 +3,7 @@ package com.asiainfo.aiagent.common.core.constant;
 /**
  * 通用常量信息
  *
- * 
+ *
  */
 public interface Constants {
 
@@ -71,6 +71,8 @@ public interface Constants {
      * 令牌
      */
     String TOKEN = "token";
+
+    String INIT = "init";
 
     /**
      * 顶级部门id

@@ -164,13 +164,14 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
         List<Document> documents = strategy.search(dto);
 
-        Map<Long, Float> segIdMap = documents.stream().collect(Collectors.toMap(k -> (Long) k.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME)));
+        Map<String, Float> segIdMap = documents.stream().collect(Collectors.toMap(k -> (String) k.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME)));
 
-        List<StoreDocSegVo> docSegVos = storeSegService.getVoByIds(segIdMap.keySet());
+        List<Long> segIds = segIdMap.keySet().stream().map(Long::valueOf).collect(Collectors.toList());
+        List<StoreDocSegVo> docSegVos = storeSegService.getVoByIds(segIds);
 
         return docSegVos.stream().map(seg->{
             SearchVo searchVo = BeanUtil.toBean(seg, SearchVo.class);
-            BigDecimal decimal = BigDecimal.valueOf((1 - segIdMap.get(seg.getId())));
+            BigDecimal decimal = BigDecimal.valueOf((1 - segIdMap.get(seg.getId().toString())));
             searchVo.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
             return searchVo;
         }).sorted(Comparator.comparing(SearchVo::getSimilarity).reversed()).collect(Collectors.toList());

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.EQ;
@@ -37,10 +38,14 @@ public class EmbedSearchStrategyImpl extends DocSearchCommon {
     }
 
     private SearchRequest buildSearchRequest(SearchDto dto) {
+
+        List<String> knowledgeIds = dto.getKnowledgeIds().stream().map(String::valueOf).collect(Collectors.toList());
+
+
         // 过滤指定知识库id下的所有被启用的文本块
         var exp = new Filter.Expression(
                 AND,
-                new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(dto.getKnowledgeIds())),
+                new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(knowledgeIds)),
                 new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
         );
 

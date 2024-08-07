@@ -3,18 +3,14 @@ package com.asiainfo.aiagent.app.domain.vo;
 import com.asiainfo.aiagent.app.domain.ChatRecords;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.asiainfo.aiagent.common.excel.annotation.ExcelDictFormat;
-import com.asiainfo.aiagent.common.excel.convert.ExcelDictConvert;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
-import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
 import java.util.List;
 
 
@@ -91,6 +87,16 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
      * 命中分类
      */
     private String qCategoryName;
+
+    /**
+     * 描述
+     */
+    private String descr;
+
+    /**
+     * 提示词
+     */
+    private String prompt;
 
 
     private List<StoreDocSegVo> hitDocs;

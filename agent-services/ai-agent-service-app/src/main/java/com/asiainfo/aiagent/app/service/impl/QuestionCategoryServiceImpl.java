@@ -110,6 +110,9 @@ public class QuestionCategoryServiceImpl implements IQuestionCategoryService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -135,7 +138,7 @@ public class QuestionCategoryServiceImpl implements IQuestionCategoryService {
     public Boolean deleteByAppIds(Collection<Long> appIds) {
         List<Long> ids = getByAppIds(appIds).stream().map(QuestionCategory::getId).collect(Collectors.toList());
         if (CollectionUtils.isEmpty(ids)){
-            return false;
+            return true;
         }
         return deleteWithValidByIds(ids, true);
     }

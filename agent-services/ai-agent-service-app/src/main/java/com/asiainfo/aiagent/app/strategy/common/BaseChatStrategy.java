@@ -35,6 +35,7 @@ public abstract class BaseChatStrategy {
                 QUESTION_ANSWER_ID, context.getChatId(),
                 START_TIME, System.currentTimeMillis(),
                 APP_ID,context.getApp().getId(),
+                QUESTION,context.getQuestion(),
                 MEMORY_HISTORY, EnableStatus.ENABLE.getCode().equals(context.getApp().getMultipleWheels()));
     }
 

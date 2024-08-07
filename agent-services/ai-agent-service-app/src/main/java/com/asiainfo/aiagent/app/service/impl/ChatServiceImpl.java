@@ -13,8 +13,7 @@ import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
-import com.asiainfo.aiagent.app.enums.AppChatModel;
-import com.asiainfo.aiagent.app.mapper.AppMapper;
+import com.asiainfo.aiagent.app.enums.AppChatMode;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
 import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
@@ -135,7 +134,7 @@ public class ChatServiceImpl implements ChatService {
                         .isEnd(true).build());
             }
         }
-        String strategy = category == null ? AppChatModel.NONE.name() : category.getChatModel();
+        String strategy = category == null ? AppChatMode.NONE.name() : category.getChatModel();
 
         // 执行对应模式策略
 

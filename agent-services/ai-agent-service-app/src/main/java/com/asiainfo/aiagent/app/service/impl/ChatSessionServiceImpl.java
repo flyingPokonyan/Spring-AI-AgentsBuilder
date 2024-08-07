@@ -113,6 +113,9 @@ public class ChatSessionServiceImpl implements IChatSessionService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         // 删除对话记录
         chatRecordsService.deleteBySessionIds(ids);
         return baseMapper.deleteBatchIds(ids) > 0;

@@ -2,9 +2,8 @@ package com.asiainfo.aiagent.app.strategy.impl;
 
 import com.asiainfo.aiagent.app.constants.PromptPart;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
-import com.asiainfo.aiagent.app.enums.AppChatModel;
+import com.asiainfo.aiagent.app.enums.AppChatMode;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
-import com.asiainfo.aiagent.app.strategy.common.PrecisionStrategyCommon;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
 import org.springframework.ai.chat.client.ChatClient;
@@ -21,8 +20,8 @@ public class DefaultStrategyImpl extends SummaryQaStrategyImpl {
     }
 
     @Override
-    public AppChatModel type() {
-        return AppChatModel.NONE;
+    public AppChatMode type() {
+        return AppChatMode.NONE;
     }
 
     @Override

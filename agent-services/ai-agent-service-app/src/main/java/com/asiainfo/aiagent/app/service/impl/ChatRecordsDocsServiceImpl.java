@@ -110,6 +110,9 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -119,6 +122,15 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
             return Collections.emptyList();
         }
         return baseMapper.selectList(new LambdaQueryWrapper<ChatRecordsDocs>()
+                .in(ChatRecordsDocs::getChatId,recordIds));
+    }
+
+    @Override
+    public List<ChatRecordsDocsVo> getVoByRecordIds(Collection<Long> recordIds) {
+        if (CollectionUtils.isEmpty(recordIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ChatRecordsDocs>()
                 .in(ChatRecordsDocs::getChatId,recordIds));
     }
 

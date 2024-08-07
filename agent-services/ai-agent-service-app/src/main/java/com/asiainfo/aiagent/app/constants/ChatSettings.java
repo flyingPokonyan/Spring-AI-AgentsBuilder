@@ -13,6 +13,10 @@ public class ChatSettings {
 
     public static final String MEMORY_HISTORY = "memory_history";
 
+    public static final String QUESTION = "question";
+
+
+
 
     public static final String SPEND_TIME = "start_time";
 

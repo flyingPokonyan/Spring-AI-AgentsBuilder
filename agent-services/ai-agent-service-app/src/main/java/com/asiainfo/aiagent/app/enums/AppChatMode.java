@@ -11,7 +11,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum AppChatModel {
+public enum AppChatMode {
 
     NONE("none", "无"),
 
@@ -36,8 +36,8 @@ public enum AppChatModel {
 
     private String name;
 
-    public static AppChatModel getByKey(String key) {
-        for (AppChatModel model : AppChatModel.values()) {
+    public static AppChatMode getByKey(String key) {
+        for (AppChatMode model : AppChatMode.values()) {
             if (model.getKey().equals(key)) {
                 return model;
             }

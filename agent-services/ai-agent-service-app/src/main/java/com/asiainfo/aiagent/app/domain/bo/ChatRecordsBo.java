@@ -75,4 +75,14 @@ public class ChatRecordsBo extends BaseEntity {
      */
     private Integer useful;
 
+    /**
+     * 描述
+     */
+    private String descr;
+
+    /**
+     * 提示词
+     */
+    private String prompt;
+
 }

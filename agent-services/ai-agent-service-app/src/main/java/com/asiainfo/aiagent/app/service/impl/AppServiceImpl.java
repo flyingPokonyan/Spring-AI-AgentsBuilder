@@ -180,6 +180,9 @@ public class AppServiceImpl implements IAppService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         // 删除问题类型
         questionCategoryService.deleteByAppIds(ids);
         //  删除知识库关联

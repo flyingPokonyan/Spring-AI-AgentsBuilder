@@ -221,6 +221,9 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         List<String> blockIds = baseMapper.selectBatchIds(ids).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
 
         vectorStore.delete(blockIds).orElseThrow(()->new ServiceException("删除向量信息失败"));

@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.service.impl;
 
 import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
 import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
@@ -60,14 +61,14 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     public ChatRecordsVo queryById(Long id){
         ChatRecordsVo chatRecordsVo = baseMapper.selectVoById(id);
 
-        List<ChatRecordsDocs> recordsDocs = chatRecordsDocsService.getByRecordIds(List.of(id));
+        List<ChatRecordsDocsVo> recordsDocs = chatRecordsDocsService.getVoByRecordIds(List.of(id));
 
         List<Long> segIds =
-                recordsDocs.stream().map(ChatRecordsDocs::getSegId)
+                recordsDocs.stream().map(ChatRecordsDocsVo::getSegId)
                 .collect(Collectors.toList());
 
         List<Long> knowledgeIds =
-                recordsDocs.stream().map(ChatRecordsDocs::getKnowledgeId)
+                recordsDocs.stream().map(ChatRecordsDocsVo::getKnowledgeId)
                         .collect(Collectors.toList());
 
         if (!CollectionUtils.isEmpty(segIds)){
@@ -88,6 +89,41 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     public TableDataInfo<ChatRecordsVo> queryPageList(ChatRecordsBo bo, PageQuery pageQuery) {
         QueryWrapper<ChatRecords> qw = buildQueryWrapper(bo);
         Page<ChatRecordsVo> result = baseMapper.getVoPage(pageQuery.build(), qw);
+
+        List<ChatRecordsVo> chatRecordsVos = result.getRecords();
+
+        List<Long> recordIds = chatRecordsVos.stream().map(ChatRecordsVo::getId).collect(Collectors.toList());
+
+        List<ChatRecordsDocsVo> chatRecordsDocs = chatRecordsDocsService.getVoByRecordIds(recordIds);
+
+        List<Long> segIdList = chatRecordsDocs.stream().map(ChatRecordsDocsVo::getSegId).collect(Collectors.toList());
+
+        List<Long> knowledgeIdList = chatRecordsDocs.stream().map(ChatRecordsDocsVo::getKnowledgeId).collect(Collectors.toList());
+
+        if (!CollectionUtils.isEmpty(segIdList)){
+            Map<Long, StoreDocSegVo> segVoMap = docSegService.getVoByIds(segIdList).stream().collect(Collectors.toMap(StoreDocSegVo::getId, v -> v));
+
+
+            Map<Long, StoreKnowledgeVo> knowledgeVoMap = knowledgeService.getVoByIds(knowledgeIdList).stream().collect(Collectors.toMap(StoreKnowledgeVo::getId, v -> v));
+
+            for (ChatRecordsDocsVo recordsDocsVo : chatRecordsDocs) {
+                recordsDocsVo.setHitDoc(segVoMap.get(recordsDocsVo.getSegId()));
+                recordsDocsVo.setHitKnowledge(knowledgeVoMap.get(recordsDocsVo.getKnowledgeId()));
+            }
+            Map<Long, List<ChatRecordsDocsVo>> recordDocMap = chatRecordsDocs.stream().collect(Collectors.groupingBy(ChatRecordsDocsVo::getChatId));
+
+
+            for (ChatRecordsVo recordsVo : chatRecordsVos) {
+                List<ChatRecordsDocsVo> recordsDocsVos = recordDocMap.get(recordsVo.getId());
+                if (CollectionUtils.isEmpty(recordsDocsVos)){
+                    continue;
+                }
+                recordsVo.setHitKnowledges(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitKnowledge).collect(Collectors.toList()));
+                recordsVo.setHitDocs(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitDoc).collect(Collectors.toList()));
+            }
+
+        }
+
         return TableDataInfo.build(result);
     }
 
@@ -104,6 +140,12 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
         Map<String, Object> params = bo.getParams();
         QueryWrapper<ChatRecords> qw = Wrappers.query();
         qw.eq(StringUtils.isNotBlank(bo.getSessionId()), "acr.session_id", bo.getSessionId());
+        qw.eq(bo.getAppId()!=null, "acr.app_id", bo.getAppId());
+        qw.eq(bo.getUseful()!=null, "acr.useful", bo.getUseful());
+        qw.eq(bo.getStatus()!=null, "acr.status", bo.getStatus());
+        qw.eq(bo.getCreateBy()!=null, "acr.create_by", bo.getCreateBy());
+        qw.like(StringUtils.isNotBlank(bo.getQuestion()), "acr.question", bo.getQuestion());
+        qw.orderByDesc("acr.create_time");
         return qw;
     }
 
@@ -154,6 +196,9 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
+        }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
         }
         // 删除关联文档记录
         chatRecordsDocsService.deleteByRecordIds(ids);

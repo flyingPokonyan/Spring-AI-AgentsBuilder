@@ -2,7 +2,7 @@ package com.asiainfo.aiagent.app.strategy.impl;
 
 import com.asiainfo.aiagent.app.constants.PromptPart;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
-import com.asiainfo.aiagent.app.enums.AppChatModel;
+import com.asiainfo.aiagent.app.enums.AppChatMode;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.common.SummaryStrategyCommon;
 import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
@@ -18,8 +18,8 @@ public class SummaryQaStrategyImpl extends SummaryStrategyCommon {
     }
 
     @Override
-    public AppChatModel type() {
-        return AppChatModel.SUMMARY_QA;
+    public AppChatMode type() {
+        return AppChatMode.SUMMARY_QA;
     }
 
     @Override

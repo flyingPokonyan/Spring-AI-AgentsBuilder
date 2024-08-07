@@ -25,6 +25,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION;
 import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
 import static com.asiainfo.aiagent.app.enums.MessageEnum.toSpringMessageType;
 import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
@@ -64,7 +65,8 @@ public class AiMessageChatMemory implements ChatMemory {
 
         ChatRecords chatRecords = ChatRecords.builder()
                 .id((Long) userMsg.getMetadata().get(QUESTION_ANSWER_ID))
-                .question(userMsg.getContent())
+                .question((String) userMsg.getMetadata().get(QUESTION))
+                .prompt(userMsg.getContent())
                 .qCategoryId((Long) userMsg.getMetadata().get(ChatSettings.QUESTION_CATEGORY_ID))
                 .answer(aiMessage.getContent())
                 .appId((Long) userMsg.getMetadata().get(ChatSettings.APP_ID))
@@ -130,7 +132,7 @@ public class AiMessageChatMemory implements ChatMemory {
     public static List<Message> toSpringAiMessage(ChatRecords chatRecords) {
         List<Media> mediaList = new ArrayList<>();
 
-        return List.of(new DefaultMessage(toSpringMessageType(MessageEnum.USER.getKey()), chatRecords.getQuestion(), mediaList),
+        return List.of(new DefaultMessage(toSpringMessageType(MessageEnum.USER.getKey()), chatRecords.getPrompt(), mediaList),
                 new DefaultMessage(toSpringMessageType(MessageEnum.AI.getKey()), chatRecords.getAnswer(), mediaList));
     }
 

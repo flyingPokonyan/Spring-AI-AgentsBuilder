@@ -4,11 +4,14 @@ import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 
 /**
@@ -54,5 +57,8 @@ public class ChatRecordsDocsVo extends BaseEntity implements Serializable {
      */
     private Long chatId;
 
+    private StoreDocSegVo hitDoc;
+
+    private StoreKnowledgeVo hitKnowledge;
 
 }

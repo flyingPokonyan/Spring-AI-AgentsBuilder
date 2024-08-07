@@ -15,6 +15,7 @@ import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
 import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -107,6 +108,9 @@ public class AppKnowledgeServiceImpl extends ServiceImpl<AppKnowledgeMapper, App
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -120,6 +124,7 @@ public class AppKnowledgeServiceImpl extends ServiceImpl<AppKnowledgeMapper, App
     @Override
     public void deleteByAppIds(Collection<Long> appIds) {
         List<Long> ids = getByAppIds(appIds).stream().map(AppKnowledge::getId).collect(Collectors.toList());
+
         deleteWithValidByIds(ids,true);
     }
 }

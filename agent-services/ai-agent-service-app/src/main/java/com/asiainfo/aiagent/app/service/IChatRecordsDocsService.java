@@ -49,6 +49,8 @@ public interface IChatRecordsDocsService {
 
     List<ChatRecordsDocs> getByRecordIds(Collection<Long> recordIds);
 
+    List<ChatRecordsDocsVo> getVoByRecordIds(Collection<Long> recordIds);
+
     Boolean deleteByRecordIds(Collection<Long> recordIds);
 
 

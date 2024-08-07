@@ -41,17 +41,12 @@
             <version>${revision}</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.asiainfo</groupId>
-            <artifactId>ai-agent-service-components</artifactId>
-            <version>${revision}</version>
-        </dependency>
+<!--        <dependency>-->
+<!--            <groupId>com.asiainfo</groupId>-->
+<!--            <artifactId>ai-agent-service-components</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
 
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-websocket</artifactId>
-        </dependency>
     </dependencies>
 
 </project>

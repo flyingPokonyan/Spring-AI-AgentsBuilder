@@ -38,5 +38,8 @@ public class ChatSessionBo extends BaseEntity {
     @NotNull(message = "应用id不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long appId;
 
-
+    /**
+     * 类型，test: 调试，user: 用户
+     */
+    private String type;
 }

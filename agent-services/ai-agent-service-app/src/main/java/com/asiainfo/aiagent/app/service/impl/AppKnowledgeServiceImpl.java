@@ -48,7 +48,7 @@ public class AppKnowledgeServiceImpl extends ServiceImpl<AppKnowledgeMapper, App
     @Override
     public TableDataInfo<AppKnowledgeVo> queryPageList(AppKnowledgeBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<AppKnowledge> lqw = buildQueryWrapper(bo);
-        Page<AppKnowledgeVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<AppKnowledgeVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

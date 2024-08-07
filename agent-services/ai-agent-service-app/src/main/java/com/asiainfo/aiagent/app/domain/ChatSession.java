@@ -37,5 +37,10 @@ public class ChatSession extends BaseEntity {
      */
     private Long appId;
 
+    /**
+     * 类型，test: 调试，user: 用户
+     */
+    private String type;
+
 
 }

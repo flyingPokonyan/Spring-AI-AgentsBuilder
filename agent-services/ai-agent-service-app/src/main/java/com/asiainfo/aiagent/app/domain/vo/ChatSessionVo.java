@@ -43,5 +43,20 @@ public class ChatSessionVo extends BaseEntity implements Serializable {
     @ExcelProperty(value = "应用id")
     private Long appId;
 
+    /**
+     * 类型，test: 调试，user: 用户
+     */
+    private String type;
+
+    private Integer markNum;
+
+    private Integer starNum;
+
+    private Integer trampleNum;
+
+    private Integer chatRecordCount;
+
+    private Integer unResolveCount;
+
 
 }

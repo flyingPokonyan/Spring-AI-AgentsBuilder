@@ -43,5 +43,9 @@ public class AppKnowledgeVo extends BaseEntity implements Serializable {
     @ExcelProperty(value = "知识库id")
     private Long knowledgeId;
 
+    private String knowledgeName;
+
+    private String knowledgeType;
+
 
 }

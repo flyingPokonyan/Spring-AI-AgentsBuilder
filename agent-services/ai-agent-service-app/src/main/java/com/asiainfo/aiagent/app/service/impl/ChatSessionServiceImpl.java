@@ -52,7 +52,7 @@ public class ChatSessionServiceImpl implements IChatSessionService {
     @Override
     public TableDataInfo<ChatSessionVo> queryPageList(ChatSessionBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<ChatSession> lqw = buildQueryWrapper(bo);
-        Page<ChatSessionVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<ChatSessionVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -70,6 +70,9 @@ public class ChatSessionServiceImpl implements IChatSessionService {
         LambdaQueryWrapper<ChatSession> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), ChatSession::getName, bo.getName());
         lqw.eq(bo.getAppId() != null, ChatSession::getAppId, bo.getAppId());
+        lqw.eq(bo.getCreateBy() != null, ChatSession::getCreateBy, bo.getCreateBy());
+        lqw.like(!StringUtils.isEmpty(bo.getName()), ChatSession::getName, bo.getName());
+        lqw.orderByDesc(ChatSession::getCreateTime);
         return lqw;
     }
 

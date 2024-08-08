@@ -160,7 +160,7 @@ public class ChatServiceImpl implements ChatService {
         ChatSession chatSession = new ChatSession();
         chatSession.setAppId(app.getId());
         chatSession.setName(DateUtil.now() + "会话");
-
+        chatSession.setType(dto.getSessionType());
         chatSessionMapper.insert(chatSession);
         return chatSession.getId().toString();
     }

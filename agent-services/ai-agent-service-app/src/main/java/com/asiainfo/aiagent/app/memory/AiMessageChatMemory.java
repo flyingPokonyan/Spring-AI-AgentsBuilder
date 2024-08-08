@@ -21,6 +21,8 @@ import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -29,6 +31,7 @@ import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION;
 import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
 import static com.asiainfo.aiagent.app.enums.MessageEnum.toSpringMessageType;
 import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
+import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
 
 @Component
 @RequiredArgsConstructor
@@ -88,6 +91,8 @@ public class AiMessageChatMemory implements ChatMemory {
     }
 
     private Collection<ChatRecordsDocs> doc2ChatRecordsDocs(Long chatId, List<Document> documents) {
+
+
         return documents.stream().map(doc->{
             Map<String, Object> metadata = doc.getMetadata();
             ChatRecordsDocs chatRecordsDocs = new ChatRecordsDocs();
@@ -95,6 +100,10 @@ public class AiMessageChatMemory implements ChatMemory {
             chatRecordsDocs.setKnowledgeId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_KNOWLEDGE_ID)));
             chatRecordsDocs.setDocId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_PARENT_DOC_ID)));
             chatRecordsDocs.setSegId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_SEGMENT_ID)));
+            Float distance = (Float) metadata.get(DISTANCE_FIELD_NAME);
+            BigDecimal decimal = BigDecimal.valueOf((1 - distance));
+
+            chatRecordsDocs.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
             return chatRecordsDocs;
         }).collect(Collectors.toList());
     }

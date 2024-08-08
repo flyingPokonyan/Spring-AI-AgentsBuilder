@@ -16,4 +16,6 @@ public class ChatMessageDto {
 
     private Long appId;
 
+    private String sessionType;
+
 }

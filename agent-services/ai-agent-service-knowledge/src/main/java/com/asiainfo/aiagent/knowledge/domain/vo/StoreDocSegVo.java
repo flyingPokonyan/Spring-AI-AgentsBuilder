@@ -86,6 +86,9 @@ public class StoreDocSegVo extends BaseEntity implements Serializable {
      */
     private String docType;
 
+
+    private Double similarity;
+
     private Long knowledgeId;
 
     /**

@@ -57,6 +57,11 @@ public class ChatRecordsDocsVo extends BaseEntity implements Serializable {
      */
     private Long chatId;
 
+    /**
+     * 相似度
+     */
+    private Double similarity;
+
     private StoreDocSegVo hitDoc;
 
     private StoreKnowledgeVo hitKnowledge;

@@ -1,6 +1,5 @@
 package com.asiainfo.aiagent.app.service.impl;
 
-import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
 import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
 import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
@@ -8,7 +7,6 @@ import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
-import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
@@ -28,10 +26,7 @@ import com.asiainfo.aiagent.app.service.IChatRecordsService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -107,7 +102,10 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
             Map<Long, StoreKnowledgeVo> knowledgeVoMap = knowledgeService.getVoByIds(knowledgeIdList).stream().collect(Collectors.toMap(StoreKnowledgeVo::getId, v -> v));
 
             for (ChatRecordsDocsVo recordsDocsVo : chatRecordsDocs) {
-                recordsDocsVo.setHitDoc(segVoMap.get(recordsDocsVo.getSegId()));
+                StoreDocSegVo docSegVo = segVoMap.get(recordsDocsVo.getSegId());
+                docSegVo.setSimilarity(recordsDocsVo.getSimilarity());
+                recordsDocsVo.setHitDoc(docSegVo);
+
                 recordsDocsVo.setHitKnowledge(knowledgeVoMap.get(recordsDocsVo.getKnowledgeId()));
             }
             Map<Long, List<ChatRecordsDocsVo>> recordDocMap = chatRecordsDocs.stream().collect(Collectors.groupingBy(ChatRecordsDocsVo::getChatId));
@@ -120,6 +118,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
                 }
                 recordsVo.setHitKnowledges(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitKnowledge).collect(Collectors.toList()));
                 recordsVo.setHitDocs(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitDoc).collect(Collectors.toList()));
+
             }
 
         }
@@ -137,6 +136,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     }
 
     private QueryWrapper<ChatRecords> buildQueryWrapper(ChatRecordsBo bo) {
+
         Map<String, Object> params = bo.getParams();
         QueryWrapper<ChatRecords> qw = Wrappers.query();
         qw.eq(StringUtils.isNotBlank(bo.getSessionId()), "acr.session_id", bo.getSessionId());
@@ -145,7 +145,6 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
         qw.eq(bo.getStatus()!=null, "acr.status", bo.getStatus());
         qw.eq(bo.getCreateBy()!=null, "acr.create_by", bo.getCreateBy());
         qw.like(StringUtils.isNotBlank(bo.getQuestion()), "acr.question", bo.getQuestion());
-        qw.orderByDesc("acr.create_time");
         return qw;
     }
 

@@ -72,6 +72,7 @@ public class ChatSessionServiceImpl implements IChatSessionService {
         lqw.eq(bo.getAppId() != null, ChatSession::getAppId, bo.getAppId());
         lqw.eq(bo.getCreateBy() != null, ChatSession::getCreateBy, bo.getCreateBy());
         lqw.like(!StringUtils.isEmpty(bo.getName()), ChatSession::getName, bo.getName());
+        lqw.eq(!StringUtils.isEmpty(bo.getType()), ChatSession::getType, bo.getType());
         lqw.orderByDesc(ChatSession::getCreateTime);
         return lqw;
     }

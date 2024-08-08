@@ -50,4 +50,10 @@ public class ChatRecordsDocsBo extends BaseEntity {
     private Long chatId;
 
 
+    /**
+     * 相似度
+     */
+    private Double similarity;
+
+
 }

@@ -5,8 +5,7 @@ import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
 import io.github.linpeilie.annotations.AutoMapper;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 import jakarta.validation.constraints.*;
 
 /**
@@ -17,6 +16,9 @@ import jakarta.validation.constraints.*;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @AutoMapper(target = StoreDocSeg.class, reverseConvertGenerate = false)
 public class StoreDocSegBo extends BaseEntity {
 
@@ -71,4 +73,6 @@ public class StoreDocSegBo extends BaseEntity {
      * text：普通文本
      */
     private String docType;
+
+    private Boolean insert;
 }

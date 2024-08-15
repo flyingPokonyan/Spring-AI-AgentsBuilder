@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.knowledge.utils;
 
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
@@ -8,10 +9,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.util.Assert;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.asiainfo.aiagent.knowledge.constants.DocMetaData.*;
@@ -94,7 +92,7 @@ public class DocUtil {
 
         customMetadata.put(METADATA_DOC_NAME, bo.getTitle());
 
-        customMetadata.put(METADATA_ENABLE, bo.getEnabled());
+        customMetadata.put(METADATA_ENABLE, Optional.ofNullable(bo.getEnabled()).orElse(EnableStatus.ENABLE.getCode()));
 
         return customMetadata;
     }

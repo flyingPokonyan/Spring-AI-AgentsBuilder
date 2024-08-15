@@ -5,6 +5,7 @@ import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import lombok.AccessLevel;
@@ -51,6 +52,14 @@ public class JsonUtils {
             throw new RuntimeException(e);
         }
     }
+    public static <T> List<T> toList(String str, Class<T> clz) {
+        try {
+            return OBJECT_MAPPER.readValue(str, new TypeReference<List<T>>() {
+            });
+        } catch (JsonProcessingException e) {
+            throw new UnsupportedOperationException(e);
+        }
+    }
 
     public static <T> T parseObject(byte[] bytes, Class<T> clazz) {
         if (ArrayUtil.isEmpty(bytes)) {
@@ -71,6 +80,23 @@ public class JsonUtils {
             return OBJECT_MAPPER.readValue(text, typeReference);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+
+    public static JsonNode toJsonNode(String str) {
+        try {
+            return OBJECT_MAPPER.readTree(str);
+        } catch (JsonProcessingException e) {
+            throw new UnsupportedOperationException(e);
+        }
+    }
+
+    public static <T> T nodeToValue(JsonNode node, Class<T> clz) {
+        try {
+            return OBJECT_MAPPER.treeToValue(node, clz);
+        } catch (JsonProcessingException e) {
+            throw new UnsupportedOperationException(e);
         }
     }
 

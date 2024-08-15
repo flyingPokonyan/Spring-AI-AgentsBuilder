@@ -6,6 +6,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -20,6 +21,7 @@ import java.util.List;
  * @date 2024-07-04
  */
 @Data
+@EqualsAndHashCode
 @ExcelIgnoreUnannotated
 @AutoMapper(target = StoreKnowledge.class)
 public class StoreKnowledgeVo extends BaseEntity implements Serializable {

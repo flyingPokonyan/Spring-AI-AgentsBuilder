@@ -10,6 +10,7 @@
         <module>agent-job</module>
         <module>agent-job-server</module>
         <module>agent-llm-sdks</module>
+        <module>agent-monitor</module>
     </modules>
 
     <groupId>com.asiainfo</groupId>
@@ -29,6 +30,8 @@
         <commons-beanutils.version>1.9.4</commons-beanutils.version>
         <common-io.version>2.11.0</common-io.version>
         <spring.cloud.version>2023.0.1.2</spring.cloud.version>
+        <rocketmq.starter.vsrsion>2.3.0</rocketmq.starter.vsrsion>
+
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
         <spring-ai.version>1.0.0-M1</spring-ai.version>
@@ -49,6 +52,7 @@
         <lock4j.version>2.2.5</lock4j.version>
         <velocity.version>2.3</velocity.version>
         <satoken.version>1.37.0</satoken.version>
+        <spring-boot-admin.version>3.1.7</spring-boot-admin.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <p6spy.version>3.9.1</p6spy.version>
         <okhttp.version>4.10.0</okhttp.version>
@@ -122,6 +126,12 @@
                 <scope>import</scope>
             </dependency>
 
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>${rocketmq.starter.vsrsion}</version>
+            </dependency>
+
             <!-- hutool 的依赖配置-->
             <dependency>
                 <groupId>cn.hutool</groupId>
@@ -145,6 +155,17 @@
                 <groupId>commons-beanutils</groupId>
                 <artifactId>commons-beanutils</artifactId>
                 <version>${commons-beanutils.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-server</artifactId>
+                <version>${spring-boot-admin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-client</artifactId>
+                <version>${spring-boot-admin.version}</version>
             </dependency>
             <dependency>
                 <groupId>commons-io</groupId>

@@ -52,6 +52,12 @@
 
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-rocketMQ</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>ai-agent-service-llm</artifactId>
             <version>${revision}</version>
         </dependency>

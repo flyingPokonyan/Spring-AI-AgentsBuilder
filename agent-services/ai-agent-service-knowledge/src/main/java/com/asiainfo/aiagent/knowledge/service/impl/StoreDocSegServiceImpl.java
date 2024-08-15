@@ -5,30 +5,27 @@ import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
-import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+import com.asiainfo.aiagent.common.rocketMQ.config.RocketMQConstants;
+import com.asiainfo.aiagent.common.rocketMQ.service.MQProducer;
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
-import com.asiainfo.aiagent.knowledge.enums.SplitType;
-import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
-import com.asiainfo.aiagent.knowledge.utils.DocUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import jakarta.validation.constraints.Max;
-import jodd.util.CollectionUtil;
-import lombok.RequiredArgsConstructor;
-import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.VectorStore;
-import org.springframework.stereotype.Service;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
-import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.enums.SplitType;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
@@ -43,7 +40,7 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor
 @Service
-public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreDocSeg> implements IStoreDocSegService {
+public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, StoreDocSeg> implements IStoreDocSegService {
 
     private final StoreDocSegMapper baseMapper;
 
@@ -51,11 +48,13 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
     private final StoreDocMapper storeDocMapper;
 
+    private final MQProducer mqProducer;
+
     /**
      * 查询文档片段
      */
     @Override
-    public StoreDocSegVo queryById(Long id){
+    public StoreDocSegVo queryById(Long id) {
         return baseMapper.selectVoById(id);
     }
 
@@ -94,13 +93,15 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     @Transactional
     public Boolean insertBatchByBo(List<StoreDocSegBo> segBoList) {
 
-        segBoList.forEach(seg->{
+        segBoList.forEach(seg -> {
             seg.setId(IdWorker.getId());
             seg.setBlockId(UUID.randomUUID().toString());
+            seg.setInsert(true);
         });
 
         // 存储到向量库
-        vectorStore.add(DocUtil.storeDocSeg2Documents(segBoList));
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, segBoList,UUID.randomUUID().toString());
+
 
         List<StoreDocSeg> segList = segBoList.stream()
                 .map(bo -> {
@@ -115,7 +116,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
     @Override
     public List<StoreDocSegVo> getVoByDocIds(List<Long> docIds) {
-        if (CollectionUtils.isEmpty(docIds)){
+        if (CollectionUtils.isEmpty(docIds)) {
             return Collections.emptyList();
         }
         return baseMapper.selectVoBatchIds(docIds);
@@ -123,11 +124,11 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
     @Override
     public List<StoreDocSegVo> getVoByIds(Collection<Long> segIds) {
-        if (CollectionUtils.isEmpty(segIds)){
+        if (CollectionUtils.isEmpty(segIds)) {
             return Collections.emptyList();
         }
         QueryWrapper<StoreDocSeg> qw = Wrappers.query();
-        qw.in("sds.id",segIds);
+        qw.in("sds.id", segIds);
 
         return baseMapper.selectVoByWrapper(qw);
     }
@@ -149,6 +150,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
         bo.setBlockId(UUID.randomUUID().toString());
 
         bo.setKnowledgeId(storeDoc.getKnowledgeId());
+        bo.setInsert(true);
         Assert.notEmpty(bo.getDocType(), "文档类型不能为空");
 
         StoreDocSeg add = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -164,7 +166,9 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
             bo.setId(add.getId());
         }
 
-        vectorStore.add(DocUtil.storeDocSeg2Documents(List.of(bo)));
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(bo),UUID.randomUUID().toString());
+
+
         return flag;
     }
 
@@ -186,19 +190,21 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
         bo.setDocId(docSeg.getDocId());
 
-        bo.setTitle(StringUtils.isNotBlank(bo.getTitle())?bo.getTitle():docSeg.getTitle());
+        bo.setTitle(StringUtils.isNotBlank(bo.getTitle()) ? bo.getTitle() : docSeg.getTitle());
 
         bo.setEnabled(Optional.ofNullable(bo.getEnabled()).orElse(docSeg.getEnabled()));
+
+        bo.setInsert(false);
         // 更新向量库文档
-        if (!docSeg.getContent().equals(bo.getContent())){
-            vectorStore.delete(List.of(docSeg.getBlockId()));
+        if (!docSeg.getContent().equals(bo.getContent())) {
+
             bo.setBlockId(docSeg.getBlockId());
             bo.setId(docSeg.getId());
-            if (StringUtils.isEmpty(bo.getContent())){
+            if (StringUtils.isEmpty(bo.getContent())) {
                 bo.setContent(docSeg.getContent());
             }
-            List<Document> documents = DocUtil.storeDocSeg2Documents(List.of(bo));
-            vectorStore.add(documents);
+
+            mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(bo),UUID.randomUUID().toString());
         }
 
         StoreDocSeg update = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -209,7 +215,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(StoreDocSeg entity){
+    private void validEntityBeforeSave(StoreDocSeg entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -218,15 +224,15 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
-        if (CollectionUtils.isEmpty(ids)){
+        if (CollectionUtils.isEmpty(ids)) {
             return true;
         }
         List<String> blockIds = baseMapper.selectBatchIds(ids).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
 
-        vectorStore.delete(blockIds).orElseThrow(()->new ServiceException("删除向量信息失败"));
+        vectorStore.delete(blockIds).orElseThrow(() -> new ServiceException("删除向量信息失败"));
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
@@ -235,7 +241,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
     public Boolean deleteByDocId(Collection<Long> ids) {
         List<StoreDocSeg> docSegList = getByDocIds(ids);
 
-        if (CollectionUtils.isEmpty(docSegList)){
+        if (CollectionUtils.isEmpty(docSegList)) {
             return true;
         }
 
@@ -251,13 +257,12 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper,StoreD
 
     @Override
     public List<StoreDocSeg> getByBlockIds(List<String> blockIds) {
-        if (CollectionUtils.isEmpty(blockIds)){
+        if (CollectionUtils.isEmpty(blockIds)) {
             return Collections.emptyList();
         }
         return baseMapper.selectList(new LambdaQueryWrapper<StoreDocSeg>()
-                .in(StoreDocSeg::getBlockId,blockIds));
+                .in(StoreDocSeg::getBlockId, blockIds));
     }
-
 
 
     private List<StoreDocSeg> getByDocIds(Collection<Long> ids) {

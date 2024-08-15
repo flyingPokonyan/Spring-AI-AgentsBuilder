@@ -19,6 +19,7 @@
         <module>agent-common-satoken</module>
         <module>agent-common-mybatis</module>
         <module>agent-common-flow</module>
+        <module>agent-common-rocketMQ</module>
     </modules>
 
     <properties>

@@ -58,6 +58,12 @@
 
         <dependency>
             <groupId>com.asiainfo</groupId>
+            <artifactId>agent-common-redis</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.asiainfo</groupId>
             <artifactId>ai-agent-service-llm</artifactId>
             <version>${revision}</version>
         </dependency>

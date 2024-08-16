@@ -2,6 +2,8 @@ package com.asiainfo.aiagent.knowledge.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.common.web.annotation.RateLimiter;
+import com.asiainfo.aiagent.common.web.enums.LimitType;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -85,6 +87,7 @@ public class StoreDocSegController extends BaseController {
     @SaCheckPermission("knowledge:segment:edit")
     @Log(title = "文档片段", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
+    @RateLimiter(count = 1, time = 3, message = "操作频率过高，请稍后再试",limitType = LimitType.IP)
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody StoreDocSegBo bo) {
         return toAjax(storeDocSegService.updateByBo(bo));

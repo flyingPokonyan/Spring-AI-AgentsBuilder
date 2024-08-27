@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.app.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.app.domain.dto.ImportDocDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -44,6 +45,9 @@ public class ChatRecordsController extends BaseController {
     public TableDataInfo<ChatRecordsVo> list(ChatRecordsBo bo, PageQuery pageQuery) {
         return chatRecordsService.queryPageList(bo, pageQuery);
     }
+
+
+
 
     /**
      * 导出对话记录列表
@@ -88,6 +92,17 @@ public class ChatRecordsController extends BaseController {
     @PutMapping()
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ChatRecordsBo bo) {
         return toAjax(chatRecordsService.updateByBo(bo));
+    }
+
+    /**
+     * 导入对话到文档
+     */
+    @SaCheckPermission("app:records:edit")
+    @Log(title = "对话记录", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PostMapping("/importDoc")
+    public R<ChatRecordsVo> importDoc(@Validated(AddGroup.class) @RequestBody ImportDocDto dto) {
+        return R.ok(chatRecordsService.importDoc(dto));
     }
 
     /**

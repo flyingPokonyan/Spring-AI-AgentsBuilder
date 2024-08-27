@@ -60,7 +60,7 @@ public class ChatController {
     @PostMapping(value = "/simple",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<ChatMessageVo>> simpleChat(@RequestBody ChatMessageDto dto){
         return v2ChatService.simpleStreamChat(dto).map(res->  ServerSentEvent.<ChatMessageVo>builder().data(res)
-                        .event("message")
+//                        .event("message")
                 .build()) //发生异常时发送空对象
                 .onErrorResume(e -> Flux.empty());
     }
@@ -76,7 +76,7 @@ public class ChatController {
 
         return v2ChatService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
                         .data(res)
-                        .event("message")
+//                        .event("message")
                         .build()
                 )
                 //发生异常时发送空对象

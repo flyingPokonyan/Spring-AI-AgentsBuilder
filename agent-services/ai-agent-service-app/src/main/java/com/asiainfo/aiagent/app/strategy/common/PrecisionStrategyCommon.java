@@ -36,8 +36,12 @@ public abstract class PrecisionStrategyCommon extends BaseChatStrategy implement
     @Override
     @SneakyThrows
     public Flux<ChatMessageVo> streamChat(ChatMessageContext context) {
-        log.info("streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
+        log.info("精准模式 streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
 
+        // 问题优化
+        if (EnableStatus.ENABLE.getCode().equals(context.getApp().getQuestionOptimize())){
+            context.setOptimizedQuestion(questionOptimize(context.getQuestion()));
+        }
         OllamaOptions options = properties.getOptions();
         options.withTemperature(DEFAULT_TEMPERATURE);
 
@@ -71,7 +75,7 @@ public abstract class PrecisionStrategyCommon extends BaseChatStrategy implement
                 new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
                 );
 
-        return SearchRequest.query(context.getQuestion())
+        return SearchRequest.query(Optional.ofNullable(context.getOptimizedQuestion()).orElse(context.getQuestion()))
                 .withTopK(1)
                 .withSimilarityThreshold(Optional.ofNullable(context.getApp().getKnowledgeStoreSetting().getSimilarity()).orElse(DEFAULT_MAX_SCORE))
                 .withFilterExpression(exp)

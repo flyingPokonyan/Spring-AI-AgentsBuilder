@@ -80,6 +80,11 @@ public class AppVo extends BaseEntity implements Serializable {
     @ExcelProperty(value = "默认提示词模版")
     private String defaultPrompt;
 
+    /**
+     * 工作流版本
+     */
+    private String workflowVersion;
+
 
     private App.ModelSetting modelSetting;
 

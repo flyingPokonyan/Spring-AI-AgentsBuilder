@@ -77,4 +77,15 @@ public class ChatMemoryAdvisor extends MessageChatMemoryAdvisor {
             this.getChatMemoryStore().add(this.doGetConversationId(context), assistantMessages);
         });
     }
+
+
+    public ChatResponse adviseResponse(ChatResponse chatResponse, Map<String, Object> context) {
+
+        List<Message> assistantMessages = chatResponse.getResults().stream().map(g -> (Message) g.getOutput()).toList();
+
+        this.getChatMemoryStore().add(this.doGetConversationId(context), assistantMessages);
+
+        chatResponse.getMetadata().putAll(context);
+        return chatResponse;
+    }
 }

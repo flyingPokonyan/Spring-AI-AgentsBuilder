@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.Map;
 
 /**
  * 应用对象 app_app
@@ -69,6 +70,11 @@ public class App extends BaseEntity {
      */
     private String defaultPrompt;
 
+    /**
+     * 工作流版本
+     */
+    private String workflowVersion;
+
 
     @TableField(value = "model_setting",
             typeHandler = FastjsonTypeHandler.class)
@@ -77,6 +83,7 @@ public class App extends BaseEntity {
     @TableField(value = "knowledge_store_setting",
             typeHandler = FastjsonTypeHandler.class)
     private KnowledgeStoreSetting knowledgeStoreSetting;
+
 
 
     @Data

@@ -29,13 +29,13 @@ public class ChatRecordsBo extends BaseEntity {
     /**
      * 问题
      */
-    @NotBlank(message = "问题不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "问题不能为空", groups = { AddGroup.class })
     private String question;
 
     /**
      * 媒体内容如图片链接、语音链接
      */
-    @NotBlank(message = "媒体内容如图片链接、语音链接不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "媒体内容如图片链接、语音链接不能为空", groups = { AddGroup.class })
     private String medias;
     /**
      * 回答
@@ -56,7 +56,7 @@ public class ChatRecordsBo extends BaseEntity {
     /**
      * 回话id
      */
-    @NotBlank(message = "回话id不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "回话id不能为空", groups = { AddGroup.class})
     private String sessionId;
 
 
@@ -84,5 +84,16 @@ public class ChatRecordsBo extends BaseEntity {
      * 提示词
      */
     private String prompt;
+
+
+    /**
+     * 是否已经导入过文档，1：是，-1：否
+     */
+    private Integer imported;
+
+    /**
+     * 优化后的问题
+     */
+    private String optimizedQuestion;
 
 }

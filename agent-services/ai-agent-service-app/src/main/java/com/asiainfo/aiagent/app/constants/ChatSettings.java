@@ -16,6 +16,9 @@ public class ChatSettings {
     public static final String QUESTION = "question";
 
 
+    public static final String OPTIMIZED_QUESTION = "optimized_question";
+
+
 
 
     public static final String SPEND_TIME = "start_time";

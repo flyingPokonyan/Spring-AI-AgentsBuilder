@@ -1,15 +1,13 @@
 package com.asiainfo.aiagent.app.strategy.common;
 
-import com.asiainfo.aiagent.app.advisor.QAAdvisor;
 import com.asiainfo.aiagent.app.advisor.SummaryAdvisor;
+import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.strategy.AppChatStrategy;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
-import com.asiainfo.aiagent.knowledge.enums.DocType;
-import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
 import org.springframework.ai.chat.client.ChatClient;
@@ -25,7 +23,6 @@ import java.util.stream.Collectors;
 
 import static com.asiainfo.aiagent.app.constants.PromptPart.DOC_PART;
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
-import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.EQ;
 
 @Slf4j
 public abstract class SummaryStrategyCommon extends BaseChatStrategy implements AppChatStrategy {
@@ -37,10 +34,15 @@ public abstract class SummaryStrategyCommon extends BaseChatStrategy implements 
 
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessageContext context) {
-        log.info("streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
+        log.info("总结模式 streamChat => app: {} => konwledgeId: {}", context.getApp().getName(), context.getKnowledgeIds());
 
+        // 问题优化
+        if (EnableStatus.ENABLE.getCode().equals(context.getApp().getQuestionOptimize())){
+            context.setOptimizedQuestion(questionOptimize(context.getQuestion()));
+        }
         OllamaOptions options = properties.getOptions();
-        options.withTemperature(context.getApp().getModelSetting().getTemperature());
+        App.ModelSetting modelSetting = context.getApp().getModelSetting();
+        options.withTemperature(modelSetting==null?DEFAULT_TEMPERATURE:modelSetting.getTemperature());
 
         // 调用大模型生成回答
         return baseStreamResponse(getChatRequest(context).options(options)
@@ -61,17 +63,16 @@ public abstract class SummaryStrategyCommon extends BaseChatStrategy implements 
      * @param context context
      * @return {@link SearchRequest}
      */
-    private SearchRequest buildSearchRequest(ChatMessageContext context) {
+    protected SearchRequest buildSearchRequest(ChatMessageContext context) {
         List<String> knowledgeIds = context.getKnowledgeIds().stream().map(String::valueOf).collect(Collectors.toList());
         // 过滤指定知识库id下的所有被启用的文本块
-        System.out.println("knowledgeIds："+knowledgeIds);
         var exp = new Filter.Expression(
                 AND,
-                new Filter.Expression(AND, new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(knowledgeIds)), new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_TYPE), new Filter.Value(SplitType.CUSTOMIZE.getDocType()))),
+                new Filter.Expression(IN, new Filter.Key(DocMetaData.METADATA_KNOWLEDGE_ID), new Filter.Value(knowledgeIds)),
                 new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ENABLE), new Filter.Value(EnableStatus.ENABLE.getCode()))
         );
 
-        return SearchRequest.query(context.getQuestion())
+        return SearchRequest.query(Optional.ofNullable(context.getOptimizedQuestion()).orElse(context.getQuestion()))
                 .withTopK(context.getApp().getKnowledgeStoreSetting().getTopN())
                 .withSimilarityThreshold(Optional.ofNullable(context.getApp().getKnowledgeStoreSetting().getSimilarity()).orElse(DEFAULT_MAX_SCORE))
                 .withFilterExpression(exp);

@@ -27,8 +27,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION;
-import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
+import static com.asiainfo.aiagent.app.constants.ChatSettings.*;
 import static com.asiainfo.aiagent.app.enums.MessageEnum.toSpringMessageType;
 import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
 import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
@@ -65,10 +64,11 @@ public class AiMessageChatMemory implements ChatMemory {
 
     private void saveMessage(String conversationId ,Message aiMessage, Message userMsg){
         log.info("持久化对话与文档关联");
-
+        String question = (String) userMsg.getMetadata().get(QUESTION);
         ChatRecords chatRecords = ChatRecords.builder()
                 .id((Long) userMsg.getMetadata().get(QUESTION_ANSWER_ID))
-                .question((String) userMsg.getMetadata().get(QUESTION))
+                .question(question)
+                .optimizedQuestion(Optional.ofNullable((String) userMsg.getMetadata().get(OPTIMIZED_QUESTION)).orElse(question))
                 .prompt(userMsg.getContent())
                 .qCategoryId((Long) userMsg.getMetadata().get(ChatSettings.QUESTION_CATEGORY_ID))
                 .answer(aiMessage.getContent())

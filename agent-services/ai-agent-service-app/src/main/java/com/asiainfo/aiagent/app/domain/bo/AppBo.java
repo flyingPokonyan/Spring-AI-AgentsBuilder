@@ -87,6 +87,12 @@ public class AppBo extends BaseEntity {
 
 
     /**
+     * 工作流版本
+     */
+    private String workflowVersion;
+
+
+    /**
      * 知识库id列表
      */
     private List<Long> knowledgeIds;

@@ -8,9 +8,13 @@ import com.asiainfo.aiagent.app.strategy.common.SummaryStrategyCommon;
 import org.springframework.ai.autoconfigure.ollama.OllamaChatProperties;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 import static com.asiainfo.aiagent.app.constants.PromptPart.QUESTION;
 
+@Component
 public class SummaryQaStrategyImpl extends SummaryStrategyCommon {
 
     public SummaryQaStrategyImpl(ChatClient chatClient, VectorStore vectorStore, OllamaChatProperties properties, AiMessageChatMemory chatMemory) {
@@ -26,7 +30,7 @@ public class SummaryQaStrategyImpl extends SummaryStrategyCommon {
     protected ChatClient.ChatClientRequest getChatRequest(ChatMessageContext context) {
         return chatClient.prompt()
                 .user(user->{
-                    user.text(context.getPromptTemplate() + PromptPart.Q_PART.replace(QUESTION,context.getQuestion()));
+                    user.text(context.getPromptTemplate() + PromptPart.Q_PART.replace(QUESTION, Optional.ofNullable(context.getOptimizedQuestion()).orElse(context.getQuestion())));
                 });
     }
 }

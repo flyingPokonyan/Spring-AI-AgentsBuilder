@@ -28,6 +28,8 @@ public class ChatMessageContext {
 
     private String question;
 
+    private String optimizedQuestion;
+
     private App app;
 
     private List<Long> knowledgeIds;

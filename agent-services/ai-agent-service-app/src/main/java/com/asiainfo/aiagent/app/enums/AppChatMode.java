@@ -30,7 +30,14 @@ public enum AppChatMode {
     /**
      * 一个问题对饮多个文档
      */
-    SUMMARY_QA("summary_qa", "总结模式");
+    SUMMARY_QA("summary_qa", "总结模式"),
+
+    /**
+     * SQL问答
+     */
+    TEXT2SQL_QA("text2sql_qa", "SQL问答模式")
+
+    ;
 
     private String key;
 

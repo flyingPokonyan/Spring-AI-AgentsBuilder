@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.service;
 
 import com.asiainfo.aiagent.app.domain.ChatRecords;
+import com.asiainfo.aiagent.app.domain.dto.ImportDocDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatRecordsVo;
 import com.asiainfo.aiagent.app.domain.bo.ChatRecordsBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -53,4 +54,6 @@ public interface IChatRecordsService extends IService<ChatRecords> {
     Boolean deleteBySessionIds(Collection<Long> sessionIds);
 
     List<ChatRecords> getBySessionIds(Collection<Long> sessionIds);
+
+    ChatRecordsVo importDoc(ImportDocDto dto);
 }

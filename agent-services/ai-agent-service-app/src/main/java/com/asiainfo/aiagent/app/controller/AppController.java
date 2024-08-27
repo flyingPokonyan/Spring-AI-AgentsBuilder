@@ -39,6 +39,7 @@ public class AppController extends BaseController {
     private final IAppService appService;
 
 
+
     /**
      * 命中测试
      *

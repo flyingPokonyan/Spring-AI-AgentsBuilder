@@ -18,4 +18,8 @@ public class ChatMessageDto {
 
     private String sessionType;
 
+    private Integer appType;
+
+    private String sessionName;
+
 }

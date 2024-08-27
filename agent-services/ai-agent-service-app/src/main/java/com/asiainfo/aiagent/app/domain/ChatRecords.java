@@ -86,4 +86,16 @@ public class ChatRecords extends BaseEntity {
     private String prompt;
 
 
+    /**
+     * 是否已经导入过文档，1：是，-1：否
+     */
+    private Integer imported;
+
+
+    /**
+     * 优化后的问题
+     */
+    private String optimizedQuestion;
+
+
 }

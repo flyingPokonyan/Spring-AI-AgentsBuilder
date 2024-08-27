@@ -41,11 +41,11 @@
             <version>${revision}</version>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>com.asiainfo</groupId>-->
-<!--            <artifactId>ai-agent-service-components</artifactId>-->
-<!--            <version>${revision}</version>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>com.asiainfo</groupId>
+            <artifactId>ai-agent-service-components</artifactId>
+            <version>${revision}</version>
+        </dependency>
 
     </dependencies>
 

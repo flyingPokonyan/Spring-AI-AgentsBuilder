@@ -4,26 +4,33 @@ package com.asiainfo.aiagent.app.service.impl;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
+import com.alibaba.fastjson2.JSON;
 import com.asiainfo.aiagent.app.constants.ChatSettings;
 import com.asiainfo.aiagent.app.constants.PromptPart;
-import com.asiainfo.aiagent.app.domain.App;
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
-import com.asiainfo.aiagent.app.domain.ChatSession;
-import com.asiainfo.aiagent.app.domain.QuestionCategory;
+import com.asiainfo.aiagent.app.domain.*;
+import com.asiainfo.aiagent.app.domain.context.*;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.enums.AppChatMode;
+import com.asiainfo.aiagent.app.enums.AppType;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
 import com.asiainfo.aiagent.app.service.ChatService;
 import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
 import com.asiainfo.aiagent.app.service.IAppService;
 import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
+import com.asiainfo.aiagent.app.workflow.ChainResult;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
+import com.asiainfo.aiagent.app.workflow.WorkflowExecutor;
+import com.asiainfo.aiagent.app.workflow.chain.Chain;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.StreamException;
+import com.asiainfo.aiagent.app.service.IWorkflowService;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.yomahub.liteflow.flow.LiteflowResponse;
+import com.yomahub.liteflow.flow.entity.CmpStep;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -31,11 +38,13 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
@@ -57,20 +66,22 @@ public class ChatServiceImpl implements ChatService {
 
     private final IAppKnowledgeService appKnowledgeService;
 
-    private final String questionOptimizePrompt = """
-            你是一个问题优化助手，你可以将用户的问题针对指定领域进行优化。
-            你需要遵循以下要求：
-            - 优化后的问题尽量简练，不要篡改原问题语义
-            - 你只需回答优化后的问题，不需要解释，不需要出现除了问题内容以外的字样
-            """;
+    private final IWorkflowService workflowService;
 
-    private static String classifyQuestionPrompt = "你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。\n" +
-            "你需要将用户的问题按照给定的已知分类列表进行分类，并按如下要求执行。\n" +
-            "要求：\n" +
-            "1.如果没有匹配到相关的分类只需回答'未知分类'\n" +
-            "2.你只需回答给定已知分类的名称即可，不需要回答其他任何信息\n" +
-            "3、回答结果必须和给定分类名称全字严格匹配\n" +
-            "已知分类列表：\n";
+    private final WorkflowExecutor workflowExecutor;
+
+
+
+
+    private static String classifyQuestionPrompt = """
+            你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。
+            你需要将用户的问题按照给定的已知分类列表进行分类，并按如下要求执行。
+            要求：
+            1.如果没有匹配到相关的分类只需回答'未知分类'
+            2.你只需回答给定已知分类的名称即可，不需要回答其他任何信息
+            3.回答结果必须和给定分类名称全字严格匹配
+            已知分类列表：
+            """;
 
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
@@ -83,6 +94,43 @@ public class ChatServiceImpl implements ChatService {
         }
 
         dto.setAppId(app.getId());
+
+        if (AppType.WORKFLOW.getCode().equals(app.getType())){
+            return workflowChat(dto, app);
+        }
+
+        return commonChat(dto, app);
+    }
+
+    private Flux<ChatMessageVo> workflowChat(ChatMessageDto dto, App app) {
+        Workflow workflow = workflowService.getByApp(app.getId(), app.getWorkflowVersion());
+
+        Long recordId = IdWorker.getId();
+
+        ChainResult chainResult = workflowExecutor.execute(Map.of("question", dto.getQuestion(),
+                "session_id", dto.getSessionId(),
+                "record_id",recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
+
+
+        return chainResult.getAnswer().map(answer ->
+                ChatMessageVo.builder()
+                        .sessionId(dto.getSessionId().toString())
+                        .content(answer)
+                        .id(recordId.toString())
+                        .isEnd(false)
+                        .build()
+        ).concatWith(Flux.just(ChatMessageVo.builder()
+                .content("")
+                .sessionId(dto.getSessionId().toString())
+                .id(recordId.toString())
+                .isEnd(true)
+                .build()));
+    }
+
+
+    private Flux<ChatMessageVo> commonChat(ChatMessageDto dto, App app) {
+        long chatId = IdWorker.getId();
+
         App.KnowledgeStoreSetting knowledgeStoreSetting = app.getKnowledgeStoreSetting();
 
         // 获取当前应用所有问题分类
@@ -92,14 +140,14 @@ public class ChatServiceImpl implements ChatService {
             log.error("当前应用未关联问题分类，请先添加问题分类");
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
 
-                return Flux.just(ChatMessageVo.builder().isEnd(true).content("当前应用暂无关联问题分类，请先添加问题分类").build());
+                return Flux.just(ChatMessageVo.builder()
+                        .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue())
+                        .sessionId(dto.getSessionId().toString())
+                        .isEnd(true).build());
             }
             dto.setPrompt(app.getDefaultPrompt());
         }
-        // 问题优化
-        if (EnableStatus.ENABLE.getCode().equals(app.getQuestionOptimize())){
-            dto.setQuestion(questionOptimize(dto.getQuestion()));
-        }
+
 
         // 调用大模型进行问题归类
         QuestionCategory category = null;
@@ -112,6 +160,7 @@ public class ChatServiceImpl implements ChatService {
                     // todo 引导用户提问
                     return Flux.just(ChatMessageVo.builder()
                             .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue())
+                            .sessionId(dto.getSessionId().toString())
                             .isEnd(true).build());
                 }
                 dto.setPrompt(app.getDefaultPrompt());
@@ -130,20 +179,29 @@ public class ChatServiceImpl implements ChatService {
             log.error("应用: {} 未关联知识库", dto.getAppId());
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                 // todo 跳过RAG直接提问大模型 OR 提示用户添加知识库
-                return Flux.just(ChatMessageVo.builder().content("应用未关联知识库，请先添加知识库")
+                return Flux.just(ChatMessageVo.builder()
+                        .content("应用未关联知识库，请先添加知识库")
+                        .sessionId(dto.getSessionId().toString())
                         .isEnd(true).build());
             }
         }
-        String strategy = category == null ? AppChatMode.NONE.name() : category.getChatModel();
+        String strategy = category == null ? AppChatMode.NONE.getKey() : category.getChatModel();
+
+        if ((category==null && app.getName().toUpperCase().contains("SQL")) || (category != null && AppChatMode.SUMMARY_QA.getKey().equals(category.getChatModel()) && app.getName().toUpperCase().contains("SQL"))){
+            // text2sql场景
+            strategy = AppChatMode.TEXT2SQL_QA.getKey();
+        }
+
 
         // 执行对应模式策略
 
+        String finalStrategy = strategy;
         return appChatContext.getService(strategy,
-                        () -> new StreamException("暂不支持" + strategy + "聊天模式"))
+                        () -> new StreamException("暂不支持" + finalStrategy + "聊天模式"))
                 .streamChat(ChatMessageContext.builder()
                         .promptTemplate(dto.getPrompt())
                         .category(category)
-                        .chatId(IdWorker.getId())
+                        .chatId(chatId)
                         .sessionId(dto.getSessionId().toString())
                         .question(dto.getQuestion())
                         .knowledgeIds(knowledgeIds)
@@ -152,26 +210,21 @@ public class ChatServiceImpl implements ChatService {
     }
 
 
-
     @Override
     public String chatOpen(ChatMessageDto dto) {
+        Assert.notNull(dto.getAppId(), "应用id不能为空");
+
         App app = appService.getById(dto.getAppId());
         Assert.notNull(app, "应用不存在");
         ChatSession chatSession = new ChatSession();
         chatSession.setAppId(app.getId());
-        chatSession.setName(DateUtil.now() + "会话");
+        chatSession.setName(StringUtils.hasText(dto.getSessionName())?dto.getSessionName():DateUtil.now() + "会话");
         chatSession.setType(dto.getSessionType());
         chatSessionMapper.insert(chatSession);
         return chatSession.getId().toString();
     }
 
-    private String questionOptimize(String question) {
-        String resQuestion = chatClient.prompt()
-                .user(questionOptimizePrompt + PromptPart.Q_PART.replace(PromptPart.QUESTION, question))
-                .call().content();
-        log.info("优化后问题：{}", resQuestion);
-        return resQuestion;
-    }
+
 
     private QuestionCategory classifyQuestion(List<QuestionCategory> categoryList, String question) {
         String categoryNameList = "- " + categoryList.stream().map(QuestionCategory::getName).collect(joining("\n- "));
@@ -207,7 +260,6 @@ public class ChatServiceImpl implements ChatService {
         return chatClient.prompt()
                 .system(prompt.getContents())
                 .stream().content()
-
                 .map(answer -> ChatMessageVo.builder()
                         .content(answer).build())
                 .concatWith(Flux.just(ChatMessageVo.builder()

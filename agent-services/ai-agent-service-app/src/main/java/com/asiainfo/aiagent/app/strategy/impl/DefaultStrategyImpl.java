@@ -10,6 +10,8 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 import static com.asiainfo.aiagent.app.constants.PromptPart.QUESTION;
 
 @Component
@@ -28,7 +30,7 @@ public class DefaultStrategyImpl extends SummaryQaStrategyImpl {
     protected ChatClient.ChatClientRequest getChatRequest(ChatMessageContext context) {
         return chatClient.prompt()
                 .user(user->{
-                    user.text(context.getPromptTemplate() + PromptPart.Q_PART.replace(QUESTION,context.getQuestion()));
+                    user.text(context.getPromptTemplate() + PromptPart.Q_PART.replace(QUESTION, Optional.ofNullable(context.getOptimizedQuestion()).orElse(context.getQuestion())));
                 });
     }
 }

@@ -7,10 +7,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="getVoPage" resultType="com.asiainfo.aiagent.app.domain.vo.ChatSessionVo">
         select
             acs.*,
-            (select count(id) from app_chat_records where session_id = acs.id) as chat_record_count,
-            (select count(id) from app_chat_records where session_id = acs.id and useful = 1) as star_num,
-            (select count(id) from app_chat_records where session_id = acs.id and useful = -1) as trample_num,
-            (select count(id) from app_chat_records where session_id = acs.id and status = -1) as un_resolve_count
+            (select count(*) from app_chat_records where session_id = acs.id) as chat_record_count,
+            (select count(*) from app_chat_records where session_id = acs.id and useful = 1) as star_num,
+            (select count(*) from app_chat_records where session_id = acs.id and useful = -1) as trample_num,
+            (select count(*) from app_chat_records where session_id = acs.id and status = -1) as un_resolve_count
         from app_chat_session acs
         ${ew.customSqlSegment}
     </select>

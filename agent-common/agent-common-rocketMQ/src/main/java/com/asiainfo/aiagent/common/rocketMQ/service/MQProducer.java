@@ -1,6 +1,8 @@
 package com.asiainfo.aiagent.common.rocketMQ.service;
 
+import com.alibaba.fastjson.JSON;
 import com.asiainfo.aiagent.common.rocketMQ.annotation.SecureInvoke;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.Message;
@@ -11,12 +13,14 @@ import org.springframework.messaging.support.MessageBuilder;
  * Author: Angus
  * Date: 2023-08-12
  */
+@Slf4j
 public class MQProducer {
 
     @Autowired
     private RocketMQTemplate rocketMQTemplate;
 
     public void sendMsg(String topic, Object body) {
+        log.info("===>发送消息：topic={}, body={}", topic, JSON.toJSONString(body));
         Message<Object> build = MessageBuilder.withPayload(body).build();
         rocketMQTemplate.send(topic, build);
     }
@@ -29,6 +33,7 @@ public class MQProducer {
      */
     @SecureInvoke
     public void sendSecureMsg(String topic, Object body, Object key) {
+        log.info("===>发送事务消息：topic={}, body={} key={}", topic, JSON.toJSONString(body),key);
         Message<Object> build = MessageBuilder
                 .withPayload(body)
                 .setHeader("KEYS", key)

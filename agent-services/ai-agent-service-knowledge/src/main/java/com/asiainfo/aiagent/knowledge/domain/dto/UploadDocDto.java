@@ -24,4 +24,6 @@ public class UploadDocDto {
 
     @NotNull(message = "knowledgeId 不能为空", groups = { AddGroup.class })
     private Long knowledgeId;
+
+    private Boolean segTitleAsQuestion;
 }

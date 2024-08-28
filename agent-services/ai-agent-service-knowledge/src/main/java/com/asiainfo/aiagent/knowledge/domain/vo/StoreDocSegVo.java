@@ -101,4 +101,9 @@ public class StoreDocSegVo extends BaseEntity implements Serializable {
      * 更新时间
      */
     private Date updateTime;
+
+    /**
+     * 设置分段标题为关联问题
+     */
+    private Boolean segTitleAsQuestion = false;
 }

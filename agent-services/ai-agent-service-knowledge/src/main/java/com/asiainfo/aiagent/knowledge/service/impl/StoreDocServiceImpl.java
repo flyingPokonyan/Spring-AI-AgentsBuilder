@@ -47,8 +47,6 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
     private final IStoreDocSegService storeDocSegService;
 
-    private final DocSplitContext docSplitContext;
-
 
     /**
      * 查询知识库文档
@@ -107,11 +105,15 @@ public class StoreDocServiceImpl implements IStoreDocService {
                 Long id = list.get(i).getId();
                 String docType = docList.get(i).getType();
                 Long knowledgeId = docList.get(i).getKnowledgeId();
+                Boolean segTitleAsQuestion = docList.get(i).getSegTitleAsQuestion();
                 docList.get(i).setId(id);
                 docList.get(i).getDocuments().forEach(seg->{
                     seg.setDocId(id);
                     seg.setDocType(docType);
                     seg.setKnowledgeId(knowledgeId);
+                    if (segTitleAsQuestion!=null && segTitleAsQuestion){
+                        seg.setSegTitleAsQuestion(true);
+                    }
                 });
 
                 segList.addAll(docList.get(i).getDocuments());
@@ -144,6 +146,10 @@ public class StoreDocServiceImpl implements IStoreDocService {
             item.setDocId(bo.getId());
             item.setDocType(bo.getType());
             item.setKnowledgeId(bo.getKnowledgeId());
+            if (bo.getSegTitleAsQuestion()!=null && bo.getSegTitleAsQuestion()){
+                item.setSegTitleAsQuestion(true);
+            }
+
         });
 
         return storeDocSegService.insertBatchByBo(bo.getDocuments());

@@ -16,11 +16,11 @@ import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
-import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
-import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
+import com.asiainfo.aiagent.knowledge.service.*;
 import com.asiainfo.aiagent.knowledge.strategy.DocSearchStrategy;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSearchContext;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -31,10 +31,10 @@ import com.asiainfo.aiagent.knowledge.domain.bo.StoreKnowledgeBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.domain.StoreKnowledge;
 import com.asiainfo.aiagent.knowledge.mapper.StoreKnowledgeMapper;
-import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import javax.print.Doc;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -61,6 +61,7 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
     private final DocSplitContext docSplitContext;
 
     private final DocSearchContext docSearchContext;
+    private final IStoreQuestionService questionService;
 
     /**
      * 查询知识库
@@ -116,6 +117,7 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         bo.getDocuments().forEach(doc -> {
             doc.setKnowledgeId(add.getId());
             doc.setType(bo.getDocType());
+            doc.setSegTitleAsQuestion(bo.getSegTitleAsQuestion());
         });
         // 添加文档与文档段
         storeDocService.insertBatchByBo(bo.getDocuments());
@@ -162,7 +164,8 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
         DocSearchStrategy strategy = docSearchContext.getService(dto.getSearchMode(), () -> new ServiceException("暂不支持此检索模式" + dto.getSearchMode()));
 
-        List<Document> documents = strategy.search(dto);
+
+        List<Document> documents = DocUtil.distinct(strategy.search(dto));
 
         Map<String, Float> segIdMap = documents.stream().collect(Collectors.toMap(k -> (String) k.getMetadata().get(DocMetaData.METADATA_SEGMENT_ID), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME)));
 
@@ -216,6 +219,9 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         if (CollectionUtils.isEmpty(ids)){
             return true;
         }
+        // 删除所有问题
+        questionService.deleteByKnowledgeIds(ids);
+
         // 删除文档和文档块
 
         storeDocService.deletByKnowledgeIds(ids);

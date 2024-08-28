@@ -58,9 +58,11 @@ public class CustomizeSplitImpl extends DocSplitCommon {
             storeDocSegVo.setBlockId(doc.getId());
             storeDocSegVo.setContent(doc.getContent());
             storeDocSegVo.setCharCount(Long.valueOf(doc.getContent().length()));
+            storeDocSegVo.setSegTitleAsQuestion((Boolean) doc.getMetadata().get(METADATA_TITLE_AS_Q));
             storeDocSegVo.setTitle((String) metadata.get(METADATA_TITLE));
             storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
             storeDocSegVo.setEnabled((Integer) doc.getMetadata().get(METADATA_ENABLE));
+
             return storeDocSegVo;
         }).collect(Collectors.toList());
         storeDocVo.setDocuments(segVoList);
@@ -95,6 +97,10 @@ public class CustomizeSplitImpl extends DocSplitCommon {
             Map<String, Object> metadata = document.getMetadata();
 
             metadata.put(METADATA_TYPE, type().getDocType());
+//            metadata.put(METADATA_TYPE, dto.getSegTitleAsQuestion() ? SplitType.DEFAULT_QA.getDocType() : type().getDocType());
+
+
+            metadata.put(METADATA_TITLE_AS_Q, dto.getSegTitleAsQuestion());
 
             metadata.put(METADATA_TITLE, Optional.ofNullable(metadata.get(SECTION_SUMMARY_METADATA_KEY)).orElse(getDefaultTitle(document.getContent())));
 

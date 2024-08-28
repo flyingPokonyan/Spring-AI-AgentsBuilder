@@ -60,4 +60,7 @@ public class StoreKnowledgeBo extends BaseEntity {
 
     private List<StoreDocBo> documents;
 
+
+    private Boolean segTitleAsQuestion = false;
+
 }

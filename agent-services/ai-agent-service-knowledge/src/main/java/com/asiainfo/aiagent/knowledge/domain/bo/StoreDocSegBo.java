@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.knowledge.domain.bo;
 
+import com.asiainfo.aiagent.common.web.enums.BusinessType;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
@@ -68,6 +69,8 @@ public class StoreDocSegBo extends BaseEntity {
 
     private Long knowledgeId;
 
+    private Boolean segTitleAsQuestion = false;
+
     /**
      * qa: 问答对
      * text：普通文本
@@ -75,4 +78,6 @@ public class StoreDocSegBo extends BaseEntity {
     private String docType;
 
     private Boolean insert;
+
+    private BusinessType optType;
 }

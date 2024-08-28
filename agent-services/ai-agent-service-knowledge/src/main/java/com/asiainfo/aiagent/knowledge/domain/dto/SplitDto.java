@@ -39,7 +39,7 @@ public class SplitDto {
     /**
      * 设置分段标题为关联问题
      */
-    private boolean segTitleAsQuestion;
+    private Boolean segTitleAsQuestion = false;
 
     /**
      * 是否自动清洗

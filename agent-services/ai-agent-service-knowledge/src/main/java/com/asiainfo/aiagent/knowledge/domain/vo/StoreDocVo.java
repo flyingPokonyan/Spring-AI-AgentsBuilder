@@ -82,4 +82,6 @@ public class StoreDocVo extends BaseEntity implements Serializable {
     private Long knowledgeId;
 
     private List<StoreDocSegVo> documents;
+
+
 }

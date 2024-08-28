@@ -63,6 +63,8 @@ public class StoreDocBo extends BaseEntity {
     @NotNull(message = "知识库id不能为空", groups = { AddGroup.class })
     private Long knowledgeId;
 
+    private Boolean segTitleAsQuestion = false;
+
 
     /**
      * qa: 问答对

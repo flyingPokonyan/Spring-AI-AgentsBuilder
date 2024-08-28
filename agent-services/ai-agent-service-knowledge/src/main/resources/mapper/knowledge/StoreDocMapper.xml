@@ -6,7 +6,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <select id="selectDocVoPage" resultType="com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo">
         select d.* ,
-               (select count(id) from store_doc_seg where doc_id = d.id) as seg_count,
+               (select count(*) from store_doc_seg where doc_id = d.id) as seg_count,
                 (select sum(char_count) from store_doc_seg where doc_id = d.id) as char_count
         from store_doc d
             ${ew.customSqlSegment}

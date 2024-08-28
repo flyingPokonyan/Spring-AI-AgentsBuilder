@@ -9,14 +9,20 @@ import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.rocketMQ.config.RocketMQConstants;
 import com.asiainfo.aiagent.common.rocketMQ.service.MQProducer;
+import com.asiainfo.aiagent.common.web.enums.BusinessType;
+import com.asiainfo.aiagent.knowledge.domain.BizDocument;
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.domain.StoreSegQuestion;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreSegQuestionBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
+import com.asiainfo.aiagent.knowledge.service.IStoreSegQuestionService;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -44,11 +50,11 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
     private final StoreDocSegMapper baseMapper;
 
-    private final VectorStore vectorStore;
-
     private final StoreDocMapper storeDocMapper;
 
     private final MQProducer mqProducer;
+
+    private final IStoreSegQuestionService segQuestionService;
 
     /**
      * 查询文档片段
@@ -96,13 +102,14 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
         segBoList.forEach(seg -> {
             seg.setId(IdWorker.getId());
             seg.setBlockId(UUID.randomUUID().toString());
-            seg.setInsert(true);
+            seg.setOptType(BusinessType.INSERT);
         });
 
         // 存储到向量库
-        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, segBoList,UUID.randomUUID().toString());
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, DocUtil.segToBizDocuments(segBoList),UUID.randomUUID().toString(),true);
 
 
+        addQuestion(segBoList);
         List<StoreDocSeg> segList = segBoList.stream()
                 .map(bo -> {
                     StoreDocSeg docSeg = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -150,7 +157,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
         bo.setBlockId(UUID.randomUUID().toString());
 
         bo.setKnowledgeId(storeDoc.getKnowledgeId());
-        bo.setInsert(true);
+        bo.setOptType(BusinessType.INSERT);
         Assert.notEmpty(bo.getDocType(), "文档类型不能为空");
 
         StoreDocSeg add = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -165,11 +172,39 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
         if (flag) {
             bo.setId(add.getId());
         }
+        List<StoreDocSegBo> docSegBoList = List.of(bo);
+        addQuestion(docSegBoList);
 
-        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(bo),UUID.randomUUID().toString());
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, DocUtil.segToBizDocuments(docSegBoList),UUID.randomUUID().toString(),true);
 
 
         return flag;
+    }
+
+    private void addQuestion(List<StoreDocSegBo> segList) {
+
+        List<StoreSegQuestionBo> segQuestionBos = new ArrayList<>();
+
+        for (StoreDocSegBo docSegBo : segList) {
+            if (SplitType.DEFAULT_QA.getDocType().equals(docSegBo.getDocType()) || docSegBo.getSegTitleAsQuestion()){
+                StoreSegQuestionBo segQuestionBo = new StoreSegQuestionBo();
+                segQuestionBo.setDocId(docSegBo.getDocId());
+                segQuestionBo.setKnowledgeId(docSegBo.getKnowledgeId());
+                segQuestionBo.setSegId(docSegBo.getId());
+                segQuestionBo.setQuestion(docSegBo.getTitle());
+                segQuestionBo.setQuestionId(IdWorker.getId());
+                segQuestionBo.setOptType(BusinessType.INSERT);
+                segQuestionBos.add(segQuestionBo);
+
+                docSegBo.setDocType(SplitType.CUSTOMIZE.getDocType());
+            }
+        }
+
+        if (!CollectionUtils.isEmpty(segQuestionBos)){
+            // QA问答对标题添加问题
+            segQuestionService.addSegAndQuestion(segQuestionBos);
+        }
+
     }
 
     /**
@@ -194,7 +229,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
         bo.setEnabled(Optional.ofNullable(bo.getEnabled()).orElse(docSeg.getEnabled()));
 
-        bo.setInsert(false);
+        bo.setOptType(BusinessType.UPDATE);
         // 更新向量库文档
         if (!docSeg.getContent().equals(bo.getContent())) {
 
@@ -204,7 +239,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
                 bo.setContent(docSeg.getContent());
             }
 
-            mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(bo),UUID.randomUUID().toString());
+            mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, DocUtil.segToBizDocuments(List.of(bo)),UUID.randomUUID().toString(),true);
         }
 
         StoreDocSeg update = MapstructUtils.convert(bo, StoreDocSeg.class);
@@ -223,6 +258,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
      * 批量删除文档片段
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
@@ -230,29 +266,48 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
         if (CollectionUtils.isEmpty(ids)) {
             return true;
         }
-        List<String> blockIds = baseMapper.selectBatchIds(ids).stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
 
-        vectorStore.delete(blockIds).orElseThrow(() -> new ServiceException("删除向量信息失败"));
+        // 删除问题关联
+        segQuestionService.deleteBySegIds(ids);
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, getDeleteDocument(baseMapper.selectBatchIds(ids)), UUID.randomUUID().toString(),true);
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
     @Override
-    public Boolean deleteByDocId(Collection<Long> ids) {
-        List<StoreDocSeg> docSegList = getByDocIds(ids);
+    @Transactional
+    public Boolean deleteByDocId(Collection<Long> docIds) {
+        List<StoreDocSeg> docSegList = getByDocIds(docIds);
 
         if (CollectionUtils.isEmpty(docSegList)) {
             return true;
         }
 
-        List<String> blockIds = docSegList.stream().map(StoreDocSeg::getBlockId).collect(Collectors.toList());
+        // 删除问题关联
+        segQuestionService.deleteBySegIds(docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList()));
 
-        vectorStore.delete(blockIds);
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, getDeleteDocument(docSegList), UUID.randomUUID().toString(),true);
+
 
         List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
 
         baseMapper.deleteBatchIds(segIds);
         return true;
+    }
+
+    private List<BizDocument> getDeleteDocument(List<StoreDocSeg> docSegList) {
+        return docSegList.stream().map(item->{
+            BizDocument bizDocument = new BizDocument();
+            bizDocument.setId(item.getId());
+            bizDocument.setDocumentId(item.getId().toString());
+            bizDocument.setDocType(SplitType.CUSTOMIZE.getDocType());
+            bizDocument.setKnowledgeId(item.getKnowledgeId());
+            bizDocument.setContent(item.getContent());
+            bizDocument.setOptType(BusinessType.DELETE);
+            return bizDocument;
+        }).collect(Collectors.toList());
     }
 
     @Override

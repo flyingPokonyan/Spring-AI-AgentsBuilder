@@ -1,11 +1,10 @@
 package com.asiainfo.aiagent.knowledge.service;
 
-import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
+import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
+import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.dto.SplitDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocVo;
-import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
-import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
-import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collection;

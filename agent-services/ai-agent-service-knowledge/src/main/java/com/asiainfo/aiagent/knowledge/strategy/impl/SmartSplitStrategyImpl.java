@@ -64,6 +64,7 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
             storeDocSegVo.setCharCount((long) doc.getContent().length());
             String title = (String) metadata.get(METADATA_TITLE);
             storeDocSegVo.setTitle(title);
+            storeDocSegVo.setSegTitleAsQuestion((Boolean) doc.getMetadata().get(METADATA_TITLE_AS_Q));
             storeDocSegVo.setDocType((String) doc.getMetadata().get(METADATA_TYPE));
             storeDocSegVo.setEnabled((Integer) doc.getMetadata().get(METADATA_ENABLE));
             return storeDocSegVo;
@@ -102,6 +103,7 @@ public class SmartSplitStrategyImpl extends DocSplitCommon {
             String title = getTitle(document.getContent());
             metadata.put(METADATA_TYPE, type().getDocType());
             metadata.put(METADATA_TITLE, title);
+            metadata.put(METADATA_TITLE_AS_Q, dto.getSegTitleAsQuestion());
             metadata.put(METADATA_CONTENT, document.getContent());
             return document;
 //            return new Document(title, metadata);

@@ -6,8 +6,8 @@
 
     <select id="selectKonwledgeVoPage" resultType="com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo">
         select k.*,
-               (select count(id) from store_doc where knowledge_id = k.id)         as doc_count,
-               (select count(id) from app_app_knowledge where knowledge_id = k.id) as app_count,
+               (select count(*) from store_doc where knowledge_id = k.id)         as doc_count,
+               (select count(*) from app_app_knowledge where knowledge_id = k.id) as app_count,
                (select sum(char_count) from store_doc_seg where knowledge_id = k.id)     as char_count
         from store_knowledge k
             ${ew.customSqlSegment}

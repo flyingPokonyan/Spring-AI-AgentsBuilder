@@ -112,6 +112,7 @@ public class StoreDocController extends BaseController {
         dto.getDocuments().forEach(doc->{
             doc.setType(dto.getDocType());
             doc.setKnowledgeId(dto.getKnowledgeId());
+            doc.setSegTitleAsQuestion(dto.getSegTitleAsQuestion());
         });
         return toAjax(storeDocService.insertBatchByBo(dto.getDocuments()));
     }

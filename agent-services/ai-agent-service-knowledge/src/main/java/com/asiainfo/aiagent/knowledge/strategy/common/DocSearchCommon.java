@@ -11,6 +11,7 @@ public abstract class DocSearchCommon implements DocSearchStrategy {
 
     @Override
     public List<Document> search(SearchDto dto) {
+        // 召回文档
         return null;
     }
 }

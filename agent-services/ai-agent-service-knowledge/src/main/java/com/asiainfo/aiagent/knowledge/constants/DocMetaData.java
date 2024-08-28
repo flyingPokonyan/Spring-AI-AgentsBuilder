@@ -14,7 +14,12 @@ public class DocMetaData {
 
     public static final String METADATA_KNOWLEDGE_ID = "knowledge_id";
 
+
+    public static final String METADATA_QUESTION_ID = "question_id";
+
     public static final String METADATA_TYPE = "type";
+
+    public static final String METADATA_TITLE_AS_Q = "title_as_question";
 
     public static final String METADATA_CONTENT = "content";
 

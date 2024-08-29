@@ -32,12 +32,17 @@ public class MQProducer {
      * @param body
      */
     @SecureInvoke
-    public void sendSecureMsg(String topic, Object body, Object key) {
+    public void sendSecureMsg(String topic, Object body, Object key,Boolean orderly) {
         log.info("===>发送事务消息：topic={}, body={} key={}", topic, JSON.toJSONString(body),key);
         Message<Object> build = MessageBuilder
                 .withPayload(body)
                 .setHeader("KEYS", key)
                 .build();
-        rocketMQTemplate.send(topic, build);
+
+        if (orderly){
+            rocketMQTemplate.syncSendOrderly(topic, build, topic);
+        }else {
+            rocketMQTemplate.send(topic, build);
+        }
     }
 }

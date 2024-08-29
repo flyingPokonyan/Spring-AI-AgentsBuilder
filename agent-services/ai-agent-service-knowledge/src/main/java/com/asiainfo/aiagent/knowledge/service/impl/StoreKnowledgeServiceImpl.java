@@ -8,6 +8,8 @@ import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
+import com.asiainfo.aiagent.common.rocketMQ.config.RocketMQConstants;
+import com.asiainfo.aiagent.common.rocketMQ.service.MQProducer;
 import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocBo;
 import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
@@ -61,6 +63,9 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
     private final DocSplitContext docSplitContext;
 
     private final DocSearchContext docSearchContext;
+
+    private final MQProducer mpProducer;
+
     private final IStoreQuestionService questionService;
 
     /**
@@ -219,13 +224,17 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         if (CollectionUtils.isEmpty(ids)){
             return true;
         }
+        mpProducer.sendSecureMsg(RocketMQConstants.APP_KNOWLEDGE_REL_TOPIC, ids,UUID.randomUUID(),false);
+
         // 删除所有问题
         questionService.deleteByKnowledgeIds(ids);
 
         // 删除文档和文档块
 
         storeDocService.deletByKnowledgeIds(ids);
+
         baseMapper.deleteBatchIds(ids);
+
         return true;
     }
 

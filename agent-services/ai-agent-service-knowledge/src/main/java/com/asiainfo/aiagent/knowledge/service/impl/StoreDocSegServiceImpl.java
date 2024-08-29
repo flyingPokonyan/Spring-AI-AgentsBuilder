@@ -272,6 +272,8 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
         mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, getDeleteDocument(baseMapper.selectBatchIds(ids)), UUID.randomUUID().toString(),true);
 
+        mqProducer.sendSecureMsg(RocketMQConstants.CHAT_RECORD_DOC_REL_TOPIC, ids,UUID.randomUUID(),false);
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -292,6 +294,8 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
 
         List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
+
+        mqProducer.sendSecureMsg(RocketMQConstants.CHAT_RECORD_DOC_REL_TOPIC, segIds,UUID.randomUUID(),false);
 
         baseMapper.deleteBatchIds(segIds);
         return true;

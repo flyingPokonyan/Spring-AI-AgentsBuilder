@@ -16,8 +16,6 @@ import java.util.List;
 import java.util.Map;
 
 import static com.asiainfo.aiagent.app.constants.ChatSettings.MEMORY_HISTORY;
-import static com.asiainfo.aiagent.app.constants.ChatSettings.QUESTION_ANSWER_ID;
-import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
 
 @Slf4j
 public class ChatMemoryAdvisor extends MessageChatMemoryAdvisor {

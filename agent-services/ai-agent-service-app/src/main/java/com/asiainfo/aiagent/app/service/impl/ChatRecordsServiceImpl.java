@@ -251,7 +251,8 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
                 .id(dto.getRecordId())
                 .imported(EnableStatus.ENABLE.getCode()).build());
 
-        dto.setContent(dto.getTitle()+System.lineSeparator()+dto.getContent());
+        dto.setContent(dto.getQuestion()+System.lineSeparator()+dto.getContent());
+        dto.setSegTitleAsQuestion(true);
 
         docSegService.insertByBo(BeanUtil.toBean(dto, StoreDocSegBo.class));
         return queryById(dto.getRecordId());

@@ -1,6 +1,6 @@
 package com.asiainfo.aiagent.app.advisor;
 
-import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.AdvisedRequest;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
@@ -12,7 +12,6 @@ import org.springframework.util.CollectionUtils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class QAAdvisor extends QuestionAnswerAdvisor {
@@ -55,7 +54,6 @@ public class QAAdvisor extends QuestionAnswerAdvisor {
 
         if (CollectionUtils.isEmpty(documents)){
             log.warn("未命中文档");
-
         }
 
         log.info("命中：{}篇文档",documents.size());
@@ -63,9 +61,7 @@ public class QAAdvisor extends QuestionAnswerAdvisor {
         context.put(RETRIEVED_DOCUMENTS, documents);
 
         // 3. Create the context from the documents.
-        String documentContext = documents.stream()
-                .map(doc-> (String) doc.getMetadata().get(DocMetaData.METADATA_CONTENT))
-                .collect(Collectors.joining(System.lineSeparator()));
+        String documentContext = DocUtil.getDocumentText(documents);
 
         // 4. Advise the user parameters.
         Map<String, Object> advisedUserParams = new HashMap<>(request.userParams());
@@ -78,4 +74,6 @@ public class QAAdvisor extends QuestionAnswerAdvisor {
 
         return advisedRequest;
     }
+
+
 }

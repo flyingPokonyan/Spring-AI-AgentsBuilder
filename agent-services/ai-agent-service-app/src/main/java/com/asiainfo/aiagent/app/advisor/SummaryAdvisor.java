@@ -1,9 +1,6 @@
 package com.asiainfo.aiagent.app.advisor;
 
-import com.asiainfo.aiagent.app.util.EmbedUtil;
-import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
-import com.asiainfo.aiagent.knowledge.enums.DocType;
-import com.asiainfo.aiagent.knowledge.enums.SplitType;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.AdvisedRequest;
 import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
@@ -15,7 +12,6 @@ import org.springframework.util.CollectionUtils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Slf4j
 public class SummaryAdvisor  extends QuestionAnswerAdvisor {
@@ -70,7 +66,7 @@ public class SummaryAdvisor  extends QuestionAnswerAdvisor {
         // todo 反思，优化答案
         // 3. Create the context from the documents.
 
-        String documentContext = EmbedUtil.doc2Text(documents);
+        String documentContext = DocUtil.getDocumentText(documents);
 
         // 4. Advise the user parameters.
         Map<String, Object> advisedUserParams = new HashMap<>(request.userParams());

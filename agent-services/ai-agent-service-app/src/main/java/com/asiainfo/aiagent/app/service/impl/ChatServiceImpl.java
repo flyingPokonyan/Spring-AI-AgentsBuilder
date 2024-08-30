@@ -6,31 +6,21 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import com.alibaba.fastjson2.JSON;
 import com.asiainfo.aiagent.app.constants.ChatSettings;
-import com.asiainfo.aiagent.app.constants.PromptPart;
 import com.asiainfo.aiagent.app.domain.*;
-import com.asiainfo.aiagent.app.domain.context.*;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageContext;
 import com.asiainfo.aiagent.app.domain.dto.ChatMessageDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.enums.AppChatMode;
 import com.asiainfo.aiagent.app.enums.AppType;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
-import com.asiainfo.aiagent.app.service.ChatService;
-import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
-import com.asiainfo.aiagent.app.service.IAppService;
-import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
+import com.asiainfo.aiagent.app.service.*;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
 import com.asiainfo.aiagent.app.workflow.ChainResult;
 import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.app.workflow.WorkflowExecutor;
-import com.asiainfo.aiagent.app.workflow.chain.Chain;
-import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.StreamException;
-import com.asiainfo.aiagent.app.service.IWorkflowService;
 import com.asiainfo.aiagent.prompt.constants.ParamsConstants;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.yomahub.liteflow.flow.LiteflowResponse;
-import com.yomahub.liteflow.flow.entity.CmpStep;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -44,7 +34,6 @@ import reactor.core.publisher.Flux;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.joining;
@@ -71,8 +60,6 @@ public class ChatServiceImpl implements ChatService {
     private final WorkflowExecutor workflowExecutor;
 
 
-
-
     private static String classifyQuestionPrompt = """
             你是一个问题归类专家，你拥有强大的语义分析能力，擅长对问题进行归类。
             你需要将用户的问题按照给定的已知分类列表进行分类，并按如下要求执行。
@@ -80,22 +67,26 @@ public class ChatServiceImpl implements ChatService {
             1.如果没有匹配到相关的分类只需回答'未知分类'
             2.你只需回答给定已知分类的名称即可，不需要回答其他任何信息
             3.回答结果必须和给定分类名称全字严格匹配
-            已知分类列表：
+            已知分类列表:
             """;
 
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
         // todo 应用鉴权
 
+
         App app = appService.getBySessionId(dto.getSessionId());
         if (app == null) {
             log.error("应用不存在");
-            return Flux.just(ChatMessageVo.builder().isEnd(true).content("应用不存在").build());
+            return Flux.just(ChatMessageVo.builder()
+                    .isEnd(true)
+                    .content("应用不存在")
+                    .build());
         }
 
         dto.setAppId(app.getId());
 
-        if (AppType.WORKFLOW.getCode().equals(app.getType())){
+        if (AppType.WORKFLOW.getCode().equals(app.getType())) {
             return workflowChat(dto, app);
         }
 
@@ -108,10 +99,10 @@ public class ChatServiceImpl implements ChatService {
         Long recordId = IdWorker.getId();
 
         ChainResult chainResult = workflowExecutor.execute(Map.of("question", dto.getQuestion(),
-                "session_id", dto.getSessionId(),
-                "record_id",recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
+                "session_id", dto.getSessionId().toString(),
+                "record_id", recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
 
-
+        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator()+System.lineSeparator() +"---" + System.lineSeparator() + "> " + app.getContact() : "";
         return chainResult.getAnswer().map(answer ->
                 ChatMessageVo.builder()
                         .sessionId(dto.getSessionId().toString())
@@ -120,7 +111,7 @@ public class ChatServiceImpl implements ChatService {
                         .isEnd(false)
                         .build()
         ).concatWith(Flux.just(ChatMessageVo.builder()
-                .content("")
+                .content(contactTemplate)
                 .sessionId(dto.getSessionId().toString())
                 .id(recordId.toString())
                 .isEnd(true)
@@ -136,12 +127,14 @@ public class ChatServiceImpl implements ChatService {
         // 获取当前应用所有问题分类
         List<QuestionCategory> categoryList = qcService.getByAppIds(List.of(dto.getAppId()));
 
+        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() +System.lineSeparator() +"---" + System.lineSeparator() + "> " + app.getContact() : "";
+
         if (CollectionUtils.isEmpty(categoryList)) {
             log.error("当前应用未关联问题分类，请先添加问题分类");
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
 
                 return Flux.just(ChatMessageVo.builder()
-                        .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue())
+                        .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue() + contactTemplate)
                         .sessionId(dto.getSessionId().toString())
                         .isEnd(true).build());
             }
@@ -159,7 +152,7 @@ public class ChatServiceImpl implements ChatService {
                 if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                     // todo 引导用户提问
                     return Flux.just(ChatMessageVo.builder()
-                            .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue())
+                            .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue() + contactTemplate)
                             .sessionId(dto.getSessionId().toString())
                             .isEnd(true).build());
                 }
@@ -180,14 +173,14 @@ public class ChatServiceImpl implements ChatService {
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                 // todo 跳过RAG直接提问大模型 OR 提示用户添加知识库
                 return Flux.just(ChatMessageVo.builder()
-                        .content("应用未关联知识库，请先添加知识库")
+                        .content("应用未关联知识库，请先添加知识库" + contactTemplate)
                         .sessionId(dto.getSessionId().toString())
                         .isEnd(true).build());
             }
         }
         String strategy = category == null ? AppChatMode.NONE.getKey() : category.getChatModel();
 
-        if ((category==null && app.getName().toUpperCase().contains("SQL")) || (category != null && AppChatMode.SUMMARY_QA.getKey().equals(category.getChatModel()) && app.getName().toUpperCase().contains("SQL"))){
+        if ((category == null && app.getName().toUpperCase().contains("SQL")) || (category != null && AppChatMode.SUMMARY_QA.getKey().equals(category.getChatModel()) && app.getName().toUpperCase().contains("SQL"))) {
             // text2sql场景
             strategy = AppChatMode.TEXT2SQL_QA.getKey();
         }
@@ -202,6 +195,7 @@ public class ChatServiceImpl implements ChatService {
                         .promptTemplate(dto.getPrompt())
                         .category(category)
                         .chatId(chatId)
+                        .contactTemplate(contactTemplate)
                         .sessionId(dto.getSessionId().toString())
                         .question(dto.getQuestion())
                         .knowledgeIds(knowledgeIds)
@@ -218,12 +212,11 @@ public class ChatServiceImpl implements ChatService {
         Assert.notNull(app, "应用不存在");
         ChatSession chatSession = new ChatSession();
         chatSession.setAppId(app.getId());
-        chatSession.setName(StringUtils.hasText(dto.getSessionName())?dto.getSessionName():DateUtil.now() + "会话");
+        chatSession.setName(StringUtils.hasText(dto.getSessionName()) ? dto.getSessionName() : DateUtil.now() + "会话");
         chatSession.setType(dto.getSessionType());
         chatSessionMapper.insert(chatSession);
         return chatSession.getId().toString();
     }
-
 
 
     private QuestionCategory classifyQuestion(List<QuestionCategory> categoryList, String question) {

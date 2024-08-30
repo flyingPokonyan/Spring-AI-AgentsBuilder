@@ -44,4 +44,6 @@ public class ChatMessageContext {
 
     private Integer hisWindowSize;
 
+    private String contactTemplate;
+
 }

@@ -70,7 +70,7 @@ public abstract class BaseChatStrategy {
                                 .isEnd(false)
                                 .build()
                 ).concatWith(Flux.just(ChatMessageVo.builder()
-                        .content("")
+                        .content(context.getContactTemplate())
                         .sessionId(context.getSessionId())
                         .id(context.getChatId().toString())
                         .isEnd(true)

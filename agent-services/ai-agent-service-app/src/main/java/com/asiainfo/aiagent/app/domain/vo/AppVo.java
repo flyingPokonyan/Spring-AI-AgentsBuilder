@@ -81,6 +81,11 @@ public class AppVo extends BaseEntity implements Serializable {
     private String defaultPrompt;
 
     /**
+     * 问题联系人
+     */
+    private String contact;
+
+    /**
      * 工作流版本
      */
     private String workflowVersion;

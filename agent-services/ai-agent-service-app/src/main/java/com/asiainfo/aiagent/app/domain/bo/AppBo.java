@@ -73,6 +73,11 @@ public class AppBo extends BaseEntity {
      */
     private String defaultPrompt;
 
+    /**
+     * 问题联系人
+     */
+    private String contact;
+
 
     /**
      * 模型设置

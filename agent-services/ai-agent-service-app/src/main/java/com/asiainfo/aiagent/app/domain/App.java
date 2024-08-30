@@ -75,6 +75,11 @@ public class App extends BaseEntity {
      */
     private String workflowVersion;
 
+    /**
+     * 问题联系人
+     */
+    private String contact;
+
 
     @TableField(value = "model_setting",
             typeHandler = FastjsonTypeHandler.class)

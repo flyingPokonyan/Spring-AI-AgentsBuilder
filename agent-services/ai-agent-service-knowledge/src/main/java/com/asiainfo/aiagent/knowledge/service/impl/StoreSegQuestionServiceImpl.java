@@ -304,6 +304,12 @@ public class StoreSegQuestionServiceImpl implements IStoreSegQuestionService {
             return true;
         }
 
+        // 判断问题是否有其他分段关联，如果没有则直接删除问题
+        List<StoreSegQuestion> byQuestionIds = getByQuestionIds(List.of(bo.getQuestionId()));
+        if (byQuestionIds.size() == 1 && storeSegQuestion.getSegId().equals(byQuestionIds.get(0).getSegId())){
+            questionMapper.deleteById(bo.getQuestionId());
+        }
+
         return deleteById(storeSegQuestion.getId());
     }
 

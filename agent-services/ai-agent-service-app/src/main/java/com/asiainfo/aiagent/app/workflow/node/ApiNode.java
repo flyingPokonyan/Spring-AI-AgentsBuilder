@@ -1,0 +1,34 @@
+package com.asiainfo.aiagent.app.workflow.node;
+
+import com.asiainfo.aiagent.app.workflow.ChainNode;
+import com.asiainfo.aiagent.app.workflow.NodeResult;
+import com.asiainfo.aiagent.app.workflow.chain.Chain;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+
+@Slf4j
+public class ApiNode extends ChainNode {
+
+
+    public ApiNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
+        super(id, type, name, nodeData, context, properties, config);
+    }
+
+    @Override
+    public NodeResult execute(Chain chain) {
+        log.info("workflow==> 开始执行 Api 节点 data: {}",nodeData);
+        thisChain = chain;
+        return null;
+    }
+
+    @Override
+    public void validate(Chain chain) {
+
+    }
+
+    @Override
+    public Map<String, Object> getDetails(Integer index) {
+        return null;
+    }
+}

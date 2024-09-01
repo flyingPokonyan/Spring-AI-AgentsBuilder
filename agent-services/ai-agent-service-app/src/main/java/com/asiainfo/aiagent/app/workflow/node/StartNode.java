@@ -1,0 +1,37 @@
+package com.asiainfo.aiagent.app.workflow.node;
+
+import com.asiainfo.aiagent.app.workflow.ChainNode;
+import com.asiainfo.aiagent.app.workflow.NodeResult;
+import com.asiainfo.aiagent.app.workflow.chain.Chain;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.Map;
+
+@Slf4j
+public class StartNode extends ChainNode {
+
+
+    public StartNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
+        super(id, type, name, nodeData, context, properties, config);
+    }
+
+    @Override
+    public NodeResult execute(Chain chain) {
+        log.info("workflow==> 开始执行Start节点 data: {}",nodeData);
+        return new NodeResult(Map.of("question",chain.getGlobalData().get("question"),
+                "start_time",System.currentTimeMillis()),
+                Map.of("start_time",System.currentTimeMillis()),null);
+    }
+
+    @Override
+    public void validate(Chain chain) {
+
+    }
+
+    @Override
+    public Map<String, Object> getDetails(Integer index) {
+        return commonDetails();
+    }
+
+
+}

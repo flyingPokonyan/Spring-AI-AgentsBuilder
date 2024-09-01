@@ -1,0 +1,57 @@
+package com.asiainfo.aiagent.app.workflow.node;
+
+import com.asiainfo.aiagent.app.workflow.ChainNode;
+import com.asiainfo.aiagent.app.workflow.NodeResult;
+import com.asiainfo.aiagent.app.workflow.chain.Chain;
+import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+public class DirectReplyNode extends ChainNode {
+
+
+    public DirectReplyNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
+        super(id, type, name, nodeData, context, properties, config);
+    }
+
+    @Override
+    public NodeResult execute(Chain chain) {
+        log.info("workflow==> 开始执行 DirectReply 节点 data: {}", nodeData);
+        thisChain = chain;
+        long startTime = System.currentTimeMillis();
+        String replyType = (String) nodeData.get("reply_type");
+        List<String> fields = (List<String>) nodeData.get("fields");
+        String content = (String) nodeData.get("content");
+        String result;
+        if ("referencing".equals(replyType)){
+            Map<String, Object> refField = getRefField(fields);
+            result = (String) refField.get(fields.get(1));
+        }else {
+            result = buildPrompt(content);
+        }
+        return new NodeResult(Map.of("answer",content,
+                "start_time",startTime),Map.of(), Flux.just(result));
+    }
+
+
+
+    @Override
+    public void validate(Chain chain) {
+
+    }
+
+    @Override
+    public Map<String, Object> getDetails(Integer index) {
+        HashMap<String, Object> map = new HashMap<>() {
+            {
+                put("answer",context.get("answer"));
+            }
+        };
+        map.putAll(commonDetails());
+        return map;
+    }
+}

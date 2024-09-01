@@ -1,0 +1,174 @@
+package com.asiainfo.aiagent.app.workflow.chain;
+
+import cn.hutool.core.collection.CollectionUtil;
+import com.alibaba.fastjson2.JSON;
+import com.asiainfo.aiagent.app.enums.ChainStatus;
+import com.asiainfo.aiagent.app.enums.NodeType;
+import com.asiainfo.aiagent.app.enums.ChainNodeStatus;
+import com.asiainfo.aiagent.app.workflow.LfEdge;
+import com.asiainfo.aiagent.app.workflow.NodeResult;
+import com.asiainfo.aiagent.app.workflow.ChainNode;
+import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import reactor.core.publisher.Flux;
+
+import java.util.List;
+import java.util.Map;
+
+@Slf4j
+@RequiredArgsConstructor
+public class Chain {
+
+    protected final List<ChainNode> nodes;
+
+    protected final List<LfEdge> edges;
+
+    protected final List<ChainNode> nodeContext;
+
+    protected final Map<String,Object> globalData;
+
+    protected ChainStatus status = ChainStatus.READY;
+
+    protected Flux<String> answer;
+
+    protected ChainNode currentNode;
+
+    protected NodeResult currentResult;
+
+    protected NodeResult lastResult;
+
+
+
+
+    public Chain execute() {
+        while (hasNext()){
+            currentNode = getNextNode();
+
+
+            try {
+                currentResult = currentNode.execute(this);
+            } catch (Exception e) {
+                log.error("节点：{} 执行异常", currentNode.getName(),e);
+                currentNode.setNodeStatus(ChainNodeStatus.ERROR);
+                currentNode.setErrorMessage(e.getMessage());
+                status = ChainStatus.ERROR;
+                answer = Flux.just("节点："+ currentNode.getName()+" 执行发生异常");
+                return this;
+            }
+            currentNode.setNodeStatus(ChainNodeStatus.SUCCESS);
+
+            lastResult = currentResult;
+
+            currentResult.writeContext(currentNode,this);
+
+            // 添加已执行节点到context
+            nodeContext.add(currentNode);
+
+        }
+        return this;
+    }
+
+    private ChainNode getNextNode() {
+        if (currentNode==null){
+            return getStartNode();
+        }
+        if (currentResult != null && currentResult.isAssertion()){
+            for (LfEdge edge : this.edges) {
+                if (edge.getSourceNodeId().equals(currentNode.getId())&&
+                        (edge.getSourceNodeId() + "_" +(String) currentResult.getVariable().get("branch_id")+"_right").equals(edge.getSourceAnchorId())
+                ){
+                    return getNodeById(edge.getTargetNodeId());
+                }
+            }
+        }else {
+            for (LfEdge edge : this.edges) {
+                if (edge.getSourceNodeId().equals(currentNode.getId())){
+                    return getNodeById(edge.getTargetNodeId());
+                }
+            }
+        }
+        return null;
+    }
+
+    public ChainNode getNodeById(String targetNodeId) {
+        return CollectionUtil.findOne(nodes, node -> targetNodeId.equals(node.getId()));
+    }
+
+
+    public Boolean hasNext() {
+        if (currentNode == null ){
+            if (getStartNode() != null)return true;
+        }else {
+            if (currentResult != null && currentResult.isAssertion()){
+                for (LfEdge edge : this.edges) {
+                    if (edge.getSourceNodeId().equals(currentNode.getId())&&
+                            (edge.getSourceNodeId() + "_" +(String) currentResult.getVariable().get("branch_id")+"_right").equals(edge.getSourceAnchorId())
+                    ){
+                        return true;
+                    }
+                }
+            }else {
+                for (LfEdge edge : this.edges) {
+                    if (edge.getSourceNodeId().equals(currentNode.getId())){
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    protected ChainNode getStartNode() {
+        return CollectionUtil.findOne(nodes, node -> NodeType.START.getKey().equals(node.getType()));
+    }
+
+    public boolean isResult() {
+        if (this.currentNode != null && this.currentNode.getNodeData() != null) {
+            Map<String, Object> nodeParams = this.currentNode.getNodeData();
+            return (Boolean) nodeParams.getOrDefault("is_result", !hasNext());
+        }
+        return false;
+    }
+
+    public List<ChainNode> getNodes() {
+        return nodes;
+    }
+
+    public List<LfEdge> getEdges() {
+        return edges;
+    }
+
+    public List<ChainNode> getNodeContext() {
+        return nodeContext;
+    }
+
+    public Map<String, Object> getGlobalData() {
+        return globalData;
+    }
+
+    public ChainStatus getStatus() {
+        return status;
+    }
+
+    public Flux<String> getAnswer() {
+        return answer;
+    }
+
+    public ChainNode getCurrentNode() {
+        return currentNode;
+    }
+
+    public NodeResult getCurrentResult() {
+        return currentResult;
+    }
+
+    public NodeResult getLastResult() {
+        return lastResult;
+    }
+
+
+    public void setAnswer(Flux<String> answer) {
+        this.answer = answer;
+    }
+}

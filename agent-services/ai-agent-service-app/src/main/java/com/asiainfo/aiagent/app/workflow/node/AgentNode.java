@@ -9,9 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import reactor.core.publisher.Flux;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +40,7 @@ public class AgentNode extends ChainNode {
         // 获取历史会话
 
         // 构建提示词
-        String prompt = buildPrompt(promptTemplate);
+        String prompt = setGolabalProperties(promptTemplate);
         log.info("workflow==> 构建后的提示词：{}", prompt);
 
 
@@ -52,10 +52,10 @@ public class AgentNode extends ChainNode {
 
         String answer = "";
 
-        Flux<String> streamAnswer = null;
+        Flux<ChatResponse> streamAnswer = null;
 
         if (!chain.hasNext()) {
-            streamAnswer = request.stream().content();
+            streamAnswer = request.stream().chatResponse();
         } else {
             answer = request.call().content();
         }

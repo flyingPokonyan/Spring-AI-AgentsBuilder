@@ -9,9 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import reactor.core.publisher.Flux;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +38,7 @@ public class QuestionNode extends ChainNode {
 
         String promptTemplate = system + System.lineSeparator()+ (String) nodeData.get("prompt");
 
-        String prompt = buildPrompt(promptTemplate);
+        String prompt = setGolabalProperties(promptTemplate);
 
 
         List<Message> historyMessage = getHistoryMessage(maxHisWindow);
@@ -49,10 +49,10 @@ public class QuestionNode extends ChainNode {
 
         String answer = "";
 
-        Flux<String> streamAnswer = null;
+        Flux<ChatResponse> streamAnswer = null;
 
         if (!chain.hasNext()) {
-            streamAnswer = request.stream().content();
+            streamAnswer = request.stream().chatResponse();
         } else {
             answer = request.call().content();
             log.info("workflow==> 优化后的问题: {}", answer);

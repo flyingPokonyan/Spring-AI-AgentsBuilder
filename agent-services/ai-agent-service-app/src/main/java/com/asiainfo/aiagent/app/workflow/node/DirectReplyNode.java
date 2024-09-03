@@ -4,6 +4,9 @@ import com.asiainfo.aiagent.app.workflow.ChainNode;
 import com.asiainfo.aiagent.app.workflow.NodeResult;
 import com.asiainfo.aiagent.app.workflow.chain.Chain;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.C;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
@@ -31,10 +34,10 @@ public class DirectReplyNode extends ChainNode {
             Map<String, Object> refField = getRefField(fields);
             result = (String) refField.get(fields.get(1));
         }else {
-            result = buildPrompt(content);
+            result = setGolabalProperties(content);
         }
         return new NodeResult(Map.of("answer",content,
-                "start_time",startTime),Map.of(), Flux.just(result));
+                "start_time",startTime),Map.of(), Flux.just(new ChatResponse(List.of(new Generation(result)))));
     }
 
 

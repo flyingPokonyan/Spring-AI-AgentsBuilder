@@ -17,6 +17,6 @@ public class WorkflowExecutor {
 
         Chain chain = new Chain(chainNodes, logicFlow.getEdges(), new ArrayList<ChainNode>(), new HashMap<>(globalData)).execute();
 
-        return new ChainResult(chain.getNodeContext(),chain.getGlobalData(),chain.getStatus(),chain.getAnswer());
+        return new ChainResult(chain.getNodeContext(),chain.getGlobalData(),chain.getStatus(),chain.getStreamResponse());
     }
 }

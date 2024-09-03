@@ -1,16 +1,16 @@
 package com.asiainfo.aiagent.app.workflow.chain;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.alibaba.fastjson2.JSON;
 import com.asiainfo.aiagent.app.enums.ChainStatus;
 import com.asiainfo.aiagent.app.enums.NodeType;
 import com.asiainfo.aiagent.app.enums.ChainNodeStatus;
 import com.asiainfo.aiagent.app.workflow.LfEdge;
 import com.asiainfo.aiagent.app.workflow.NodeResult;
 import com.asiainfo.aiagent.app.workflow.ChainNode;
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -30,7 +30,7 @@ public class Chain {
 
     protected ChainStatus status = ChainStatus.READY;
 
-    protected Flux<String> answer;
+    protected Flux<ChatResponse> streamResponse;
 
     protected ChainNode currentNode;
 
@@ -53,7 +53,8 @@ public class Chain {
                 currentNode.setNodeStatus(ChainNodeStatus.ERROR);
                 currentNode.setErrorMessage(e.getMessage());
                 status = ChainStatus.ERROR;
-                answer = Flux.just("节点："+ currentNode.getName()+" 执行发生异常");
+
+                streamResponse = Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))));
                 return this;
             }
             currentNode.setNodeStatus(ChainNodeStatus.SUCCESS);
@@ -151,8 +152,8 @@ public class Chain {
         return status;
     }
 
-    public Flux<String> getAnswer() {
-        return answer;
+    public Flux<ChatResponse> getStreamResponse() {
+        return streamResponse;
     }
 
     public ChainNode getCurrentNode() {
@@ -168,7 +169,7 @@ public class Chain {
     }
 
 
-    public void setAnswer(Flux<String> answer) {
-        this.answer = answer;
+    public void setStreamResponse(Flux<ChatResponse> streamResponse) {
+        this.streamResponse = streamResponse;
     }
 }

@@ -99,7 +99,7 @@ public abstract class ChainNode {
         };
     }
 
-    protected String buildPrompt(String prompt) {
+    protected String setGolabalProperties(String text) {
         Map<Object, Object> context = new HashMap<>() {
             {
                 put("global", thisChain.getGlobalData());
@@ -114,7 +114,7 @@ public abstract class ChainNode {
                         String globeLabel = chainNode.getProperties().get("stepName") + "." + field.get("value");
                         String globeValue = (String) chainNode.getContext().get(field.get("value"));
                         if (globeValue != null){
-                            prompt = prompt.replace(globeLabel, globeValue);
+                            text = text.replace(globeLabel, globeValue);
                         }
                     }
                 }
@@ -125,7 +125,7 @@ public abstract class ChainNode {
                         String globeLabel = String.format("全局变量.%s", field.get("value"));
                         String globeValue = (String) ((Map<String, Object>)context.get("global")).get(field.get("value"));
                         if (globeValue != null){
-                            prompt = prompt.replace(globeLabel, globeValue);
+                            text = text.replace(globeLabel, globeValue);
                         }
                     }
                 }
@@ -134,7 +134,7 @@ public abstract class ChainNode {
             }
 
         }
-        return prompt.replace("{", "").replace("}", "");
+        return text.replace("{", "").replace("}", "");
     }
 
 

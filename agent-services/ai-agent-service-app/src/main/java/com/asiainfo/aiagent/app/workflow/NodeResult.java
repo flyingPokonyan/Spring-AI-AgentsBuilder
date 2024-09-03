@@ -2,8 +2,8 @@ package com.asiainfo.aiagent.app.workflow;
 
 import cn.hutool.core.collection.CollUtil;
 import com.asiainfo.aiagent.app.workflow.chain.Chain;
-import lombok.AllArgsConstructor;
 import lombok.Data;
+import org.springframework.ai.chat.model.ChatResponse;
 import reactor.core.publisher.Flux;
 
 import java.util.HashMap;
@@ -16,13 +16,13 @@ public class NodeResult {
 
     private Map<String, Object> globalVariable;
 
-    private Flux<String> answer;
+    private Flux<ChatResponse> streamChatResponse;
 
 
-    public NodeResult(Map<String, Object> variable, Map<String, Object> globalVariable, Flux<String> answer) {
+    public NodeResult(Map<String, Object> variable, Map<String, Object> globalVariable, Flux<ChatResponse> streamChatResponse) {
         this.variable = new HashMap<>(variable);
         this.globalVariable = new HashMap<>(globalVariable);
-        this.answer = answer;
+        this.streamChatResponse = streamChatResponse;
     }
 
     public Boolean isAssertion() {
@@ -32,8 +32,8 @@ public class NodeResult {
     public void writeContext(ChainNode currentNode, Chain chain) {
         if (CollUtil.isNotEmpty(variable)) {
             currentNode.getContext().putAll(variable);
-            if (answer != null) {
-                chain.setAnswer(answer);
+            if (streamChatResponse != null) {
+                chain.setStreamResponse(streamChatResponse);
             }
             Long startTime =variable.get("start_time")==null?System.currentTimeMillis():(Long) variable.get("start_time");
             variable.put("run_time", System.currentTimeMillis() - startTime);

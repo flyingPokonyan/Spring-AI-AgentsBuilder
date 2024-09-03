@@ -44,6 +44,10 @@ public class NodeConverter {
                 return new DirectReplyNode(id,type,name,nodeData,new HashMap<>(),properties,config);
             case SEARCH_KNOWLEDGE:
                 return new KnowledgeSearchNode(id,type,name,nodeData,new HashMap<>(),properties,config);
+            case FUNCTION:
+                return new FunctionNode(id,type,name,nodeData,new HashMap<>(),properties,config);
+            case API:
+                return new ApiNode(id,type,name,nodeData,new HashMap<>(),properties,config);
             default:
                 throw new IllegalStateException("不支持的节点类型: " + nodeType);
         }

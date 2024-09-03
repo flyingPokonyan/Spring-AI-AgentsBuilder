@@ -63,7 +63,6 @@ public class ChatMemoryAdvisor extends MessageChatMemoryAdvisor {
     public Flux<ChatResponse> adviseResponse(Flux<ChatResponse> fluxChatResponse, Map<String, Object> context) {
 
         long startTime = (long) context.get(ChatSettings.START_TIME);
-
         context.put(ChatSettings.SPEND_TIME,System.currentTimeMillis()-startTime);
 
         return new MessageAggregator().aggregate(fluxChatResponse, chatResponse -> {

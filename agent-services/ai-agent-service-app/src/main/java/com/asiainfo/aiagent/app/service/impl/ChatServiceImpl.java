@@ -13,6 +13,7 @@ import com.asiainfo.aiagent.app.domain.vo.ChatMessageVo;
 import com.asiainfo.aiagent.app.enums.AppChatMode;
 import com.asiainfo.aiagent.app.enums.AppType;
 import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
+import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.service.*;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
 import com.asiainfo.aiagent.app.workflow.ChainResult;
@@ -24,6 +25,8 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.model.MessageAggregator;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.stereotype.Service;
@@ -58,6 +61,8 @@ public class ChatServiceImpl implements ChatService {
     private final IWorkflowService workflowService;
 
     private final WorkflowExecutor workflowExecutor;
+
+    private final IChatRecordsService chatRecordsService;
 
 
     private static String classifyQuestionPrompt = """
@@ -103,10 +108,26 @@ public class ChatServiceImpl implements ChatService {
                 "record_id", recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
 
         String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
-        return chainResult.getAnswer().map(answer ->
+
+
+
+        return new MessageAggregator().aggregate(chainResult.getStreamResponse(), chatResponse -> {
+            List<String> answer = chatResponse.getResults()
+                    .stream()
+                    .map(g -> g.getOutput().getContent())
+                    .toList();
+            // 保存对话记录
+            chatRecordsService.save(ChatRecords.builder()
+                            .id(recordId)
+                    .appId(app.getId())
+                    .question(dto.getQuestion())
+                    .answer(answer.get(0))
+                    .sessionId(dto.getSessionId().toString())
+                    .build());
+        }).map(response ->
                 ChatMessageVo.builder()
                         .sessionId(dto.getSessionId().toString())
-                        .content(answer)
+                        .content(response.getResult().getOutput().getContent())
                         .id(recordId.toString())
                         .isEnd(false)
                         .build()

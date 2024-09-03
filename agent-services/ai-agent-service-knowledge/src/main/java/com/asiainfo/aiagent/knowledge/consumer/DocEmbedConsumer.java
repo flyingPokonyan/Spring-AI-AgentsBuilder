@@ -1,10 +1,17 @@
 package com.asiainfo.aiagent.knowledge.consumer;
 
 
+import cn.hutool.core.collection.CollUtil;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.rocketMQ.config.RocketMQConstants;
 import com.asiainfo.aiagent.common.web.enums.BusinessType;
 import com.asiainfo.aiagent.knowledge.domain.BizDocument;
+import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
+import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
+import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
+import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +37,8 @@ public class DocEmbedConsumer implements RocketMQListener<List<BizDocument>>, Ro
 
     private final VectorStore vectorStore;
 
+    private final StoreDocMapper docMapper;
+
 
     @Override
     public void onMessage(List<BizDocument> bizDocuments) {
@@ -39,8 +48,23 @@ public class DocEmbedConsumer implements RocketMQListener<List<BizDocument>>, Ro
             consume(bizDocuments);
         } catch (Exception e) {
             log.error("向量库更新失败",e);
+            failHandle(bizDocuments);
+
             // todo 发送告警邮件
             throw new RuntimeException(e);
+        }
+    }
+
+    private void failHandle(List<BizDocument> bizDocuments) {
+        BusinessType optType = bizDocuments.get(0).getOptType();
+        if (BusinessType.INSERT.equals(optType)){
+            List<StoreDoc> docList = bizDocuments.stream().map(item -> {
+                StoreDoc doc = new StoreDoc();
+                doc.setId(item.getDocId());
+                doc.setStatus(EnableStatus.DISABLE.getCode());
+                return doc;
+            }).collect(Collectors.toList());
+            docMapper.updateBatchById(CollUtil.distinct(docList, StoreDoc::getId,false));
         }
     }
 
@@ -69,6 +93,20 @@ public class DocEmbedConsumer implements RocketMQListener<List<BizDocument>>, Ro
                 return;
         }
         log.info("向量库更新完成===========》");
+        successHandle(bizDocuments);
+    }
+
+    private void successHandle(List<BizDocument> bizDocuments) {
+        BusinessType optType = bizDocuments.get(0).getOptType();
+        if (BusinessType.INSERT.equals(optType)){
+            List<StoreDoc> docList = bizDocuments.stream().map(item -> {
+                StoreDoc doc = new StoreDoc();
+                doc.setId(item.getDocId());
+                doc.setStatus(EnableStatus.ENABLE.getCode());
+                return doc;
+            }).collect(Collectors.toList());
+            docMapper.updateBatchById(CollUtil.distinct(docList, StoreDoc::getId,false));
+        }
     }
 
     @Override

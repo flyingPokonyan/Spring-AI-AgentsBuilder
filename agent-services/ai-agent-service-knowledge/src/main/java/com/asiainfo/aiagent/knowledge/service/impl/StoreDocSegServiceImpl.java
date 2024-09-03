@@ -126,7 +126,8 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
         if (CollectionUtils.isEmpty(docIds)) {
             return Collections.emptyList();
         }
-        return baseMapper.selectVoBatchIds(docIds);
+        return baseMapper.selectVoList(new LambdaQueryWrapper<StoreDocSeg>()
+                .in(StoreDocSeg::getDocId,docIds));
     }
 
     @Override

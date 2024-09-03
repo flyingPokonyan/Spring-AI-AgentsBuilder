@@ -84,10 +84,9 @@ public class StoreDocController extends BaseController {
      */
     @SaCheckPermission("knowledge:doc:export")
     @Log(title = "知识库文档", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(StoreDocBo bo, HttpServletResponse response) {
-        List<StoreDocVo> list = storeDocService.queryList(bo);
-        ExcelUtil.exportExcel(list, "知识库文档", StoreDocVo.class, response);
+    @GetMapping("/export/{id}")
+    public void export(@PathVariable Long id, HttpServletResponse response) {
+        storeDocService.export(id,response);
     }
 
     /**

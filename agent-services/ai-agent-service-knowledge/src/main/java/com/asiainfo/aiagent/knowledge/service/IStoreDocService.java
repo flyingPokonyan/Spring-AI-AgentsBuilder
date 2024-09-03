@@ -58,4 +58,6 @@ public interface IStoreDocService {
     List<StoreDocVo> getVoByIds(List<Long> docIds);
 
     List<StoreDocVo> split(String strategy, SplitDto dto);
+
+    void export(Long id, HttpServletResponse response);
 }

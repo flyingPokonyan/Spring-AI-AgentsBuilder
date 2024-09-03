@@ -1,5 +1,8 @@
 package com.asiainfo.aiagent.knowledge.service.impl;
 
+import cn.hutool.core.io.BufferUtil;
+import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.stream.StreamUtil;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
@@ -12,6 +15,7 @@ import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.strategy.context.DocSplitContext;
+import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -19,6 +23,7 @@ import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import org.jboss.marshalling.ByteInputStream;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -30,6 +35,9 @@ import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.io.BufferedInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -189,13 +197,14 @@ public class StoreDocServiceImpl implements IStoreDocService {
     public void templateExport(HttpServletResponse response) {
         ClassPathResource resource = new ClassPathResource("template/qa_doc_template.md");
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
-        response.setHeader("Content-disposition", "attachment;filename=" + resource.getFilename());
+        response.setHeader("Content-disposition", "attachment;filename=" + resource.getFilename() );
 
         ServletOutputStream outputStream = response.getOutputStream();
 
         outputStream.write(resource.getInputStream().readAllBytes());
 
         outputStream.flush();
+        outputStream.close();
     }
 
     @Override
@@ -220,6 +229,38 @@ public class StoreDocServiceImpl implements IStoreDocService {
 
 
         return null;
+    }
+
+    @Override
+    @SneakyThrows
+    public void export(Long id, HttpServletResponse response) {
+        StoreDocVo storeDocVo = queryById(id);
+        List<StoreDocSegVo> docSegVos = storeDocSegService.getVoByDocIds(List.of(id));
+
+        String fileName = FileUtil.getPrefix(storeDocVo.getTitle());
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("# "+fileName);
+        stringBuilder.append(System.lineSeparator());
+        if (StringUtils.isNotEmpty(storeDocVo.getDescr())){
+            stringBuilder.append(storeDocVo.getDescr());
+            stringBuilder.append(System.lineSeparator());
+        }
+        for (StoreDocSegVo docSegVo : docSegVos) {
+            stringBuilder.append("## "+docSegVo.getTitle());
+            stringBuilder.append(System.lineSeparator());
+            stringBuilder.append(docSegVo.getContent());
+            stringBuilder.append(System.lineSeparator());
+        }
+        response.setCharacterEncoding("utf-8");
+        response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+        response.setHeader("Content-disposition", "attachment;filename=" + fileName+ ".md");
+
+        ServletOutputStream outputStream = response.getOutputStream();
+
+        outputStream.write(stringBuilder.toString().getBytes(StandardCharsets.UTF_8));
+
+        outputStream.flush();
+        outputStream.close();
     }
 
 

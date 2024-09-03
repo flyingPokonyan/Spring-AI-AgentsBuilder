@@ -113,5 +113,7 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
 
     private List<StoreKnowledgeVo> hitKnowledges;
 
+    private String contact;
+
 
 }

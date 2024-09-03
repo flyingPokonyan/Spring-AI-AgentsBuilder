@@ -2,8 +2,10 @@ package com.asiainfo.aiagent.app.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.dto.ImportDocDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
+import com.asiainfo.aiagent.app.mapper.AppMapper;
 import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
@@ -22,6 +24,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.bo.ChatRecordsBo;
 import com.asiainfo.aiagent.app.domain.vo.ChatRecordsVo;
@@ -32,6 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 /**
@@ -46,12 +51,15 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
     private final ChatRecordsMapper baseMapper;
 
-    private final IChatRecordsDocsService chatRecordsDocsService;
+    private final AppMapper appMapper;
 
+    private final IChatRecordsDocsService chatRecordsDocsService;
 
     private final IStoreDocSegService docSegService;
 
     private final IStoreKnowledgeService knowledgeService;
+
+    private final ThreadPoolTaskExecutor taskExecutor;
 
     /**
      * 查询对话记录
@@ -94,9 +102,19 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
     @Override
     public TableDataInfo<ChatRecordsVo> queryPageList(ChatRecordsBo bo, PageQuery pageQuery) {
         QueryWrapper<ChatRecords> qw = buildQueryWrapper(bo);
+
+
         Page<ChatRecordsVo> result = baseMapper.getVoPage(pageQuery.build(), qw);
 
         List<ChatRecordsVo> chatRecordsVos = result.getRecords();
+
+        if (CollectionUtils.isEmpty(chatRecordsVos)){
+            return TableDataInfo.build(result);
+        }
+
+        CompletableFuture<App> appFuture = CompletableFuture.supplyAsync(() -> {
+            return appMapper.selectById(chatRecordsVos.get(0).getAppId());
+        },taskExecutor);
 
         List<Long> recordIds = chatRecordsVos.stream().map(ChatRecordsVo::getId).collect(Collectors.toList());
 
@@ -106,9 +124,21 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
         List<Long> knowledgeIdList = chatRecordsDocs.stream().map(ChatRecordsDocsVo::getKnowledgeId).collect(Collectors.toList());
 
-        if (!CollectionUtils.isEmpty(segIdList)){
-            Map<Long, StoreDocSegVo> segVoMap = docSegService.getVoByIds(segIdList).stream().collect(Collectors.toMap(StoreDocSegVo::getId, v -> v));
 
+        for (ChatRecordsVo recordsVo : chatRecordsVos) {
+            try {
+                App app = appFuture.get();
+                String contactTemplate = org.springframework.util.StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
+                recordsVo.setContact(app.getContact());
+                recordsVo.setAnswer(recordsVo.getAnswer() + contactTemplate);
+            } catch (Exception e) {
+                log.error("获取应用联系人信息异常");
+            }
+        }
+
+        if (!CollectionUtils.isEmpty(segIdList)){
+
+            Map<Long, StoreDocSegVo> segVoMap = docSegService.getVoByIds(segIdList).stream().collect(Collectors.toMap(StoreDocSegVo::getId, v -> v));
 
             Map<Long, StoreKnowledgeVo> knowledgeVoMap = knowledgeService.getVoByIds(knowledgeIdList).stream().collect(Collectors.toMap(StoreKnowledgeVo::getId, v -> v));
 
@@ -129,14 +159,10 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
                 if (CollectionUtils.isEmpty(recordsDocsVos)){
                     continue;
                 }
-
                 recordsVo.setHitKnowledges(CollUtil.distinct(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitKnowledge).collect(Collectors.toList())));
                 recordsVo.setHitDocs(recordsDocsVos.stream().map(ChatRecordsDocsVo::getHitDoc).sorted(Comparator.comparing(StoreDocSegVo::getSimilarity).reversed()).collect(Collectors.toList()));
-
             }
-
         }
-
         return TableDataInfo.build(result);
     }
 

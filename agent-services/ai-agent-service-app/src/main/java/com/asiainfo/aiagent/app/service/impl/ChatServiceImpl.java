@@ -102,7 +102,7 @@ public class ChatServiceImpl implements ChatService {
                 "session_id", dto.getSessionId().toString(),
                 "record_id", recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
 
-        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator()+System.lineSeparator() +"---" + System.lineSeparator() + "> " + app.getContact() : "";
+        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
         return chainResult.getAnswer().map(answer ->
                 ChatMessageVo.builder()
                         .sessionId(dto.getSessionId().toString())
@@ -126,17 +126,25 @@ public class ChatServiceImpl implements ChatService {
 
         // 获取当前应用所有问题分类
         List<QuestionCategory> categoryList = qcService.getByAppIds(List.of(dto.getAppId()));
+        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
 
-        String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() +System.lineSeparator() +"---" + System.lineSeparator() + "> " + app.getContact() : "";
 
         if (CollectionUtils.isEmpty(categoryList)) {
             log.error("当前应用未关联问题分类，请先添加问题分类");
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
 
                 return Flux.just(ChatMessageVo.builder()
-                        .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue() + contactTemplate)
+                        .content(knowledgeStoreSetting.getNoReferencesSetting().getValue())
+                        .contact(app.getContact())
                         .sessionId(dto.getSessionId().toString())
-                        .isEnd(true).build());
+                        .isEnd(false).build())
+
+                        .concatWith(Flux.just(ChatMessageVo.builder()
+                                .content(contactTemplate)
+                                .contact(app.getContact())
+                                .sessionId(dto.getSessionId().toString())
+                                .isEnd(true)
+                                .build()));
             }
             dto.setPrompt(app.getDefaultPrompt());
         }
@@ -152,9 +160,17 @@ public class ChatServiceImpl implements ChatService {
                 if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                     // todo 引导用户提问
                     return Flux.just(ChatMessageVo.builder()
-                            .content(app.getKnowledgeStoreSetting().getNoReferencesSetting().getValue() + contactTemplate)
+                            .content(knowledgeStoreSetting.getNoReferencesSetting().getValue())
+                            .contact(app.getContact())
                             .sessionId(dto.getSessionId().toString())
-                            .isEnd(true).build());
+                            .isEnd(false).build())
+
+                            .concatWith(Flux.just(ChatMessageVo.builder()
+                            .content(contactTemplate)
+                            .contact(app.getContact())
+                                    .sessionId(dto.getSessionId().toString())
+                            .isEnd(true)
+                            .build()));
                 }
                 dto.setPrompt(app.getDefaultPrompt());
             } else {
@@ -173,9 +189,17 @@ public class ChatServiceImpl implements ChatService {
             if (ChatSettings.DESGINATED_ANSWER.equals(knowledgeStoreSetting.getNoReferencesSetting().getStatus())) {
                 // todo 跳过RAG直接提问大模型 OR 提示用户添加知识库
                 return Flux.just(ChatMessageVo.builder()
-                        .content("应用未关联知识库，请先添加知识库" + contactTemplate)
+                        .content("应用未关联知识库，请先添加知识库")
+                        .contact(app.getContact())
                         .sessionId(dto.getSessionId().toString())
-                        .isEnd(true).build());
+                        .isEnd(false).build())
+
+                        .concatWith(Flux.just(ChatMessageVo.builder()
+                                .content(contactTemplate)
+                                .contact(app.getContact())
+                                .sessionId(dto.getSessionId().toString())
+                                .isEnd(true)
+                                .build()));
             }
         }
         String strategy = category == null ? AppChatMode.NONE.getKey() : category.getChatModel();
@@ -195,7 +219,7 @@ public class ChatServiceImpl implements ChatService {
                         .promptTemplate(dto.getPrompt())
                         .category(category)
                         .chatId(chatId)
-                        .contactTemplate(contactTemplate)
+                        .contactTemplate(app.getContact())
                         .sessionId(dto.getSessionId().toString())
                         .question(dto.getQuestion())
                         .knowledgeIds(knowledgeIds)

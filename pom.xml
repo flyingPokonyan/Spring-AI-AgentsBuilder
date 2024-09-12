@@ -31,7 +31,8 @@
         <common-io.version>2.11.0</common-io.version>
         <spring.cloud.version>2023.0.1.2</spring.cloud.version>
         <rocketmq.starter.vsrsion>2.3.0</rocketmq.starter.vsrsion>
-
+        <jython.version>2.7.3</jython.version>
+        <janino.version>3.1.12</janino.version>
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
         <spring-ai.version>1.0.0-M1</spring-ai.version>
@@ -51,7 +52,7 @@
         <redisson.version>3.24.3</redisson.version>
         <lock4j.version>2.2.5</lock4j.version>
         <velocity.version>2.3</velocity.version>
-        <satoken.version>1.37.0</satoken.version>
+        <satoken.version>1.39.0</satoken.version>
         <spring-boot-admin.version>3.1.7</spring-boot-admin.version>
         <mybatis-plus.version>3.5.5</mybatis-plus.version>
         <p6spy.version>3.9.1</p6spy.version>
@@ -146,6 +147,25 @@
                 <artifactId>QLExpress</artifactId>
                 <version>${qlexpress.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.python</groupId>
+                <artifactId>jython-standalone</artifactId>
+                <version>${jython.version}</version>
+            </dependency>
+
+
+            <dependency>
+                <groupId>org.codehaus.janino</groupId>
+                <artifactId>janino</artifactId>
+                <version>${janino.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.python</groupId>
+                <artifactId>jython-installer</artifactId>
+                <version>${jython.version}</version>
+            </dependency>
+
             <dependency>
                 <groupId>org.dom4j</groupId>
                 <artifactId>dom4j</artifactId>

@@ -1,19 +1,17 @@
 package com.asiainfo.aiagent.app.workflow.node;
 
 import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONArray;
-import com.alibaba.fastjson2.JSONObject;
-import com.asiainfo.aiagent.app.workflow.ChainException;
 import com.asiainfo.aiagent.app.workflow.ChainNode;
 import com.asiainfo.aiagent.app.workflow.NodeResult;
 import com.asiainfo.aiagent.app.workflow.chain.Chain;
+import com.asiainfo.aiagent.common.core.domain.R;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -64,10 +62,18 @@ public class ApiNode extends ChainNode {
         if (StringUtils.isEmpty(resultStr)){
             throw new ServiceException("请求返回结果为空");
         }
-        JSONObject result = JSON.parseObject(resultStr);
+        R result = JSON.parseObject(resultStr, R.class);
+        if (result.getCode()!=R.SUCCESS){
+            throw new ServiceException(result.getMsg());
+        }
 
 
-        return null;
+        return new NodeResult(Map.of("result",result.getData(),
+                "start_time", startTime,
+                "headers",headers,
+                "params",params,
+                "method",method,
+                "url",url),Map.of(), null);
     }
 
     private Map<String, String> handleHeaders(Object headers) {
@@ -110,6 +116,16 @@ public class ApiNode extends ChainNode {
 
     @Override
     public Map<String, Object> getDetails(Integer index) {
-        return null;
+        HashMap<String, Object> map = new HashMap<>() {
+            {
+                put("params", context.get("params"));
+                put("result",context.get("result"));
+                put("headers",context.get("headers"));
+                put("method",context.get("method"));
+                put("url",context.get("url"));
+            }
+        };
+        map.putAll(commonDetails());
+        return map;
     }
 }

@@ -2,24 +2,24 @@ package com.asiainfo.aiagent.app.service.impl;
 
 import cn.hutool.core.lang.Assert;
 import com.alibaba.fastjson2.JSON;
-import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.Workflow;
 import com.asiainfo.aiagent.app.domain.bo.WorkflowBo;
 import com.asiainfo.aiagent.app.domain.vo.WorkflowVo;
-import com.asiainfo.aiagent.app.mapper.AppMapper;
 import com.asiainfo.aiagent.app.mapper.WorkflowMapper;
 import com.asiainfo.aiagent.app.service.IWorkflowService;
-import com.asiainfo.aiagent.app.workflow.chain.Chain;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.Collection;
 import java.util.List;
@@ -61,7 +61,7 @@ public class WorkflowServiceImpl implements IWorkflowService {
      * 查询应用工作流
      */
     @Override
-    public WorkflowVo queryById(Long id){
+    public WorkflowVo queryById(Long id) {
         return baseMapper.selectVoById(id);
     }
 
@@ -130,7 +130,7 @@ public class WorkflowServiceImpl implements IWorkflowService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(Workflow entity){
+    private void validEntityBeforeSave(Workflow entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -139,9 +139,27 @@ public class WorkflowServiceImpl implements IWorkflowService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean updateLogicFlowByApp(Long appId, String workflowVersion, LogicFlow workFlow) {
+        return baseMapper.update(new LambdaUpdateWrapper<Workflow>()
+                .set(Workflow::getLogicFlow, JSON.toJSONString(workFlow))
+                .eq(Workflow::getAppId, appId)
+                .eq(StringUtils.isNotBlank(workflowVersion),Workflow::getVersion, workflowVersion)
+        ) > 0;
+    }
+
+    @Override
+    public Boolean deleteByAppIds(Collection<Long> ids) {
+        if (CollectionUtils.isEmpty(ids)){
+            return true;
+        }
+        return baseMapper.delete(new LambdaQueryWrapper<Workflow>()
+                .in(Workflow::getAppId, ids)) > 0;
     }
 }

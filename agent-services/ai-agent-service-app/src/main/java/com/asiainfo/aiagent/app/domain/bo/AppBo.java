@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.domain.bo;
 
 import com.asiainfo.aiagent.app.domain.App;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
@@ -104,6 +105,8 @@ public class AppBo extends BaseEntity {
 
 
     private List<QuestionCategoryBo> questionCategories;
+
+    private LogicFlow workFlow;
 
 
 

@@ -1,11 +1,18 @@
 package com.asiainfo.aiagent.app.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import com.alibaba.fastjson2.JSON;
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.app.domain.Workflow;
+import com.asiainfo.aiagent.app.domain.bo.WorkflowBo;
 import com.asiainfo.aiagent.app.domain.vo.ChatSessionVo;
-import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
-import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
-import com.asiainfo.aiagent.app.service.IChatSessionService;
-import com.asiainfo.aiagent.app.service.IQuestionCategoryService;
+import com.asiainfo.aiagent.app.enums.AppType;
+import com.asiainfo.aiagent.app.enums.NodeType;
+import com.asiainfo.aiagent.app.service.*;
+import com.asiainfo.aiagent.app.workflow.LfNode;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
+import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
@@ -22,10 +29,12 @@ import com.asiainfo.aiagent.app.domain.bo.AppBo;
 import com.asiainfo.aiagent.app.domain.vo.AppVo;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.mapper.AppMapper;
-import com.asiainfo.aiagent.app.service.IAppService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.io.File;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +61,10 @@ public class AppServiceImpl implements IAppService {
 
     private final IChatSessionService chatSessionService;
 
+
+    private final IWorkflowService workflowService;
+
+
     /**
      * 查询应用
      */
@@ -64,6 +77,11 @@ public class AppServiceImpl implements IAppService {
 
         appVo.setQuestionCategories(questionCategoryService.getByAppIds(List.of(appVo.getId())));
 
+        Workflow workflow = workflowService.getByApp(appVo.getId(), appVo.getWorkflowVersion());
+
+        if (workflow!=null&&StringUtils.isNotEmpty(workflow.getLogicFlow())){
+            appVo.setWorkFlow(JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
+        }
         return appVo;
     }
 
@@ -102,28 +120,51 @@ public class AppServiceImpl implements IAppService {
      */
     @Override
     @Transactional
-    public Boolean insertByBo(AppBo bo) {
+    public AppVo insertByBo(AppBo bo) {
         App add = MapstructUtils.convert(bo, App.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
-        // 添加知识库关联
-        List<AppKnowledge> appKnowledgeList = bo.getKnowledgeIds().stream().map(id -> {
-            AppKnowledge appKnowledge = new AppKnowledge();
-            appKnowledge.setAppId(add.getId());
-            appKnowledge.setKnowledgeId(id);
-            return appKnowledge;
-        }).collect(Collectors.toList());
-        appKnowledgeService.saveBatch(appKnowledgeList);
-        // 添加问题分类
 
-        bo.getQuestionCategories().forEach(item->{
-            item.setAppId(add.getId());
-        });
-        questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
-        return flag;
+        if (AppType.COMMON.getCode().equals(bo.getType())) {
+            // 添加知识库关联
+            List<AppKnowledge> appKnowledgeList = bo.getKnowledgeIds().stream().map(id -> {
+                AppKnowledge appKnowledge = new AppKnowledge();
+                appKnowledge.setAppId(add.getId());
+                appKnowledge.setKnowledgeId(id);
+                return appKnowledge;
+            }).collect(Collectors.toList());
+
+            // 添加问题分类
+
+            bo.getQuestionCategories().forEach(item->{
+                item.setAppId(add.getId());
+            });
+            appKnowledgeService.saveBatch(appKnowledgeList);
+            questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
+        }
+
+        // 添加工作流关联
+        if (AppType.WORKFLOW.getCode().equals(bo.getType())) {
+            addDefaultWorkflow(bo);
+        }
+        return queryById(add.getId());
+    }
+
+    private void addDefaultWorkflow(AppBo bo) {
+        // 获取默认工作流
+        File file = FileUtil.file("./default_workflow.json");
+        if (!file.exists()){
+            return;
+        }
+        String workflowJson = FileUtil.readString(file, StandardCharsets.UTF_8);
+        WorkflowBo workflowBo = new WorkflowBo();
+        workflowBo.setAppId(bo.getId());
+        workflowBo.setLogicFlowObj(JSON.parseObject(workflowJson,LogicFlow.class));
+        workflowBo.setVersion(bo.getWorkflowVersion());
+        workflowService.insertByBo(workflowBo);
     }
 
     /**
@@ -161,7 +202,29 @@ public class AppServiceImpl implements IAppService {
             questionCategoryService.insertBatchByBo(bo.getQuestionCategories());
         }
 
+        // 更新工作流关联
+        if (AppType.WORKFLOW.getCode().equals(bo.getType())) {
+            updateWorkflow(bo);
+            setBaseInfo(bo.getWorkFlow(),update);
+        }
+
         return baseMapper.updateById(update) > 0;
+    }
+
+    private void setBaseInfo(LogicFlow workFlow, App app) {
+        LfNode baseNode = CollUtil.findOne(workFlow.getNodes(), node -> node.getId().equals(NodeType.BASE.getKey()));
+        Map<String,Object> nodeData = (Map<String, Object>) baseNode.getProperties().get("node_data");
+        if (nodeData!=null){
+            app.setName((String) nodeData.get("name"));
+            app.setDescr((String) nodeData.get("desc"));
+            app.setContact((String) nodeData.get("contact"));
+            app.setLogo((String) nodeData.get("logo"));
+            app.setPrologue((String) nodeData.get("prologue"));
+        }
+    }
+
+    private void updateWorkflow(AppBo bo) {
+        workflowService.updateLogicFlowByApp(bo.getId(),bo.getWorkflowVersion(),bo.getWorkFlow());
     }
 
     /**
@@ -190,6 +253,9 @@ public class AppServiceImpl implements IAppService {
 
         //  删除会话 （删除问答记录）
         chatSessionService.deleteByAppIds(ids);
+
+        // 删除工作流关联
+        workflowService.deleteByAppIds(ids);
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }

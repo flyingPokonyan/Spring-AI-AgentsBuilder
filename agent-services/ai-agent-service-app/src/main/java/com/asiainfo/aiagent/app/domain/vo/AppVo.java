@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.QuestionCategory;
 import com.asiainfo.aiagent.app.domain.bo.QuestionCategoryBo;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
@@ -103,6 +104,8 @@ public class AppVo extends BaseEntity implements Serializable {
 
 
     private List<QuestionCategory> questionCategories;
+
+    private LogicFlow workFlow;
 
 
 }

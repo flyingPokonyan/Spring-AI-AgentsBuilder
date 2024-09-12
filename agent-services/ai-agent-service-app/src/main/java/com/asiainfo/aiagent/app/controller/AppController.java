@@ -90,8 +90,8 @@ public class AppController extends BaseController {
     @Log(title = "应用", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody AppBo bo) {
-        return toAjax(appService.insertByBo(bo));
+    public R<AppVo> add(@Validated(AddGroup.class) @RequestBody AppBo bo) {
+        return R.ok(appService.insertByBo(bo));
     }
 
     /**

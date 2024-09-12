@@ -3,6 +3,7 @@ package com.asiainfo.aiagent.app.service;
 import com.asiainfo.aiagent.app.domain.Workflow;
 import com.asiainfo.aiagent.app.domain.bo.WorkflowBo;
 import com.asiainfo.aiagent.app.domain.vo.WorkflowVo;
+import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 
@@ -47,4 +48,8 @@ public interface IWorkflowService {
      * 校验并批量删除应用工作流信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean updateLogicFlowByApp(Long appId, String workflowVersion, LogicFlow workFlow);
+
+    Boolean deleteByAppIds(Collection<Long> ids);
 }

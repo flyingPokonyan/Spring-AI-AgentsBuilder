@@ -37,7 +37,7 @@ public interface IAppService {
     /**
      * 新增应用
      */
-    Boolean insertByBo(AppBo bo);
+    AppVo insertByBo(AppBo bo);
 
     /**
      * 修改应用

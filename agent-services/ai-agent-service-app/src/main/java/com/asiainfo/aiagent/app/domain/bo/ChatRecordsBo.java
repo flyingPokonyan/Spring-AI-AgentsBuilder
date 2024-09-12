@@ -9,6 +9,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 对话记录业务对象 app_chat_records
  *
@@ -95,5 +98,7 @@ public class ChatRecordsBo extends BaseEntity {
      * 优化后的问题
      */
     private String optimizedQuestion;
+
+    private List<Map<String, Object>> details;
 
 }

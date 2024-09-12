@@ -2,9 +2,12 @@ package com.asiainfo.aiagent.app.domain;
 
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import lombok.*;
 
 import java.io.Serial;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 对话记录对象 app_chat_records
@@ -97,5 +100,8 @@ public class ChatRecords extends BaseEntity {
      */
     private String optimizedQuestion;
 
+    @TableField(value = "details",
+            typeHandler = FastjsonTypeHandler.class)
+    private List<Map<String, Object>> details;
 
 }

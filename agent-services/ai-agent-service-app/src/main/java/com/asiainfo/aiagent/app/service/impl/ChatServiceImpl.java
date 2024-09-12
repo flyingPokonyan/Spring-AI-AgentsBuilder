@@ -16,6 +16,7 @@ import com.asiainfo.aiagent.app.mapper.ChatSessionMapper;
 import com.asiainfo.aiagent.app.memory.AiMessageChatMemory;
 import com.asiainfo.aiagent.app.service.*;
 import com.asiainfo.aiagent.app.strategy.context.AppChatContext;
+import com.asiainfo.aiagent.app.workflow.ChainNode;
 import com.asiainfo.aiagent.app.workflow.ChainResult;
 import com.asiainfo.aiagent.app.workflow.LogicFlow;
 import com.asiainfo.aiagent.app.workflow.WorkflowExecutor;
@@ -110,7 +111,6 @@ public class ChatServiceImpl implements ChatService {
         String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
 
 
-
         return new MessageAggregator().aggregate(chainResult.getStreamResponse(), chatResponse -> {
             List<String> answer = chatResponse.getResults()
                     .stream()
@@ -122,6 +122,7 @@ public class ChatServiceImpl implements ChatService {
                     .appId(app.getId())
                     .question(dto.getQuestion())
                     .answer(answer.get(0))
+                    .details(chainResult.getNodeDetails())
                     .sessionId(dto.getSessionId().toString())
                     .build());
         }).map(response ->

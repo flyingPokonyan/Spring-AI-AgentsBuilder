@@ -12,6 +12,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -114,6 +115,8 @@ public class ChatRecordsVo extends BaseEntity implements Serializable {
     private List<StoreKnowledgeVo> hitKnowledges;
 
     private String contact;
+
+    private List<Map<String, Object>> details;
 
 
 }

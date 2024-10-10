@@ -85,6 +85,7 @@ public class FunctionNode extends ChainNode {
             {
                 put("params", context.get("params"));
                 put("result", context.get("result"));
+                put("index", index);
             }
         };
         map.putAll(commonDetails());

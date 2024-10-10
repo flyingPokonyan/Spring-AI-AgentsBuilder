@@ -15,7 +15,7 @@ public enum NodeType {
 
     REPLY("reply-node", "回复节点"),
 
-    SEARCH_KNOWLEDGE("search_knowledge-node", "知识库搜索节点"),
+    SEARCH_KNOWLEDGE("search-dataset-node", "知识库搜索节点"),
 
     FUNCTION("function-node", "自定义函数节点"),
 

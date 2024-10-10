@@ -118,6 +118,7 @@ public class ApiNode extends ChainNode {
     public Map<String, Object> getDetails(Integer index) {
         HashMap<String, Object> map = new HashMap<>() {
             {
+                put("index", index);
                 put("params", context.get("params"));
                 put("result",context.get("result"));
                 put("headers",context.get("headers"));

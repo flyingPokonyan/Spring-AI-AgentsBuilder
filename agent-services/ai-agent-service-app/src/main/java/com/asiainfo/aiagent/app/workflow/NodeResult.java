@@ -31,12 +31,13 @@ public class NodeResult {
 
     public void writeContext(ChainNode currentNode, Chain chain) {
         if (CollUtil.isNotEmpty(variable)) {
+            Long startTime =variable.get("start_time")==null?System.currentTimeMillis():(Long) variable.get("start_time");
+            variable.put("run_time", System.currentTimeMillis() - startTime);
+
             currentNode.getContext().putAll(variable);
             if (streamChatResponse != null) {
                 chain.setStreamResponse(streamChatResponse);
             }
-            Long startTime =variable.get("start_time")==null?System.currentTimeMillis():(Long) variable.get("start_time");
-            variable.put("run_time", System.currentTimeMillis() - startTime);
         }
         if (CollUtil.isNotEmpty(globalVariable)) {
             chain.getGlobalData().putAll(globalVariable);

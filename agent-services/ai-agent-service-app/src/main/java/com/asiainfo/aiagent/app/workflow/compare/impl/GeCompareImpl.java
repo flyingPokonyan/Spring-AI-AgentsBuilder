@@ -19,8 +19,14 @@ public class GeCompareImpl extends Compare {
         if (source instanceof Double && target instanceof Double){
             return ((Double) source) >= ((Double) target);
         }
+        if (source instanceof Double && target instanceof String){
+            return ((Double) source) >= Double.parseDouble((String) target);
+        }
         if (source instanceof Integer && target instanceof Integer){
             return ((Integer) source) >= ((Integer) target);
+        }
+        if (source instanceof Integer && target instanceof String){
+            return ((Integer) source) >= Integer.parseInt((String) target);
         }
 
         throw new ServiceException("类型错误");

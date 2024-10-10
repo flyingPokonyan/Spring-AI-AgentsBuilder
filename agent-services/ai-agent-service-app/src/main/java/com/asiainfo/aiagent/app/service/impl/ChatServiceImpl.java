@@ -103,14 +103,31 @@ public class ChatServiceImpl implements ChatService {
         Workflow workflow = workflowService.getByApp(app.getId(), app.getWorkflowVersion());
 
         Long recordId = IdWorker.getId();
-
-        ChainResult chainResult = workflowExecutor.execute(Map.of("question", dto.getQuestion(),
-                "session_id", dto.getSessionId().toString(),
-                "record_id", recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
-
         String contactTemplate = StringUtils.hasText(app.getContact()) ?System.lineSeparator() + "> " + app.getContact() : "";
 
+        ChainResult chainResult = null;
+        try {
+            chainResult = workflowExecutor.execute(Map.of("question", dto.getQuestion(),
+                    "session_id", dto.getSessionId().toString(),
+                    "record_id", recordId), JSON.parseObject(workflow.getLogicFlow(), LogicFlow.class));
+        } catch (Exception e) {
+            return Flux.just(ChatMessageVo.builder()
+                            .content(e.getMessage())
+                            .contact(app.getContact())
+                            .sessionId(dto.getSessionId().toString())
+                            .isEnd(false).build())
 
+                    .concatWith(Flux.just(ChatMessageVo.builder()
+                            .content(contactTemplate)
+                            .contact(app.getContact())
+                            .sessionId(dto.getSessionId().toString())
+                            .isEnd(true)
+                            .build()));
+        }
+
+
+
+        ChainResult finalChainResult = chainResult;
         return new MessageAggregator().aggregate(chainResult.getStreamResponse(), chatResponse -> {
             List<String> answer = chatResponse.getResults()
                     .stream()
@@ -122,7 +139,7 @@ public class ChatServiceImpl implements ChatService {
                     .appId(app.getId())
                     .question(dto.getQuestion())
                     .answer(answer.get(0))
-                    .details(chainResult.getNodeDetails())
+                    .details(finalChainResult.getNodeDetails())
                     .sessionId(dto.getSessionId().toString())
                     .build());
         }).map(response ->

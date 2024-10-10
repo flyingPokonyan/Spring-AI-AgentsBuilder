@@ -112,9 +112,9 @@ public abstract class ChainNode {
                 if (CollUtil.isNotEmpty(fields)) {
                     for (Map<String, Object> field : fields) {
                         String globeLabel = chainNode.getProperties().get("stepName") + "." + field.get("value");
-                        String globeValue = (String) chainNode.getContext().get(field.get("value"));
-                        if (globeValue != null){
-                            text = text.replace(globeLabel, globeValue);
+                        Object globeValue = chainNode.getContext().get(field.get("value"));
+                        if (globeValue != null && globeValue instanceof String){
+                            text = text.replace(globeLabel, (String)globeValue);
                         }
                     }
                 }

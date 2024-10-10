@@ -5,6 +5,7 @@ import com.asiainfo.aiagent.app.workflow.NodeResult;
 import com.asiainfo.aiagent.app.workflow.chain.Chain;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
@@ -30,7 +31,14 @@ public class StartNode extends ChainNode {
 
     @Override
     public Map<String, Object> getDetails(Integer index) {
-        return commonDetails();
+        HashMap<String, Object> map = new HashMap<>() {
+            {
+                put("question", context.get("question"));
+                put("index", index);
+            }
+        };
+        map.putAll(commonDetails());
+        return map;
     }
 
 

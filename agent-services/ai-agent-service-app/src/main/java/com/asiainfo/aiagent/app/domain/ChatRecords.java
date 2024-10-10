@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("app_chat_records")
+@TableName(value="app_chat_records",autoResultMap = true)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

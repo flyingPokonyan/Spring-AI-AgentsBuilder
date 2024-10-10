@@ -19,8 +19,14 @@ public class LenLtCompareImpl extends Compare {
         if (source instanceof Collection && target instanceof Integer){
             return ((Collection) source).size() < ((Integer) target);
         }
+        if (source instanceof Collection && target instanceof String){
+            return ((Collection) source).size() < Integer.parseInt((String) target);
+        }
         if (source instanceof String && target instanceof Integer){
             return ((String) source).length() < ((Integer) target);
+        }
+        if (source instanceof String && target instanceof String){
+            return ((String) source).length() < ((String) target).length();
         }
         throw new ServiceException("类型错误");
     }

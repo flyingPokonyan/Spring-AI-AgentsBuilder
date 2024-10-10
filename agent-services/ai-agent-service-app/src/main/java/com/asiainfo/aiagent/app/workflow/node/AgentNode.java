@@ -62,7 +62,6 @@ public class AgentNode extends ChainNode {
 
         return new NodeResult(Map.of("prompt", prompt,
                 "question", prompt,
-                "prompt", prompt,
                 "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-1),
                 "message_list", historyMessage,
                 "result", answer,

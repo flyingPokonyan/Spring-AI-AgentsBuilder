@@ -2,6 +2,7 @@ package com.asiainfo.aiagent.app.workflow.node;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
+import com.alibaba.fastjson2.JSONObject;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.workflow.ChainNode;
 import com.asiainfo.aiagent.app.workflow.NodeResult;
@@ -48,7 +49,7 @@ public class KnowledgeSearchNode extends ChainNode {
         Assert.notEmpty(question,"question is null");
 
         List<String> knowledgeIds = (List<String>) nodeData.get("dataset_id_list");
-        App.KnowledgeStoreSetting knowledgeStoreSetting = (App.KnowledgeStoreSetting) nodeData.get("dataset_setting");
+        App.KnowledgeStoreSetting knowledgeStoreSetting = ((JSONObject)nodeData.get("dataset_setting")).toJavaObject(App.KnowledgeStoreSetting.class);
 
         List<Document> documents = vectorStore.similaritySearch(buildQueryRequest(question, knowledgeIds, knowledgeStoreSetting));
 
@@ -90,6 +91,7 @@ public class KnowledgeSearchNode extends ChainNode {
             {
                 put("question", context.get("question"));
                 put("paragraph_list",context.get("paragraph_list"));
+                put("index", index);
             }
         };
         map.putAll(commonDetails());

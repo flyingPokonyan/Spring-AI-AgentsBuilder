@@ -52,6 +52,7 @@ public class DirectReplyNode extends ChainNode {
         HashMap<String, Object> map = new HashMap<>() {
             {
                 put("answer",context.get("answer"));
+                put("index", index);
             }
         };
         map.putAll(commonDetails());

@@ -2,18 +2,23 @@ package com.asiainfo.aiagent.app.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.net.Ipv4Util;
 import com.alibaba.fastjson2.JSON;
+import com.asiainfo.aiagent.app.domain.AppAccessToken;
 import com.asiainfo.aiagent.app.domain.AppKnowledge;
 import com.asiainfo.aiagent.app.domain.Workflow;
 import com.asiainfo.aiagent.app.domain.bo.WorkflowBo;
+import com.asiainfo.aiagent.app.domain.dto.EmbedDto;
 import com.asiainfo.aiagent.app.domain.vo.ChatSessionVo;
 import com.asiainfo.aiagent.app.enums.AppType;
 import com.asiainfo.aiagent.app.enums.NodeType;
 import com.asiainfo.aiagent.app.service.*;
 import com.asiainfo.aiagent.app.workflow.LfNode;
 import com.asiainfo.aiagent.app.workflow.LogicFlow;
+import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
+import com.asiainfo.aiagent.common.core.utils.ServletUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
@@ -23,22 +28,26 @@ import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.asiainfo.aiagent.app.domain.bo.AppBo;
 import com.asiainfo.aiagent.app.domain.vo.AppVo;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.mapper.AppMapper;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.freemarker.FreeMarkerTemplateUtils;
 import org.springframework.util.CollectionUtils;
 
 import java.io.File;
+import java.io.Serializable;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -49,7 +58,15 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class AppServiceImpl implements IAppService {
+
+
+    @Value("${ai.agent.workflow.defaultJsonPath}")
+    private String defaultWorkflowPath;
+
+    @Value("${ai.agent.app.embedJsPath}")
+    private String embedJsPath;
 
     private final AppMapper baseMapper;
 
@@ -63,6 +80,9 @@ public class AppServiceImpl implements IAppService {
 
 
     private final IWorkflowService workflowService;
+
+
+    private final IAppAccessTokenService appAccessTokenService;
 
 
     /**
@@ -155,8 +175,9 @@ public class AppServiceImpl implements IAppService {
 
     private void addDefaultWorkflow(AppBo bo) {
         // 获取默认工作流
-        File file = FileUtil.file("./default_workflow.json");
+        File file = FileUtil.file(defaultWorkflowPath);
         if (!file.exists()){
+            log.error("获取默认工作流失败");
             return;
         }
         String workflowJson = FileUtil.readString(file, StandardCharsets.UTF_8);
@@ -257,6 +278,10 @@ public class AppServiceImpl implements IAppService {
         // 删除工作流关联
         workflowService.deleteByAppIds(ids);
 
+        // todo 删除access token关联
+
+        // todo 删除api关联
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -280,5 +305,60 @@ public class AppServiceImpl implements IAppService {
     @Override
     public App getById(Long appId) {
         return baseMapper.selectById(appId);
+    }
+
+    @Override
+    @SneakyThrows
+    public void embed(EmbedDto dto, HttpServletResponse response) {
+        File file = FileUtil.file(embedJsPath);
+        if (!file.exists()){
+            throw new ServiceException("获取应用嵌入js脚本文件失败");
+        }
+        AppAccessToken accessToken = appAccessTokenService.getByToken(dto.getToken());
+        if (accessToken==null || !EnableStatus.ENABLE.getCode().equals(accessToken.getEnabled())){
+            throw new ServiceException("token无效或未被启用");
+        }
+        String whiteList = accessToken.getWhiteList();
+
+
+        if (validWhiteList(whiteList)){
+            throw new ServiceException("非法访问，请联系管理员添加白名单");
+        }
+
+        String floatIcon = dto.getProtocol()+ "://"+dto.getHost()+"/ui/favicon.ico";
+
+        String content = FileUtil.readString(file, StandardCharsets.UTF_8);
+
+        String template = render(content, Map.of("is_auth", EnableStatus.ENABLE.getCode().equals(accessToken.getWhiteEnable()) ? "true" : "false",
+                "protocol", dto.getProtocol(),
+                "host", dto.getHost(),
+                "token", dto.getToken(),
+                "white_list_str", Optional.ofNullable(whiteList).orElse(""),
+                "white_active", EnableStatus.ENABLE.getCode().equals(accessToken.getWhiteEnable()) ? "true" : "false",
+                "float_icon", floatIcon,
+                "is_draggable", "false",
+                "show_guide", "false"));
+
+        response.setContentType("text/javascript;charset=UTF-8");
+        response.getWriter().write(template);
+    }
+
+    private boolean validWhiteList(String whiteList) {
+        if (StringUtils.isEmpty(whiteList)){
+            return false;
+        }
+
+        String clientIP = ServletUtils.getClientIP();
+
+        Set<String> whiteSet = Arrays.stream(whiteList.split(",")).collect(Collectors.toSet());
+
+        return whiteSet.contains(clientIP);
+    }
+
+    private String render(String content, Map<String, String> variables) {
+        for (Map.Entry<String, String> entry : variables.entrySet()) {
+            content = content.replace("{{" + entry.getKey() + "}}", entry.getValue());
+        }
+        return content;
     }
 }

@@ -2,8 +2,10 @@ package com.asiainfo.aiagent.app.controller;
 
 import java.util.List;
 
+import com.asiainfo.aiagent.app.domain.dto.EmbedDto;
 import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -82,6 +84,14 @@ public class AppController extends BaseController {
                                      @PathVariable Long id) {
         return R.ok(appService.queryById(id));
     }
+
+    @GetMapping("/embed")
+    public void embed(@Validated EmbedDto dto, HttpServletResponse response) {
+        appService.embed(dto,response);
+    }
+
+
+
 
     /**
      * 新增应用

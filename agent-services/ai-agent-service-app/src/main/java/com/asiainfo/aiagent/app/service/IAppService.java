@@ -1,12 +1,15 @@
 package com.asiainfo.aiagent.app.service;
 
 import com.asiainfo.aiagent.app.domain.App;
+import com.asiainfo.aiagent.app.domain.dto.EmbedDto;
 import com.asiainfo.aiagent.app.domain.vo.AppVo;
 import com.asiainfo.aiagent.app.domain.bo.AppBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.asiainfo.aiagent.knowledge.domain.dto.SearchDto;
 import com.asiainfo.aiagent.knowledge.domain.vo.SearchVo;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import java.util.Collection;
 import java.util.List;
@@ -54,4 +57,6 @@ public interface IAppService {
     App getBySessionId(Long sessionId);
 
     App getById(Long appId);
+
+    void embed(EmbedDto dto,HttpServletResponse response);
 }

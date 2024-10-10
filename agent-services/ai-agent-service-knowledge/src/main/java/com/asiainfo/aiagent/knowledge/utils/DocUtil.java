@@ -175,7 +175,9 @@ public class DocUtil {
 
     public static List<BizDocument> toBizDocuments(List<Document> documents) {
         Map<Long, Float> scoreMap = documents.stream()
-                .collect(Collectors.toMap(K -> Long.valueOf((String) K.getMetadata().get(METADATA_SEGMENT_ID)), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME)));
+                .collect(Collectors.toMap(K -> Long.valueOf((String) K.getMetadata().get(METADATA_SEGMENT_ID)), v -> (Float) v.getMetadata().get(DISTANCE_FIELD_NAME),(v1, v2) ->
+                    v1 > v2 ? v1 : v2
+                ));
 
         List<StoreDocSegVo> storeDocSegVos = docSegMapper.selectVoBatchIds(scoreMap.keySet());
 

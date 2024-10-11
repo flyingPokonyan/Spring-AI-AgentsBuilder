@@ -116,7 +116,7 @@ public class DocUtil {
 
             metaData.put(METADATA_QUESTION_ID, bizDocument.getQuestionId());
 
-            return new Document(bizDocument.getDocumentId(), bizDocument.getQuestion(), metaData);
+            return new Document(bizDocument.getDocumentId(), Optional.ofNullable(bizDocument.getQuestion()).orElse(bizDocument.getTitle()), metaData);
 
         }).collect(Collectors.toList());
     }

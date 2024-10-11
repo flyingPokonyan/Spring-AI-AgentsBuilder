@@ -70,7 +70,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
         List<ChatRecordsDocsVo> recordsDocs = chatRecordsDocsService.getVoByRecordIds(List.of(id));
 
-        Map<String, ChatRecordsDocsVo> chatRecordsDocsVoMap = recordsDocs.stream().collect(Collectors.toMap(k -> k.getChatId() + "_" + k.getSegId(), v -> v));
+        Map<String, ChatRecordsDocsVo> chatRecordsDocsVoMap = recordsDocs.stream().collect(Collectors.toMap(k -> k.getChatId() + "_" + k.getSegId(), v -> v, (v1, v2) -> v1.getSimilarity() > v2.getSimilarity() ? v1 : v2));
 
         List<Long> segIds =
                 recordsDocs.stream().map(ChatRecordsDocsVo::getSegId)
@@ -277,7 +277,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
                 .id(dto.getRecordId())
                 .imported(EnableStatus.ENABLE.getCode()).build());
 
-        dto.setContent(dto.getQuestion()+System.lineSeparator()+dto.getContent());
+        dto.setContent(Optional.ofNullable(dto.getQuestion()).orElse(dto.getTitle())+System.lineSeparator()+dto.getContent());
         dto.setSegTitleAsQuestion(true);
 
         docSegService.insertByBo(BeanUtil.toBean(dto, StoreDocSegBo.class));

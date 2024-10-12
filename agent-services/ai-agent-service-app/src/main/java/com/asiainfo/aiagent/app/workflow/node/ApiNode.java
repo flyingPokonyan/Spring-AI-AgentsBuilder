@@ -11,10 +11,7 @@ import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 public class ApiNode extends ChainNode {
@@ -35,8 +32,12 @@ public class ApiNode extends ChainNode {
         String url = (String) nodeData.get("url");
         Integer timeout = (Integer) nodeData.get("timeout");
 
-        Map<String, Object> params = handleParams(nodeData.get("params"));
+        Map<String, Object> variables = (Map<String, Object>) nodeData.get("tableData");
+
+        Map<String, Object> params = handleParams(variables.get("params"));
         Map<String, String> headers = handleHeaders(nodeData.get("headers"));
+
+
         String resultStr = null;
 
         switch (method){
@@ -69,6 +70,7 @@ public class ApiNode extends ChainNode {
 
 
         return new NodeResult(Map.of("result",result.getData(),
+                "data",result.getData(),
                 "start_time", startTime,
                 "headers",headers,
                 "params",params,
@@ -77,35 +79,71 @@ public class ApiNode extends ChainNode {
     }
 
     private Map<String, String> handleHeaders(Object headers) {
-        Map<String, String> headerMap = (Map<String, String>) headers;
+        Map<String, Object> headerMap = (Map<String, Object>) headers;
         if (CollectionUtils.isEmpty(headerMap)){
             return null;
         }
-        for (Map.Entry<String, String> entry : headerMap.entrySet()) {
+        Map<String, String> resMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : headerMap.entrySet()) {
             Object value = entry.getValue();
             if (value instanceof List<?>){
                 List<String> valueList = (List<String>) value;
                 String field = (String) getRefField(valueList).get(valueList.get(1));
                 entry.setValue(field);
+                resMap.put(entry.getKey(), field);
+            }
+            if (value instanceof String){
+                resMap.put(entry.getKey(), (String) value);
             }
         }
-        return headerMap;
+
+        return resMap;
     }
 
     private Map<String, Object> handleParams(Object params) {
-        Map<String, Object> paramsMap = (Map<String, Object>) params;
-        if (CollectionUtils.isEmpty(paramsMap)){
+        Map<String, Object> resMap = new HashMap<>();
+
+        List<Map<String, Object>> paramsMapList = (List<Map<String, Object>>) params;
+        if (CollectionUtils.isEmpty(paramsMapList)){
             return null;
         }
-        for (Map.Entry<String, Object> entry : paramsMap.entrySet()) {
-            Object value = entry.getValue();
-            if (value instanceof List){
-                List<String> valueList = (List<String>) value;
-                String field = (String) getRefField(valueList).get(valueList.get(1));
-                entry.setValue(field);
+
+        for (Map<String, Object> paramsMap : paramsMapList) {
+            String paramType = (String) paramsMap.get("type");
+            String paramName = (String) paramsMap.get("name");
+            String source = (String) paramsMap.get("source");
+            Object paramValue  = paramsMap.get("value");
+
+            if (StringUtils.isEmpty(paramName)){
+                continue;
             }
+            Object value = null;
+            if ("custom".equals(source)){
+                value = buildCustomParam(paramType, paramValue);
+            }else {
+                value = buildRefParam(paramType, paramValue);
+            }
+            resMap.put(paramName, value);
         }
-        return paramsMap;
+        return resMap;
+    }
+
+    private Object buildRefParam(String paramType, Object paramValue) {
+        List<String> valueList = (List<String>) paramValue;
+        return getRefField(valueList).get(valueList.get(1));
+    }
+
+    private Object buildCustomParam(String paramType, Object paramValue) {
+        String field = (String) paramValue;
+        switch(paramType) {
+            case "array":
+                return Arrays.asList(field.split(","));
+            case "dict":
+                return JSON.parseObject(field);
+            default:
+                return field;
+        }
     }
 
 

@@ -1,5 +1,6 @@
 package com.asiainfo.aiagent.app.workflow.node;
 
+import com.alibaba.fastjson2.JSON;
 import com.asiainfo.aiagent.app.workflow.ChainNode;
 import com.asiainfo.aiagent.app.workflow.NodeResult;
 import com.asiainfo.aiagent.app.workflow.chain.Chain;
@@ -32,7 +33,13 @@ public class DirectReplyNode extends ChainNode {
         String result;
         if ("referencing".equals(replyType)){
             Map<String, Object> refField = getRefField(fields);
-            result = (String) refField.get(fields.get(1));
+            Object resObj = refField.get(fields.get(1));
+            if (resObj!=null && resObj instanceof String){
+                result = (String)resObj;
+            }else {
+                result = JSON.toJSONString(resObj);
+            }
+
         }else {
             result = setGolabalProperties(content);
         }

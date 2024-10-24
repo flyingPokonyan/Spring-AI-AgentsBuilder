@@ -6,6 +6,7 @@ import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
+import com.baomidou.mybatisplus.annotation.TableName;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 

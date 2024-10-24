@@ -54,13 +54,31 @@ public class AgentNode extends ChainNode {
 
         Flux<ChatResponse> streamAnswer = null;
 
-        if (!chain.hasNext()) {
+        Long promptTokens = 0L;
+
+        Long generationTokens = 0L;
+
+        Long totalTokens = 0L;
+
+        if (chain.isEnd()) {
             streamAnswer = request.stream().chatResponse();
+            ChatResponse response = streamAnswer.blockFirst();
+            promptTokens = response.getMetadata().getUsage().getPromptTokens();
+            generationTokens = response.getMetadata().getUsage().getGenerationTokens();
+            totalTokens = response.getMetadata().getUsage().getTotalTokens();
         } else {
-            answer = request.call().content();
+            ChatResponse chatResponse = request.call().chatResponse();
+            answer = chatResponse.getResult().getOutput().getContent();
+            promptTokens = chatResponse.getMetadata().getUsage().getPromptTokens();
+            generationTokens = chatResponse.getMetadata().getUsage().getGenerationTokens();
+            totalTokens = chatResponse.getMetadata().getUsage().getTotalTokens();
         }
 
+
         return new NodeResult(Map.of("prompt", prompt,
+                "message_tokens", promptTokens,
+                "answer_tokens", generationTokens,
+                "total_tokens", totalTokens,
                 "question", prompt,
                 "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-1),
                 "message_list", historyMessage,
@@ -86,6 +104,7 @@ public class AgentNode extends ChainNode {
                 put("answer", context.get("answer"));
                 put("message_tokens", context.get("message_tokens"));
                 put("answer_tokens", context.get("answer_tokens"));
+                put("total_tokens", context.get("total_tokens"));
                 put("history_message", context.get("history_message"));
             }
         };

@@ -17,7 +17,7 @@ import java.util.*;
 public class ApiNode extends ChainNode {
 
 
-    private static final int DEFAULT_TIMEOUT = 5000;
+    private static final int DEFAULT_TIMEOUT = 10000;
 
     public ApiNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
         super(id, type, name, nodeData, context, properties, config);
@@ -39,7 +39,7 @@ public class ApiNode extends ChainNode {
 
 
         String resultStr = null;
-
+        log.info("请求参数：{}",JSON.toJSONString(params));
         switch (method){
             case "GET":
                 resultStr = HttpRequest.get(url)
@@ -60,11 +60,13 @@ public class ApiNode extends ChainNode {
             default:
                 throw new RuntimeException("不支持的请求方式");
         }
+
         if (StringUtils.isEmpty(resultStr)){
             throw new ServiceException("请求返回结果为空");
         }
+        log.info("请求返回结果：{}",resultStr);
         R result = JSON.parseObject(resultStr, R.class);
-        if (result.getCode()!=R.SUCCESS){
+        if (result.getCode()!=R.SUCCESS && result.getCode()!=0){
             throw new ServiceException(result.getMsg());
         }
 

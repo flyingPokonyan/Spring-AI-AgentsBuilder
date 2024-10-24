@@ -20,6 +20,7 @@ import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.document.Document;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -112,12 +113,14 @@ public class AiMessageChatMemory implements ChatMemory {
     public List<Message> get(String conversationId, int lastN) {
         List<ChatRecords> recordsList = chatRecordsService.getLastBySessionId(conversationId, lastN);
         if (CollectionUtils.isEmpty(recordsList)){
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
         CollectionUtil.reverse(recordsList);
         List<Message> messages = new ArrayList<>();
         for (ChatRecords chatRecords : recordsList) {
-            messages.addAll(toSpringAiMessage(chatRecords));
+            if (StringUtils.hasText(chatRecords.getQuestion())&& StringUtils.hasText(chatRecords.getAnswer())) {
+                messages.addAll(toSpringAiMessage(chatRecords));
+            }
         }
         return messages;
     }
@@ -141,7 +144,7 @@ public class AiMessageChatMemory implements ChatMemory {
     public static List<Message> toSpringAiMessage(ChatRecords chatRecords) {
         List<Media> mediaList = new ArrayList<>();
 
-        return List.of(new DefaultMessage(toSpringMessageType(MessageEnum.USER.getKey()), chatRecords.getPrompt(), mediaList),
+        return List.of(new DefaultMessage(toSpringMessageType(MessageEnum.USER.getKey()), chatRecords.getQuestion(), mediaList),
                 new DefaultMessage(toSpringMessageType(MessageEnum.AI.getKey()), chatRecords.getAnswer(), mediaList));
     }
 

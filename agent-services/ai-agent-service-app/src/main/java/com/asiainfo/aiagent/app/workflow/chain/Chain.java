@@ -1,6 +1,7 @@
 package com.asiainfo.aiagent.app.workflow.chain;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.exceptions.ExceptionUtil;
 import com.asiainfo.aiagent.app.enums.ChainStatus;
 import com.asiainfo.aiagent.app.enums.NodeType;
 import com.asiainfo.aiagent.app.enums.ChainNodeStatus;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.core.log.LogFormatUtils;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
@@ -44,14 +46,15 @@ public class Chain {
     public Chain execute() {
         while (hasNext()){
             currentNode = getNextNode();
-
+            // 添加已执行节点到context
+            nodeContext.add(currentNode);
 
             try {
                 currentResult = currentNode.execute(this);
             } catch (Exception e) {
                 log.error("节点：{} 执行异常", currentNode.getName(),e);
                 currentNode.setNodeStatus(ChainNodeStatus.ERROR);
-                currentNode.setErrorMessage(e.getMessage());
+                currentNode.setErrorMessage(ExceptionUtil.getMessage(e));
                 status = ChainStatus.ERROR;
 
                 streamResponse = Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))));
@@ -62,9 +65,6 @@ public class Chain {
             lastResult = currentResult;
 
             currentResult.writeContext(currentNode,this);
-
-            // 添加已执行节点到context
-            nodeContext.add(currentNode);
 
         }
         return this;
@@ -96,6 +96,14 @@ public class Chain {
         return CollectionUtil.findOne(nodes, node -> targetNodeId.equals(node.getId()));
     }
 
+    public Boolean isEnd(){
+        for (LfEdge edge : this.edges) {
+            if (edge.getSourceNodeId().equals(currentNode.getId())){
+                return false;
+            }
+        }
+        return true;
+    }
 
     public Boolean hasNext() {
         if (currentNode == null ){

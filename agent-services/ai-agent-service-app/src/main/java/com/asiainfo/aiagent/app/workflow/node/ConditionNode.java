@@ -55,6 +55,9 @@ public class ConditionNode extends ChainNode {
 
 
     private Boolean branchAssertion(Map<String, Object> branch) {
+        if ("ELSE".equals(branch.get("type"))){
+            return true;
+        }
         List<Boolean> conditionList = ((List<Map<String, Object>>) branch.get("conditions"))
                 .stream().map(item -> assertion((List<String>) item.get("field"), (String) item.get("compare"), item.get("value")))
                 .collect(Collectors.toList());

@@ -134,7 +134,7 @@ public abstract class ChainNode {
             }
 
         }
-        return text.replace("{", "").replace("}", "");
+        return text.replace("{{", "").replace("}}", "");
     }
 
 

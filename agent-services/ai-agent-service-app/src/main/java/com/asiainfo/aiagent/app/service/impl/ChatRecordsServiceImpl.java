@@ -104,7 +104,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
         QueryWrapper<ChatRecords> qw = buildQueryWrapper(bo);
 
 
-        Page<ChatRecordsVo> result = baseMapper.getVoPage(pageQuery.build(), qw);
+        Page<ChatRecordsVo> result = baseMapper.selectVoPage(pageQuery.build(), qw);
 
         List<ChatRecordsVo> chatRecordsVos = result.getRecords();
 
@@ -179,12 +179,12 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
         Map<String, Object> params = bo.getParams();
         QueryWrapper<ChatRecords> qw = Wrappers.query();
-        qw.eq(StringUtils.isNotBlank(bo.getSessionId()), "acr.session_id", bo.getSessionId());
-        qw.eq(bo.getAppId()!=null, "acr.app_id", bo.getAppId());
-        qw.eq(bo.getUseful()!=null, "acr.useful", bo.getUseful());
-        qw.eq(bo.getStatus()!=null, "acr.status", bo.getStatus());
-        qw.eq(bo.getCreateBy()!=null, "acr.create_by", bo.getCreateBy());
-        qw.like(StringUtils.isNotBlank(bo.getQuestion()), "acr.question", bo.getQuestion());
+        qw.eq(StringUtils.isNotBlank(bo.getSessionId()), "session_id", bo.getSessionId());
+        qw.eq(bo.getAppId()!=null, "app_id", bo.getAppId());
+        qw.eq(bo.getUseful()!=null, "useful", bo.getUseful());
+        qw.eq(bo.getStatus()!=null, "status", bo.getStatus());
+        qw.eq(bo.getCreateBy()!=null, "create_by", bo.getCreateBy());
+        qw.like(StringUtils.isNotBlank(bo.getQuestion()), "question", bo.getQuestion());
         return qw;
     }
 

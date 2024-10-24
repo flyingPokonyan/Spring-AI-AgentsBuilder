@@ -46,13 +46,13 @@ public class FunctionNode extends ChainNode {
         context.put("params", params);
 
         ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(language).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + language));
-        scriptExecutor.compile(code);
+
         Object resultObj = scriptExecutor.execute(code, params);
 
 
         Object answer = null;
 
-        if (!thisChain.hasNext()) {
+        if (chain.isEnd()) {
             answer = resultObj;
         }
 

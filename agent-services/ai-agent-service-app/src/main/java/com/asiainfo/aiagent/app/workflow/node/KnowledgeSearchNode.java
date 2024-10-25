@@ -12,6 +12,7 @@ import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.SpringUtils;
 import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
+import com.asiainfo.aiagent.knowledge.domain.BizDocument;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
@@ -22,6 +23,7 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
 
@@ -53,10 +55,14 @@ public class KnowledgeSearchNode extends ChainNode {
 
         List<Document> documents = vectorStore.similaritySearch(buildQueryRequest(question, knowledgeIds, knowledgeStoreSetting));
 
+        List<BizDocument> bizDocuments = DocUtil.toBizDocuments(documents);
 
-        String documentText = DocUtil.getDocumentText(documents);
+        String documentText = DocUtil.toBizDocuments(documents)
+                .stream().map(BizDocument::getContent)
+                .collect(Collectors.joining(System.lineSeparator()));
 
-        return new NodeResult(Map.of("paragraph_list",documents,
+        return new NodeResult(Map.of("paragraph_list",bizDocuments,
+                "question", question,
                 "data",documentText,
                 "start_time", startTime),Map.of(),null);
     }

@@ -12,7 +12,7 @@ import java.util.Set;
 /**
  * 登录用户身份权限
  *
- * 
+ *
  */
 
 @Data
@@ -23,24 +23,10 @@ public class LoginUser implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 租户ID
-     */
-    private String tenantId;
-
-    /**
      * 用户ID
      */
     private Long userId;
 
-    /**
-     * 部门ID
-     */
-    private Long deptId;
-
-    /**
-     * 部门名
-     */
-    private String deptName;
 
     /**
      * 用户唯一标识
@@ -83,14 +69,22 @@ public class LoginUser implements Serializable {
     private String os;
 
     /**
-     * 菜单权限
+     * 应用权限
      */
-    private Set<String> menuPermission;
+    private Set<String> appPermission;
 
     /**
-     * 角色权限
+     * 知识库权限
      */
-    private Set<String> rolePermission;
+    private Set<String> knowledgePermission;
+
+    /**
+     * 函数权限
+     */
+    private Set<String> functionPermission;
+
+
+    private Set<String> allPermissions;
 
     /**
      * 用户名
@@ -105,12 +99,12 @@ public class LoginUser implements Serializable {
     /**
      * 角色对象
      */
-    private List<RoleDTO> roles;
+    private RoleDTO role;
 
     /**
      * 数据权限 当前角色ID
      */
-    private Long roleId;
+    private String roleKey;
 
     /**
      * 客户端

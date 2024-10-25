@@ -7,7 +7,7 @@ import java.lang.annotation.*;
  *
  * 一个注解只能对应一个模板
  *
- * 
+ *
  * @version 3.5.0
  */
 @Target(ElementType.METHOD)
@@ -18,11 +18,13 @@ public @interface DataColumn {
     /**
      * 占位符关键字
      */
-    String[] key() default "deptName";
+    String[] key() default "target";
 
     /**
      * 占位符替换值
      */
-    String[] value() default "dept_id";
+    String[] value() default "id";
+
+
 
 }

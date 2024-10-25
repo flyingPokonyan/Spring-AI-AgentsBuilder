@@ -7,13 +7,14 @@ import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 import com.asiainfo.aiagent.common.core.constant.TenantConstants;
 import com.asiainfo.aiagent.common.core.constant.UserConstants;
 import com.asiainfo.aiagent.common.core.domain.model.LoginUser;
 import com.asiainfo.aiagent.common.core.enums.UserType;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -26,8 +27,6 @@ import java.util.function.Supplier;
  * <p>
  * 多用户体系 针对 多种用户类型 但权限控制不一致
  * 可以组成 多用户类型表与多设备类型 分别控制权限
- *
- * 
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LoginHelper {
@@ -49,14 +48,10 @@ public class LoginHelper {
     public static void login(LoginUser loginUser, SaLoginModel model) {
         SaStorage storage = SaHolder.getStorage();
         storage.set(LOGIN_USER_KEY, loginUser);
-        storage.set(TENANT_KEY, loginUser.getTenantId());
         storage.set(USER_KEY, loginUser.getUserId());
-        storage.set(DEPT_KEY, loginUser.getDeptId());
         model = ObjectUtil.defaultIfNull(model, new SaLoginModel());
         StpUtil.login(loginUser.getLoginId(),
-            model.setExtra(TENANT_KEY, loginUser.getTenantId())
-                .setExtra(USER_KEY, loginUser.getUserId())
-                .setExtra(DEPT_KEY, loginUser.getDeptId()));
+                model.setExtra(USER_KEY, loginUser.getUserId()));
         SaSession tokenSession = StpUtil.getTokenSession();
         tokenSession.updateTimeout(model.getTimeout());
         tokenSession.set(LOGIN_USER_KEY, loginUser);
@@ -90,7 +85,7 @@ public class LoginHelper {
      * 获取用户id
      */
     public static Long getUserId() {
-        return  Convert.toLong(getExtra(USER_KEY));
+        return Convert.toLong(getExtra(USER_KEY));
     }
 
     /**
@@ -133,7 +128,7 @@ public class LoginHelper {
      * @return 结果
      */
     public static boolean isSuperAdmin(Long userId) {
-        return UserConstants.SUPER_ADMIN_ID.equals(userId);
+        return UserConstants.SUPER_ADMIN.equals(userId);
     }
 
     public static boolean isSuperAdmin() {
@@ -152,7 +147,7 @@ public class LoginHelper {
 
     public static boolean isTenantAdmin() {
         Object value = getStorageIfAbsentSet(TENANT_ADMIN_KEY, () -> {
-            return isTenantAdmin(getLoginUser().getRolePermission());
+            return isTenantAdmin(Set.of(getLoginUser().getRoleKey()));
         });
         return Convert.toBool(value);
     }

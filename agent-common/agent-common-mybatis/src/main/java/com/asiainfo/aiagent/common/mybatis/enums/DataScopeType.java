@@ -15,7 +15,7 @@ import com.asiainfo.aiagent.common.mybatis.helper.DataPermissionHelper;
  * 内置服务 sdss 系统数据权限服务 内容参考 SysDataScopeService
  * 如需扩展更多自定义服务 可以参考 sdss 自行编写
  *
- * 
+ *
  * @version 3.5.0
  */
 @Getter
@@ -30,22 +30,12 @@ public enum DataScopeType {
     /**
      * 自定数据权限
      */
-    CUSTOM("2", " #{#deptName} IN ( #{@sdss.getRoleCustom( #user.roleId )} ) ", " 1 = 0 "),
-
-    /**
-     * 部门数据权限
-     */
-    DEPT("3", " #{#deptName} = #{#user.deptId} ", " 1 = 0 "),
-
-    /**
-     * 部门及以下数据权限
-     */
-    DEPT_AND_CHILD("4", " #{#deptName} IN ( #{@sdss.getDeptAndChild( #user.deptId )} )", " 1 = 0 "),
+    CUSTOM("2", " #{#target} IN ( #{@sdss.getUserCustom( #user.id,#targetType )} ) ", " 1 = 0 "),
 
     /**
      * 仅本人数据权限
      */
-    SELF("5", " #{#userName} = #{#user.userId} ", " 1 = 0 ");
+    SELF("3", " #{#createUser} = #{#user.id} ", " 1 = 0 ");
 
     private final String code;
 

@@ -37,7 +37,7 @@ import java.util.function.Function;
 /**
  * 数据权限过滤
  *
- * 
+ *
  * @version 3.5.0
  */
 @Slf4j
@@ -65,7 +65,9 @@ public class PlusDataPermissionHandler {
         if (ObjectUtil.isNull(currentUser)) {
             currentUser = LoginHelper.getLoginUser();
             DataPermissionHelper.setVariable("user", currentUser);
+            DataPermissionHelper.setVariable("targetType", dataPermissionCacheMap.get(mappedStatementId).targetType().getKey());
         }
+
         // 如果是超级管理员或租户管理员，则不过滤数据
         if (LoginHelper.isSuperAdmin() || LoginHelper.isTenantAdmin()) {
             return where;
@@ -99,42 +101,41 @@ public class PlusDataPermissionHandler {
         context.setBeanResolver(beanResolver);
         DataPermissionHelper.getContext().forEach(context::setVariable);
         Set<String> conditions = new HashSet<>();
-        for (RoleDTO role : user.getRoles()) {
-            user.setRoleId(role.getRoleId());
-            // 获取角色权限泛型
-            DataScopeType type = DataScopeType.findCode(role.getDataScope());
-            if (ObjectUtil.isNull(type)) {
-                throw new ServiceException("角色数据范围异常 => " + role.getDataScope());
+        RoleDTO role = user.getRole();
+        user.setRoleKey(role.getRoleKey());
+        // 获取角色权限泛型
+        DataScopeType type = DataScopeType.findCode(role.getDataScope());
+        if (ObjectUtil.isNull(type)) {
+            throw new ServiceException("角色数据范围异常 => " + role.getDataScope());
+        }
+        // 全部数据权限直接返回
+        if (type == DataScopeType.ALL) {
+            return "";
+        }
+        boolean isSuccess = false;
+        for (DataColumn dataColumn : dataColumns) {
+            if (dataColumn.key().length != dataColumn.value().length) {
+                throw new ServiceException("角色数据范围异常 => key与value长度不匹配");
             }
-            // 全部数据权限直接返回
-            if (type == DataScopeType.ALL) {
-                return "";
-            }
-            boolean isSuccess = false;
-            for (DataColumn dataColumn : dataColumns) {
-                if (dataColumn.key().length != dataColumn.value().length) {
-                    throw new ServiceException("角色数据范围异常 => key与value长度不匹配");
-                }
-                // 不包含 key 变量 则不处理
-                if (!StringUtils.containsAny(type.getSqlTemplate(),
+            // 不包含 key 变量 则不处理
+            if (!StringUtils.containsAny(type.getSqlTemplate(),
                     Arrays.stream(dataColumn.key()).map(key -> "#" + key).toArray(String[]::new)
-                )) {
-                    continue;
-                }
-                // 设置注解变量 key 为表达式变量 value 为变量值
-                for (int i = 0; i < dataColumn.key().length; i++) {
-                    context.setVariable(dataColumn.key()[i], dataColumn.value()[i]);
-                }
+            )) {
+                continue;
+            }
+            // 设置注解变量 key 为表达式变量 value 为变量值
+            for (int i = 0; i < dataColumn.key().length; i++) {
+                context.setVariable(dataColumn.key()[i], dataColumn.value()[i]);
+            }
 
-                // 解析sql模板并填充
-                String sql = parser.parseExpression(type.getSqlTemplate(), parserContext).getValue(context, String.class);
-                conditions.add(joinStr + sql);
-                isSuccess = true;
-            }
-            // 未处理成功则填充兜底方案
-            if (!isSuccess && StringUtils.isNotBlank(type.getElseSql())) {
-                conditions.add(joinStr + type.getElseSql());
-            }
+            // 解析sql模板并填充
+            String sql = parser.parseExpression(type.getSqlTemplate(), parserContext).getValue(context, String.class);
+            conditions.add(joinStr + sql);
+            isSuccess = true;
+        }
+        // 未处理成功则填充兜底方案
+        if (!isSuccess && StringUtils.isNotBlank(type.getElseSql())) {
+            conditions.add(joinStr + type.getElseSql());
         }
 
         if (CollUtil.isNotEmpty(conditions)) {

@@ -1,11 +1,13 @@
 package com.asiainfo.aiagent.common.mybatis.annotation;
 
+import com.asiainfo.aiagent.common.core.enums.BizTargetType;
+
 import java.lang.annotation.*;
 
 /**
  * 数据权限组
  *
- * 
+ *
  * @version 3.5.0
  */
 @Target({ElementType.METHOD, ElementType.TYPE})
@@ -14,5 +16,7 @@ import java.lang.annotation.*;
 public @interface DataPermission {
 
     DataColumn[] value();
+
+    BizTargetType targetType();
 
 }

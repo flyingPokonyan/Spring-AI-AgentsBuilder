@@ -10,8 +10,8 @@
         "height": 517,
         "stepName": "基本信息",
         "node_data": {
-          "desc": "",
-          "name": "",
+          "desc": null,
+          "name": null,
           "prologue": "您好，我是 智能应用构建 助手，您可以向我提出 问题。\n- 引导问题一\n- 引导问题二"
         }
       }

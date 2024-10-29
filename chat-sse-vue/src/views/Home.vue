@@ -123,7 +123,7 @@ const messages = ref([
         },
         body: JSON.stringify({
           question: inputText.value,
-          sessionId: 2
+          sessionId: "1825895155539505153"
         }),
         onmessage(msg) {
           console.log('msg',msg)

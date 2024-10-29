@@ -4,14 +4,18 @@ import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 import com.asiainfo.aiagent.components.enums.ScriptLanguage;
 import com.asiainfo.aiagent.components.script.common.CommonScriptExecutor;
-import org.codehaus.commons.compiler.CompilerFactoryFactory;
-import org.codehaus.commons.compiler.IScriptEvaluator;
+import org.noear.liquor.eval.CodeSpec;
+import org.noear.liquor.eval.Execable;
+import org.noear.liquor.eval.ParamSpec;
+import org.noear.liquor.eval.Scripts;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
 
 @Service
 public class JavaExecutorImpl  extends CommonScriptExecutor {
+
+    private boolean isCache;
     @Override
     public ScriptLanguage type() {
         return ScriptLanguage.JAVA;
@@ -19,18 +23,16 @@ public class JavaExecutorImpl  extends CommonScriptExecutor {
 
     @Override
     public Object execute(String script, Map<String, Object> params) throws Exception {
-        IScriptEvaluator se = (IScriptEvaluator) compile(script);
-        return se.evaluate(new Object[]{params});
+        Execable execable = (Execable) compile(script);
+        return execable.exec(params);
     }
 
     @Override
     public Object compile(String script) throws Exception {
-        IScriptEvaluator se = CompilerFactoryFactory.getDefaultCompilerFactory(this.getClass().getClassLoader()).newScriptEvaluator();
-        se.setTargetVersion(8);
-        se.setReturnType(Object.class);
-        se.setParameters(new String[] {"_meta"}, new Class[] {Map.class});
-        se.cook(convertScript(script));
-        return se;
+        CodeSpec codeSpec = new CodeSpec(convertScript(script))
+                .returnType(Object.class)
+                .parameters(new ParamSpec("_meta", Map.class)).cached(true);
+        return Scripts.compile(codeSpec);
     }
 
 
@@ -48,9 +50,9 @@ public class JavaExecutorImpl  extends CommonScriptExecutor {
             throw new RuntimeException("cannot find class defined");
         }
 
-        return "com.asiainfo.aiagent.components.script.body.JaninoCommonScriptBody;\n" +
+        return "com.asiainfo.aiagent.components.script.body.CommonScriptBody;\n" +
                 script1 + "\n" +
                 StrUtil.format("{} item = new {}();\n", className, className) +
-                "if (item instanceof JaninoCommonScriptBody){item.body(_meta);return null;}else{return item.body(_meta);}";
+                "if (item instanceof CommonScriptBody){item.body(_meta);return null;}else{return item.body(_meta);}";
     }
 }

@@ -32,6 +32,7 @@
         <spring.cloud.version>2023.0.1.2</spring.cloud.version>
         <rocketmq.starter.vsrsion>2.3.0</rocketmq.starter.vsrsion>
         <jython.version>2.7.3</jython.version>
+        <liquor.version>1.3.6</liquor.version>
         <janino.version>3.1.12</janino.version>
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
@@ -153,11 +154,17 @@
                 <version>${jython.version}</version>
             </dependency>
 
-
             <dependency>
                 <groupId>org.codehaus.janino</groupId>
                 <artifactId>janino</artifactId>
                 <version>${janino.version}</version>
+            </dependency>
+
+
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>liquor-eval</artifactId>
+                <version>${liquor.version}</version>
             </dependency>
 
             <dependency>

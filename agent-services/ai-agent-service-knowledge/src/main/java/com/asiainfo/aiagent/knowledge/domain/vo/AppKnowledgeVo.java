@@ -1,6 +1,6 @@
-package com.asiainfo.aiagent.app.domain.vo;
+package com.asiainfo.aiagent.knowledge.domain.vo;
 
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.knowledge.domain.AppKnowledge;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;

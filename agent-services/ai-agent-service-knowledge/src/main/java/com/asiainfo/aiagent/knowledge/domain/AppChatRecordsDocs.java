@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.app.domain;
+package com.asiainfo.aiagent.knowledge.domain;
 
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
@@ -16,7 +16,7 @@ import java.io.Serial;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("app_chat_records_docs")
-public class ChatRecordsDocs extends BaseEntity {
+public class AppChatRecordsDocs extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;

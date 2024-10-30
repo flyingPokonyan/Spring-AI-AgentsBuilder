@@ -2,7 +2,6 @@ package com.asiainfo.aiagent.knowledge.service.impl;
 
 import cn.hutool.core.lang.Assert;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
-import com.asiainfo.aiagent.common.core.exception.ServiceException;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
@@ -13,13 +12,13 @@ import com.asiainfo.aiagent.common.web.enums.BusinessType;
 import com.asiainfo.aiagent.knowledge.domain.BizDocument;
 import com.asiainfo.aiagent.knowledge.domain.StoreDoc;
 import com.asiainfo.aiagent.knowledge.domain.StoreDocSeg;
-import com.asiainfo.aiagent.knowledge.domain.StoreSegQuestion;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.bo.StoreSegQuestionBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.enums.SplitType;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocMapper;
 import com.asiainfo.aiagent.knowledge.mapper.StoreDocSegMapper;
+import com.asiainfo.aiagent.knowledge.service.IAppChatRecordsDocsService;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
 import com.asiainfo.aiagent.knowledge.service.IStoreSegQuestionService;
 import com.asiainfo.aiagent.knowledge.utils.DocUtil;
@@ -30,7 +29,6 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
@@ -55,6 +53,8 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
     private final MQProducer mqProducer;
 
     private final IStoreSegQuestionService segQuestionService;
+
+    private final IAppChatRecordsDocsService chatRecordsService;
 
     /**
      * 查询文档片段
@@ -273,7 +273,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
         mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, getDeleteDocument(baseMapper.selectBatchIds(ids)), UUID.randomUUID().toString(),true);
 
-        mqProducer.sendSecureMsg(RocketMQConstants.CHAT_RECORD_DOC_REL_TOPIC, ids,UUID.randomUUID(),false);
+        chatRecordsService.deleteBySegIds(ids);
 
         return baseMapper.deleteBatchIds(ids) > 0;
     }
@@ -296,7 +296,7 @@ public class StoreDocSegServiceImpl extends ServiceImpl<StoreDocSegMapper, Store
 
         List<Long> segIds = docSegList.stream().map(StoreDocSeg::getId).collect(Collectors.toList());
 
-        mqProducer.sendSecureMsg(RocketMQConstants.CHAT_RECORD_DOC_REL_TOPIC, segIds,UUID.randomUUID(),false);
+        chatRecordsService.deleteBySegIds(segIds);
 
         baseMapper.deleteBatchIds(segIds);
         return true;

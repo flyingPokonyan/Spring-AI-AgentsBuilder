@@ -2,9 +2,9 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper">
+<mapper namespace="com.asiainfo.aiagent.knowledge.mapper.AppKnowledgeMapper">
 
-    <select id="getVoPage" resultType="com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo">
+    <select id="getVoPage" resultType="com.asiainfo.aiagent.knowledge.domain.vo.AppKnowledgeVo">
         select aak.*, sk.name as knowledge_name,sk.type as knowledge_type
         from app_app_knowledge aak
                  left join store_knowledge sk on aak.knowledge_id = sk.id

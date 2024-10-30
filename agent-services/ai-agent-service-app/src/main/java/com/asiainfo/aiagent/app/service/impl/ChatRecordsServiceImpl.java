@@ -4,9 +4,9 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.asiainfo.aiagent.app.domain.App;
 import com.asiainfo.aiagent.app.domain.dto.ImportDocDto;
-import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
+import com.asiainfo.aiagent.knowledge.domain.vo.ChatRecordsDocsVo;
 import com.asiainfo.aiagent.app.mapper.AppMapper;
-import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
+import com.asiainfo.aiagent.knowledge.service.IAppChatRecordsDocsService;
 import com.asiainfo.aiagent.common.core.enums.EnableStatus;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.core.utils.StringUtils;
@@ -16,7 +16,6 @@ import com.asiainfo.aiagent.knowledge.domain.bo.StoreDocSegBo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreDocSegVo;
 import com.asiainfo.aiagent.knowledge.domain.vo.StoreKnowledgeVo;
 import com.asiainfo.aiagent.knowledge.service.IStoreDocSegService;
-import com.asiainfo.aiagent.knowledge.service.IStoreDocService;
 import com.asiainfo.aiagent.knowledge.service.IStoreKnowledgeService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -36,7 +35,6 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 /**
@@ -53,7 +51,7 @@ public class ChatRecordsServiceImpl extends ServiceImpl<ChatRecordsMapper, ChatR
 
     private final AppMapper appMapper;
 
-    private final IChatRecordsDocsService chatRecordsDocsService;
+    private final IAppChatRecordsDocsService chatRecordsDocsService;
 
     private final IStoreDocSegService docSegService;
 

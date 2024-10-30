@@ -1,6 +1,6 @@
-package com.asiainfo.aiagent.app.domain.bo;
+package com.asiainfo.aiagent.knowledge.domain.bo;
 
-import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.knowledge.domain.AppChatRecordsDocs;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
@@ -17,7 +17,7 @@ import jakarta.validation.constraints.*;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@AutoMapper(target = ChatRecordsDocs.class, reverseConvertGenerate = false)
+@AutoMapper(target = AppChatRecordsDocs.class, reverseConvertGenerate = false)
 public class ChatRecordsDocsBo extends BaseEntity {
 
     /**

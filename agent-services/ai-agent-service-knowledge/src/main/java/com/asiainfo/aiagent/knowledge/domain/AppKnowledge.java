@@ -1,4 +1,4 @@
-package com.asiainfo.aiagent.app.domain;
+package com.asiainfo.aiagent.knowledge.domain;
 
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;

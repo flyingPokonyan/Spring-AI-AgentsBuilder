@@ -4,9 +4,9 @@ import cn.hutool.core.collection.CollectionUtil;
 import com.asiainfo.aiagent.app.advisor.ChatMemoryAdvisor;
 import com.asiainfo.aiagent.app.constants.ChatSettings;
 import com.asiainfo.aiagent.app.domain.ChatRecords;
-import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
+import com.asiainfo.aiagent.knowledge.domain.AppChatRecordsDocs;
 import com.asiainfo.aiagent.app.enums.MessageEnum;
-import com.asiainfo.aiagent.app.mapper.ChatRecordsDocsMapper;
+import com.asiainfo.aiagent.knowledge.mapper.ChatRecordsDocsMapper;
 import com.asiainfo.aiagent.app.service.IChatRecordsService;
 import com.asiainfo.aiagent.knowledge.constants.DocMetaData;
 import lombok.RequiredArgsConstructor;
@@ -91,21 +91,21 @@ public class AiMessageChatMemory implements ChatMemory {
         chatRecordsDocsMapper.insertBatch(doc2ChatRecordsDocs(chatRecords.getId(),documents));
     }
 
-    private Collection<ChatRecordsDocs> doc2ChatRecordsDocs(Long chatId, List<Document> documents) {
+    private Collection<AppChatRecordsDocs> doc2ChatRecordsDocs(Long chatId, List<Document> documents) {
 
 
         return documents.stream().map(doc->{
             Map<String, Object> metadata = doc.getMetadata();
-            ChatRecordsDocs chatRecordsDocs = new ChatRecordsDocs();
-            chatRecordsDocs.setChatId(chatId);
-            chatRecordsDocs.setKnowledgeId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_KNOWLEDGE_ID)));
-            chatRecordsDocs.setDocId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_PARENT_DOC_ID)));
-            chatRecordsDocs.setSegId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_SEGMENT_ID)));
+            AppChatRecordsDocs appChatRecordsDocs = new AppChatRecordsDocs();
+            appChatRecordsDocs.setChatId(chatId);
+            appChatRecordsDocs.setKnowledgeId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_KNOWLEDGE_ID)));
+            appChatRecordsDocs.setDocId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_PARENT_DOC_ID)));
+            appChatRecordsDocs.setSegId(Long.valueOf((String) metadata.get(DocMetaData.METADATA_SEGMENT_ID)));
             Float distance = (Float) metadata.get(DISTANCE_FIELD_NAME);
             BigDecimal decimal = BigDecimal.valueOf((1 - distance));
 
-            chatRecordsDocs.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
-            return chatRecordsDocs;
+            appChatRecordsDocs.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
+            return appChatRecordsDocs;
         }).collect(Collectors.toList());
     }
 

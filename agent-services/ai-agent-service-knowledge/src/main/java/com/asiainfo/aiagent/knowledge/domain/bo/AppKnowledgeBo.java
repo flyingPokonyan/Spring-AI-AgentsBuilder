@@ -1,6 +1,6 @@
-package com.asiainfo.aiagent.app.domain.bo;
+package com.asiainfo.aiagent.knowledge.domain.bo;
 
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
+import com.asiainfo.aiagent.knowledge.domain.AppKnowledge;
 import com.asiainfo.aiagent.common.mybatis.core.domain.BaseEntity;
 import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;

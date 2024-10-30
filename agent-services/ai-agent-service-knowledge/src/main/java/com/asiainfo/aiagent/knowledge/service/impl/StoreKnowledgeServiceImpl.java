@@ -68,6 +68,8 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
 
     private final IStoreQuestionService questionService;
 
+    private final IAppKnowledgeService appKnowledgeService;
+
     /**
      * 查询知识库
      */
@@ -224,7 +226,8 @@ public class StoreKnowledgeServiceImpl implements IStoreKnowledgeService {
         if (CollectionUtils.isEmpty(ids)){
             return true;
         }
-        mpProducer.sendSecureMsg(RocketMQConstants.APP_KNOWLEDGE_REL_TOPIC, ids,UUID.randomUUID(),false);
+
+        appKnowledgeService.deleteByKnowledgeIds(ids);
 
         // 删除所有问题
         questionService.deleteByKnowledgeIds(ids);

@@ -1,7 +1,6 @@
-package com.asiainfo.aiagent.app.service.impl;
+package com.asiainfo.aiagent.knowledge.service.impl;
 
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
-import com.asiainfo.aiagent.common.core.utils.StringUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -10,11 +9,11 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.asiainfo.aiagent.app.domain.bo.AppKnowledgeBo;
-import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
-import com.asiainfo.aiagent.app.mapper.AppKnowledgeMapper;
-import com.asiainfo.aiagent.app.service.IAppKnowledgeService;
+import com.asiainfo.aiagent.knowledge.domain.bo.AppKnowledgeBo;
+import com.asiainfo.aiagent.knowledge.domain.vo.AppKnowledgeVo;
+import com.asiainfo.aiagent.knowledge.domain.AppKnowledge;
+import com.asiainfo.aiagent.knowledge.mapper.AppKnowledgeMapper;
+import com.asiainfo.aiagent.knowledge.service.IAppKnowledgeService;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -126,5 +125,14 @@ public class AppKnowledgeServiceImpl extends ServiceImpl<AppKnowledgeMapper, App
         List<Long> ids = getByAppIds(appIds).stream().map(AppKnowledge::getId).collect(Collectors.toList());
 
         deleteWithValidByIds(ids,true);
+    }
+
+    @Override
+    public Boolean deleteByKnowledgeIds(Collection<Long> knowledgeIds) {
+        if (CollectionUtils.isEmpty(knowledgeIds)){
+            return true;
+        }
+        return baseMapper.delete(new LambdaQueryWrapper<AppKnowledge>()
+                .in(AppKnowledge::getKnowledgeId, knowledgeIds)) > 0;
     }
 }

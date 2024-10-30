@@ -1,10 +1,9 @@
-package com.asiainfo.aiagent.app.mapper;
+package com.asiainfo.aiagent.knowledge.mapper;
 
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
-import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
+import com.asiainfo.aiagent.knowledge.domain.AppKnowledge;
+import com.asiainfo.aiagent.knowledge.domain.vo.AppKnowledgeVo;
 import com.asiainfo.aiagent.common.mybatis.core.mapper.BaseMapperPlus;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;

@@ -1,7 +1,7 @@
-package com.asiainfo.aiagent.app.service.impl;
+package com.asiainfo.aiagent.knowledge.service.impl;
 
-import com.asiainfo.aiagent.app.domain.ChatRecordsDocs;
-import com.asiainfo.aiagent.app.domain.bo.ChatRecordsDocsBo;
+import com.asiainfo.aiagent.knowledge.domain.AppChatRecordsDocs;
+import com.asiainfo.aiagent.knowledge.domain.bo.ChatRecordsDocsBo;
 import com.asiainfo.aiagent.common.core.utils.MapstructUtils;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
@@ -10,10 +10,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
-import com.asiainfo.aiagent.app.mapper.ChatRecordsDocsMapper;
-import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
-import org.springframework.transaction.annotation.Transactional;
+import com.asiainfo.aiagent.knowledge.domain.vo.ChatRecordsDocsVo;
+import com.asiainfo.aiagent.knowledge.mapper.ChatRecordsDocsMapper;
+import com.asiainfo.aiagent.knowledge.service.IAppChatRecordsDocsService;
 import org.springframework.util.CollectionUtils;
 
 import java.util.Collections;
@@ -30,7 +29,7 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor
 @Service
-public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
+public class AppChatRecordsDocsServiceImpl implements IAppChatRecordsDocsService {
 
     private final ChatRecordsDocsMapper baseMapper;
 
@@ -47,7 +46,7 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
      */
     @Override
     public TableDataInfo<ChatRecordsDocsVo> queryPageList(ChatRecordsDocsBo bo, PageQuery pageQuery) {
-        LambdaQueryWrapper<ChatRecordsDocs> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<AppChatRecordsDocs> lqw = buildQueryWrapper(bo);
         Page<ChatRecordsDocsVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
@@ -57,17 +56,17 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
      */
     @Override
     public List<ChatRecordsDocsVo> queryList(ChatRecordsDocsBo bo) {
-        LambdaQueryWrapper<ChatRecordsDocs> lqw = buildQueryWrapper(bo);
+        LambdaQueryWrapper<AppChatRecordsDocs> lqw = buildQueryWrapper(bo);
         return baseMapper.selectVoList(lqw);
     }
 
-    private LambdaQueryWrapper<ChatRecordsDocs> buildQueryWrapper(ChatRecordsDocsBo bo) {
+    private LambdaQueryWrapper<AppChatRecordsDocs> buildQueryWrapper(ChatRecordsDocsBo bo) {
         Map<String, Object> params = bo.getParams();
-        LambdaQueryWrapper<ChatRecordsDocs> lqw = Wrappers.lambdaQuery();
-        lqw.eq(bo.getSegId() != null, ChatRecordsDocs::getSegId, bo.getSegId());
-        lqw.eq(bo.getKnowledgeId() != null, ChatRecordsDocs::getKnowledgeId, bo.getKnowledgeId());
-        lqw.eq(bo.getDocId() != null, ChatRecordsDocs::getDocId, bo.getDocId());
-        lqw.eq(bo.getChatId() != null, ChatRecordsDocs::getChatId, bo.getChatId());
+        LambdaQueryWrapper<AppChatRecordsDocs> lqw = Wrappers.lambdaQuery();
+        lqw.eq(bo.getSegId() != null, AppChatRecordsDocs::getSegId, bo.getSegId());
+        lqw.eq(bo.getKnowledgeId() != null, AppChatRecordsDocs::getKnowledgeId, bo.getKnowledgeId());
+        lqw.eq(bo.getDocId() != null, AppChatRecordsDocs::getDocId, bo.getDocId());
+        lqw.eq(bo.getChatId() != null, AppChatRecordsDocs::getChatId, bo.getChatId());
         return lqw;
     }
 
@@ -76,7 +75,7 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
      */
     @Override
     public Boolean insertByBo(ChatRecordsDocsBo bo) {
-        ChatRecordsDocs add = MapstructUtils.convert(bo, ChatRecordsDocs.class);
+        AppChatRecordsDocs add = MapstructUtils.convert(bo, AppChatRecordsDocs.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -90,7 +89,7 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
      */
     @Override
     public Boolean updateByBo(ChatRecordsDocsBo bo) {
-        ChatRecordsDocs update = MapstructUtils.convert(bo, ChatRecordsDocs.class);
+        AppChatRecordsDocs update = MapstructUtils.convert(bo, AppChatRecordsDocs.class);
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
     }
@@ -98,7 +97,7 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(ChatRecordsDocs entity){
+    private void validEntityBeforeSave(AppChatRecordsDocs entity){
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -117,12 +116,12 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
     }
 
     @Override
-    public List<ChatRecordsDocs> getByRecordIds(Collection<Long> recordIds) {
+    public List<AppChatRecordsDocs> getByRecordIds(Collection<Long> recordIds) {
         if (CollectionUtils.isEmpty(recordIds)){
             return Collections.emptyList();
         }
-        return baseMapper.selectList(new LambdaQueryWrapper<ChatRecordsDocs>()
-                .in(ChatRecordsDocs::getChatId,recordIds));
+        return baseMapper.selectList(new LambdaQueryWrapper<AppChatRecordsDocs>()
+                .in(AppChatRecordsDocs::getChatId,recordIds));
     }
 
     @Override
@@ -130,13 +129,22 @@ public class ChatRecordsDocsServiceImpl implements IChatRecordsDocsService {
         if (CollectionUtils.isEmpty(recordIds)){
             return Collections.emptyList();
         }
-        return baseMapper.selectVoList(new LambdaQueryWrapper<ChatRecordsDocs>()
-                .in(ChatRecordsDocs::getChatId,recordIds));
+        return baseMapper.selectVoList(new LambdaQueryWrapper<AppChatRecordsDocs>()
+                .in(AppChatRecordsDocs::getChatId,recordIds));
     }
 
     @Override
     public Boolean deleteByRecordIds(Collection<Long> recordIds) {
-        List<Long> ids = getByRecordIds(recordIds).stream().map(ChatRecordsDocs::getId).collect(Collectors.toList());
+        List<Long> ids = getByRecordIds(recordIds).stream().map(AppChatRecordsDocs::getId).collect(Collectors.toList());
         return deleteWithValidByIds(ids,true);
+    }
+
+    @Override
+    public Boolean deleteBySegIds(Collection<Long> segIds) {
+         if (CollectionUtils.isEmpty(segIds)){
+            return true;
+        }
+        return baseMapper.delete(new LambdaQueryWrapper<AppChatRecordsDocs>()
+                .in(AppChatRecordsDocs::getSegId, segIds)) > 0;
     }
 }

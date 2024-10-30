@@ -1,8 +1,8 @@
-package com.asiainfo.aiagent.app.controller;
+package com.asiainfo.aiagent.knowledge.controller;
 
 import java.util.List;
 
-import com.asiainfo.aiagent.app.domain.bo.ChatRecordsDocsBo;
+import com.asiainfo.aiagent.knowledge.domain.bo.ChatRecordsDocsBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -18,8 +18,8 @@ import com.asiainfo.aiagent.common.core.validate.AddGroup;
 import com.asiainfo.aiagent.common.core.validate.EditGroup;
 import com.asiainfo.aiagent.common.web.enums.BusinessType;
 import com.asiainfo.aiagent.common.core.excel.utils.ExcelUtil;
-import com.asiainfo.aiagent.app.domain.vo.ChatRecordsDocsVo;
-import com.asiainfo.aiagent.app.service.IChatRecordsDocsService;
+import com.asiainfo.aiagent.knowledge.domain.vo.ChatRecordsDocsVo;
+import com.asiainfo.aiagent.knowledge.service.IAppChatRecordsDocsService;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 
 /**
@@ -34,7 +34,7 @@ import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 @RequestMapping("/app/chatRecordsDocs")
 public class ChatRecordsDocsController extends BaseController {
 
-    private final IChatRecordsDocsService appFeedbackDocsService;
+    private final IAppChatRecordsDocsService appFeedbackDocsService;
 
     /**
      * 查询对话记录关联文档列表

@@ -1,8 +1,8 @@
-package com.asiainfo.aiagent.app.service;
+package com.asiainfo.aiagent.knowledge.service;
 
-import com.asiainfo.aiagent.app.domain.AppKnowledge;
-import com.asiainfo.aiagent.app.domain.vo.AppKnowledgeVo;
-import com.asiainfo.aiagent.app.domain.bo.AppKnowledgeBo;
+import com.asiainfo.aiagent.knowledge.domain.AppKnowledge;
+import com.asiainfo.aiagent.knowledge.domain.vo.AppKnowledgeVo;
+import com.asiainfo.aiagent.knowledge.domain.bo.AppKnowledgeBo;
 import com.asiainfo.aiagent.common.mybatis.core.page.TableDataInfo;
 import com.asiainfo.aiagent.common.mybatis.core.page.PageQuery;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -51,4 +51,6 @@ public interface IAppKnowledgeService extends IService<AppKnowledge> {
     List<AppKnowledge> getByAppIds(Collection<Long> appId);
 
     void deleteByAppIds(Collection<Long> ids);
+
+    Boolean deleteByKnowledgeIds(Collection<Long> knowledgeIds);
 }

@@ -1,9 +1,0 @@
-com.asiainfo.aiagent.common.core.config.ApplicationConfig
-com.asiainfo.aiagent.common.core.config.AsyncConfig
-com.asiainfo.aiagent.common.core.config.AgentConfig
-com.asiainfo.aiagent.common.core.config.ThreadPoolConfig
-com.asiainfo.aiagent.common.core.config.ValidatorConfig
-com.asiainfo.aiagent.common.core.utils.SpringUtils
-com.asiainfo.aiagent.common.core.config.JacksonConfig
-com.asiainfo.aiagent.common.core.translation.config.TranslationConfig
-com.asiainfo.aiagent.common.core.translation.core.impl.UserNameTranslationImpl

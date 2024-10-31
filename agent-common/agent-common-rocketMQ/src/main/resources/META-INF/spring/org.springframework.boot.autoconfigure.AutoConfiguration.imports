@@ -1,2 +1,0 @@
-org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration
-com.asiainfo.aiagent.common.rocketMQ.config.TransactionAutoConfiguration

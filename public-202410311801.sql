@@ -23,28 +23,29 @@ DROP TABLE IF EXISTS `application`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `prologue` varchar(4096) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `dialogue_number` int(11) NOT NULL,
-  `dataset_setting` json NOT NULL,
-  `model_setting` json NOT NULL,
-  `problem_optimization` tinyint(1) NOT NULL,
-  `model_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `icon` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `work_flow` json NOT NULL,
-  `model_params_setting` json NOT NULL,
-  `stt_model_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `stt_model_enable` tinyint(1) NOT NULL,
-  `tts_model_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `tts_model_enable` tinyint(1) NOT NULL,
-  `tts_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `problem_optimization_prompt` text COLLATE utf8mb4_unicode_ci
+                               `create_time` datetime NOT NULL,
+                               `update_time` datetime NOT NULL,
+                               `create_by` bigint NOT NULL,
+                               `update_by` bigint NOT NULL,
+                               `id` bigint  NOT NULL,
+                               `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `description` varchar(512) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `prologue` varchar(4096) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `dialogue_number` int(11) NOT NULL,
+                               `dataset_setting` json NOT NULL,
+                               `model_setting` json NOT NULL,
+                               `problem_optimization` tinyint(1) NOT NULL,
+                               `model_id` bigint  DEFAULT NULL,
+                               `icon` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `type` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `work_flow` json NOT NULL,
+                               `model_params_setting` json NOT NULL,
+                               `stt_model_id` bigint COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                               `stt_model_enable` tinyint(1) NOT NULL,
+                               `tts_model_id` bigint COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                               `tts_model_enable` tinyint(1) NOT NULL,
+                               `tts_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                               `problem_optimization_prompt` text COLLATE utf8mb4_unicode_ci
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -65,15 +66,17 @@ DROP TABLE IF EXISTS `application_access_token`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_access_token` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `access_token` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `access_num` int(11) NOT NULL,
-  `white_active` tinyint(1) NOT NULL,
-  `white_list` json NOT NULL,
-  `show_source` tinyint(1) NOT NULL
+                                            `create_time` datetime NOT NULL,
+                                            `update_time` datetime NOT NULL,
+                                            `create_by` bigint NOT NULL,
+                                            `update_by` bigint NOT NULL,
+                                            `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                            `access_token` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                            `is_active` tinyint(1) NOT NULL,
+                                            `access_num` int(11) NOT NULL,
+                                            `white_active` tinyint(1) NOT NULL,
+                                            `white_list` json NOT NULL,
+                                            `show_source` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -94,15 +97,17 @@ DROP TABLE IF EXISTS `application_api_key`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_api_key` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `secret_key` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `allow_cross_domain` tinyint(1) NOT NULL,
-  `cross_domain_list` json NOT NULL
+                                       `create_time` datetime NOT NULL,
+                                       `update_time` datetime NOT NULL,
+                                       `create_by` bigint NOT NULL,
+                                       `update_by` bigint NOT NULL,
+                                       `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                       `secret_key` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                       `is_active` tinyint(1) NOT NULL,
+                                       `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                       `user_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                       `allow_cross_domain` tinyint(1) NOT NULL,
+                                       `cross_domain_list` json NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -123,13 +128,15 @@ DROP TABLE IF EXISTS `application_chat`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_chat` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `abstract` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `client_id` varchar(36) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `is_deleted` tinyint(1) NOT NULL
+                                    `create_time` datetime NOT NULL,
+                                    `update_time` datetime NOT NULL,
+                                    `create_by` bigint NOT NULL,
+                                    `update_by` bigint NOT NULL,
+                                    `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                    `abstract` varchar(1024) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                    `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                    `client_id` bigint COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                                    `is_deleted` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -150,20 +157,22 @@ DROP TABLE IF EXISTS `application_chat_record`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_chat_record` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `vote_status` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `problem_text` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `answer_text` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `message_tokens` int(11) NOT NULL,
-  `answer_tokens` int(11) NOT NULL,
-  `const` int(11) NOT NULL,
-  `details` json NOT NULL,
-  `improve_paragraph_id_list` json NOT NULL,
-  `run_time` double NOT NULL,
-  `index` int(11) NOT NULL,
-  `chat_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                                           `create_time` datetime NOT NULL,
+                                           `update_time` datetime NOT NULL,
+                                           `create_by` bigint NOT NULL,
+                                           `update_by` bigint NOT NULL,
+                                           `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                           `vote_status` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                           `problem_text` text COLLATE utf8mb4_unicode_ci NOT NULL,
+                                           `answer_text` text COLLATE utf8mb4_unicode_ci NOT NULL,
+                                           `message_tokens` int(11) NOT NULL,
+                                           `answer_tokens` int(11) NOT NULL,
+                                           `const` int(11) NOT NULL,
+                                           `details` json NOT NULL,
+                                           `improve_paragraph_id_list` json NOT NULL,
+                                           `run_time` double NOT NULL,
+                                           `index` int(11) NOT NULL,
+                                           `chat_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -184,11 +193,13 @@ DROP TABLE IF EXISTS `application_dataset_mapping`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_dataset_mapping` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                                               `create_time` datetime NOT NULL,
+                                               `update_time` datetime NOT NULL,
+                                               `create_by` bigint NOT NULL,
+                                               `update_by` bigint NOT NULL,
+                                               `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                               `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                               `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -209,12 +220,14 @@ DROP TABLE IF EXISTS `application_public_access_client`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_public_access_client` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `access_num` int(11) NOT NULL,
-  `intraday_access_num` int(11) NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                                                    `create_time` datetime NOT NULL,
+                                                    `update_time` datetime NOT NULL,
+                                                    `create_by` bigint NOT NULL,
+                                                    `update_by` bigint NOT NULL,
+                                                    `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                                    `access_num` int(11) NOT NULL,
+                                                    `intraday_access_num` int(11) NOT NULL,
+                                                    `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -235,11 +248,13 @@ DROP TABLE IF EXISTS `application_work_flow_version`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `application_work_flow_version` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `work_flow` json NOT NULL,
-  `application_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                                                 `create_time` datetime NOT NULL,
+                                                 `update_time` datetime NOT NULL,
+                                                 `create_by` bigint NOT NULL,
+                                                 `update_by` bigint NOT NULL,
+                                                 `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                                 `work_flow` json NOT NULL,
+                                                 `application_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -260,15 +275,17 @@ DROP TABLE IF EXISTS `dataset`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `dataset` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `type` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `meta` json NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `embedding_mode_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                           `create_time` datetime NOT NULL,
+                           `update_time` datetime NOT NULL,
+                           `create_by` bigint NOT NULL,
+                           `update_by` bigint NOT NULL,
+                           `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `description` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `type` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `meta` json NOT NULL,
+                           `user_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `embedding_mode_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -289,18 +306,20 @@ DROP TABLE IF EXISTS `document`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `document` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `char_length` int(11) NOT NULL,
-  `status` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `type` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `meta` json NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hit_handling_method` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `directly_return_similarity` double NOT NULL
+                            `create_time` datetime NOT NULL,
+                            `update_time` datetime NOT NULL,
+                            `create_by` bigint NOT NULL,
+                            `update_by` bigint NOT NULL,
+                            `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `char_length` int(11) NOT NULL,
+                            `status` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `is_active` tinyint(1) NOT NULL,
+                            `type` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `meta` json NOT NULL,
+                            `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `hit_handling_method` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                            `directly_return_similarity` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -321,16 +340,16 @@ DROP TABLE IF EXISTS `embedding`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `embedding` (
-  `id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `source_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `source_type` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `embedding` blob NOT NULL,
-  `meta` json NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `document_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `paragraph_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `search_vector` text COLLATE utf8mb4_unicode_ci NOT NULL
+                             `id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `source_id` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `source_type` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `is_active` tinyint(1) NOT NULL,
+                             `embedding` blob NOT NULL,
+                             `meta` json NOT NULL,
+                             `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `document_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `paragraph_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `search_vector` text COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -351,11 +370,13 @@ DROP TABLE IF EXISTS `file`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `file` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `file_name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `loid` int(11) NOT NULL
+                        `create_time` datetime NOT NULL,
+                        `update_time` datetime NOT NULL,
+                        `create_by` bigint NOT NULL,
+                        `update_by` bigint NOT NULL,
+                        `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `file_name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `loid` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -376,16 +397,18 @@ DROP TABLE IF EXISTS `function_lib`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `function_lib` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `desc` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `code` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `input_field_list` json NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `permission_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL
+                                `create_time` datetime NOT NULL,
+                                `update_time` datetime NOT NULL,
+                                `create_by` bigint NOT NULL,
+                                `update_by` bigint NOT NULL,
+                                `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                `name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                `desc` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                `code` text COLLATE utf8mb4_unicode_ci NOT NULL,
+                                `input_field_list` json NOT NULL,
+                                `user_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                `is_active` tinyint(1) NOT NULL,
+                                `permission_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -406,11 +429,13 @@ DROP TABLE IF EXISTS `image`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `image` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `image` blob NOT NULL,
-  `image_name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL
+                         `create_time` datetime NOT NULL,
+                         `update_time` datetime NOT NULL,
+                         `create_by` bigint NOT NULL,
+                         `update_by` bigint NOT NULL,
+                         `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `image` blob NOT NULL,
+                         `image_name` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -431,18 +456,20 @@ DROP TABLE IF EXISTS `model`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `model` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `model_type` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `model_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `provider` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `credential` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `meta` json NOT NULL,
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `permission_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL
+                         `create_time` datetime NOT NULL,
+                         `update_time` datetime NOT NULL,
+                         `create_by` bigint NOT NULL,
+                         `update_by` bigint NOT NULL,
+                         `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `model_type` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `model_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `provider` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `credential` text COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `user_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `meta` json NOT NULL,
+                         `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                         `permission_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -463,16 +490,18 @@ DROP TABLE IF EXISTS `paragraph`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `paragraph` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hit_num` int(11) NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `document_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                             `create_time` datetime NOT NULL,
+                             `update_time` datetime NOT NULL,
+                             `create_by` bigint NOT NULL,
+                             `update_by` bigint NOT NULL,
+                             `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `content` text COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `title` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `status` varchar(1) COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `hit_num` int(11) NOT NULL,
+                             `is_active` tinyint(1) NOT NULL,
+                             `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                             `document_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -493,12 +522,14 @@ DROP TABLE IF EXISTS `problem`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `problem` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `content` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hit_num` int(11) NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                           `create_time` datetime NOT NULL,
+                           `update_time` datetime NOT NULL,
+                           `create_by` bigint NOT NULL,
+                           `update_by` bigint NOT NULL,
+                           `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `content` varchar(256) COLLATE utf8mb4_unicode_ci NOT NULL,
+                           `hit_num` int(11) NOT NULL,
+                           `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -519,13 +550,15 @@ DROP TABLE IF EXISTS `problem_paragraph_mapping`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `problem_paragraph_mapping` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `dataset_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `document_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `paragraph_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `problem_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                                             `create_time` datetime NOT NULL,
+                                             `update_time` datetime NOT NULL,
+                                             `create_by` bigint NOT NULL,
+                                             `update_by` bigint NOT NULL,
+                                             `id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                             `dataset_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                             `document_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                             `paragraph_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                                             `problem_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -546,10 +579,12 @@ DROP TABLE IF EXISTS `system_setting`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `system_setting` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `type` int(11) NOT NULL,
-  `meta` json NOT NULL
+                                  `create_time` datetime NOT NULL,
+                                  `update_time` datetime NOT NULL,
+                                  `create_by` bigint NOT NULL,
+                                  `update_by` bigint NOT NULL,
+                                  `type` int(11) NOT NULL,
+                                  `meta` json NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -570,10 +605,12 @@ DROP TABLE IF EXISTS `team`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `team` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL
+                        `create_time` datetime NOT NULL,
+                        `update_time` datetime NOT NULL,
+                        `create_by` bigint NOT NULL,
+                        `update_by` bigint NOT NULL,
+                        `user_id` bigint COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -594,11 +631,13 @@ DROP TABLE IF EXISTS `team_member`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `team_member` (
-  `create_time` datetime(3) NOT NULL,
-  `update_time` datetime(3) NOT NULL,
-  `id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `team_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `user_id` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL
+                               `create_time` datetime NOT NULL,
+                               `update_time` datetime NOT NULL,
+                               `create_by` bigint NOT NULL,
+                               `update_by` bigint NOT NULL,
+                               `id` bigint  NOT NULL,
+                               `team_id` bigint  NOT NULL,
+                               `user_id` bigint  NOT null
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -619,14 +658,16 @@ DROP TABLE IF EXISTS `team_member_permission`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `team_member_permission` (
-  `create_time` datetime(6) NOT NULL,
-  `update_time` datetime(6) NOT NULL,
-  `id` binary(16) NOT NULL,
-  `auth_target_type` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `target` binary(16) NOT NULL,
-  `operate` json NOT NULL,
-  `member_id` binary(16) NOT NULL,
-  PRIMARY KEY (`id`)
+                                          `create_time` datetime NOT NULL,
+                                          `update_time` datetime NOT NULL,
+                                          `create_by` bigint NOT NULL,
+                                          `update_by` bigint NOT NULL,
+                                          `id` bigint NOT NULL,
+                                          `auth_target_type` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL,
+                                          `target` binary(16) NOT NULL,
+                                          `operate` json NOT NULL,
+                                          `member_id` binary(16) NOT NULL,
+                                          PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -647,18 +688,20 @@ DROP TABLE IF EXISTS `user`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user` (
-  `id` binary(16) NOT NULL,
-  `email` varchar(254) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `nick_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `username` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `is_active` tinyint(1) NOT NULL,
-  `create_time` datetime(6) DEFAULT NULL,
-  `update_time` datetime(6) DEFAULT NULL,
-  `source` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-  PRIMARY KEY (`id`)
+                        `id` bigint NOT NULL,
+                        `email` varchar(254) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+                        `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `nick_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `username` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `password` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `role` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        `is_active` tinyint(1) NOT NULL,
+                        `create_time` datetime DEFAULT NULL,
+                        `update_time` datetime DEFAULT NULL,
+                        `create_by` bigint NOT NULL,
+                        `update_by` bigint NOT NULL,
+                        `source` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+                        PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

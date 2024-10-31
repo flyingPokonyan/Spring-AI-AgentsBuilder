@@ -1,0 +1,80 @@
+package com.agents.builder.main.domain.vo;
+
+import com.agents.builder.main.domain.FunctionLib;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.agents.builder.common.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+
+
+
+/**
+ * 视图对象 function_lib
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = FunctionLib.class)
+public class FunctionLibVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long id;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String name;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String desc;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String code;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String inputFieldList;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long userId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Integer isActive;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String permissionType;
+
+
+}

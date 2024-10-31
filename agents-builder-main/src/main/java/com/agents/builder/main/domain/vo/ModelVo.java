@@ -1,0 +1,92 @@
+package com.agents.builder.main.domain.vo;
+
+import com.agents.builder.main.domain.Model;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.agents.builder.common.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+
+
+
+/**
+ * 视图对象 model
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = Model.class)
+public class ModelVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long id;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String name;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String modelType;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String modelName;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String provider;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String credential;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long userId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String meta;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String status;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String permissionType;
+
+
+}

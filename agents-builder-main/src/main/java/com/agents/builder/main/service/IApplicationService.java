@@ -1,0 +1,49 @@
+package com.agents.builder.main.service;
+
+import com.agents.builder.main.domain.Application;
+import com.agents.builder.main.domain.vo.ApplicationVo;
+import com.agents.builder.main.domain.bo.ApplicationBo;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.mybatis.core.page.PageQuery;
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * Service接口
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+public interface IApplicationService {
+
+    /**
+     * 查询
+     */
+    ApplicationVo queryById(Date createTime);
+
+    /**
+     * 查询列表
+     */
+    TableDataInfo<ApplicationVo> queryPageList(ApplicationBo bo, PageQuery pageQuery);
+
+    /**
+     * 查询列表
+     */
+    List<ApplicationVo> queryList(ApplicationBo bo);
+
+    /**
+     * 新增
+     */
+    Boolean insertByBo(ApplicationBo bo);
+
+    /**
+     * 修改
+     */
+    Boolean updateByBo(ApplicationBo bo);
+
+    /**
+     * 校验并批量删除信息
+     */
+    Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid);
+}

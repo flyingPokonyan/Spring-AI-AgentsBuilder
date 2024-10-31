@@ -1,0 +1,92 @@
+package com.agents.builder.main.domain.vo;
+
+import com.agents.builder.main.domain.Embedding;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.agents.builder.common.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+
+
+
+/**
+ * 视图对象 embedding
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = Embedding.class)
+public class EmbeddingVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String id;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String sourceId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String sourceType;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Integer isActive;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String embedding;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String meta;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long datasetId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long documentId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long paragraphId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String searchVector;
+
+
+}

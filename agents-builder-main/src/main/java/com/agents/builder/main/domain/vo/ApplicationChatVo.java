@@ -1,0 +1,62 @@
+package com.agents.builder.main.domain.vo;
+
+import com.agents.builder.main.domain.ApplicationChat;
+import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
+import com.alibaba.excel.annotation.ExcelProperty;
+import com.agents.builder.common.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
+
+
+
+/**
+ * 视图对象 application_chat
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+@Data
+@ExcelIgnoreUnannotated
+@AutoMapper(target = ApplicationChat.class)
+public class ApplicationChatVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long id;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private String abstractName;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long applicationId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Long clientId;
+
+    /**
+     * 
+     */
+    @ExcelProperty(value = "")
+    private Integer isDeleted;
+
+
+}

@@ -1,0 +1,117 @@
+package com.agents.builder.main.service.impl;
+
+import com.agents.builder.common.core.utils.MapstructUtils;
+import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import com.agents.builder.main.domain.bo.DocumentBo;
+import com.agents.builder.main.domain.vo.DocumentVo;
+import com.agents.builder.main.domain.Document;
+import com.agents.builder.main.mapper.DocumentMapper;
+import com.agents.builder.main.service.IDocumentService;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Collection;
+
+/**
+ * Service业务层处理
+ *
+ * @author Angus
+ * @date 2024-10-31
+ */
+@RequiredArgsConstructor
+@Service
+public class DocumentServiceImpl implements IDocumentService {
+
+    private final DocumentMapper baseMapper;
+
+    /**
+     * 查询
+     */
+    @Override
+    public DocumentVo queryById(Date createTime){
+        return baseMapper.selectVoById(createTime);
+    }
+
+    /**
+     * 查询列表
+     */
+    @Override
+    public TableDataInfo<DocumentVo> queryPageList(DocumentBo bo, PageQuery pageQuery) {
+        LambdaQueryWrapper<Document> lqw = buildQueryWrapper(bo);
+        Page<DocumentVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        return TableDataInfo.build(result);
+    }
+
+    /**
+     * 查询列表
+     */
+    @Override
+    public List<DocumentVo> queryList(DocumentBo bo) {
+        LambdaQueryWrapper<Document> lqw = buildQueryWrapper(bo);
+        return baseMapper.selectVoList(lqw);
+    }
+
+    private LambdaQueryWrapper<Document> buildQueryWrapper(DocumentBo bo) {
+        Map<String, Object> params = bo.getParams();
+        LambdaQueryWrapper<Document> lqw = Wrappers.lambdaQuery();
+        lqw.like(StringUtils.isNotBlank(bo.getName()), Document::getName, bo.getName());
+        lqw.eq(bo.getCharLength() != null, Document::getCharLength, bo.getCharLength());
+        lqw.eq(StringUtils.isNotBlank(bo.getStatus()), Document::getStatus, bo.getStatus());
+        lqw.eq(bo.getIsActive() != null, Document::getIsActive, bo.getIsActive());
+        lqw.eq(StringUtils.isNotBlank(bo.getType()), Document::getType, bo.getType());
+        lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Document::getMeta, bo.getMeta());
+        lqw.eq(bo.getDatasetId() != null, Document::getDatasetId, bo.getDatasetId());
+        lqw.eq(StringUtils.isNotBlank(bo.getHitHandlingMethod()), Document::getHitHandlingMethod, bo.getHitHandlingMethod());
+        lqw.eq(bo.getDirectlyReturnSimilarity() != null, Document::getDirectlyReturnSimilarity, bo.getDirectlyReturnSimilarity());
+        return lqw;
+    }
+
+    /**
+     * 新增
+     */
+    @Override
+    public Boolean insertByBo(DocumentBo bo) {
+        Document add = MapstructUtils.convert(bo, Document.class);
+        validEntityBeforeSave(add);
+        boolean flag = baseMapper.insert(add) > 0;
+        if (flag) {
+            bo.setCreateTime(add.getCreateTime());
+        }
+        return flag;
+    }
+
+    /**
+     * 修改
+     */
+    @Override
+    public Boolean updateByBo(DocumentBo bo) {
+        Document update = MapstructUtils.convert(bo, Document.class);
+        validEntityBeforeSave(update);
+        return baseMapper.updateById(update) > 0;
+    }
+
+    /**
+     * 保存前的数据校验
+     */
+    private void validEntityBeforeSave(Document entity){
+        //TODO 做一些数据校验,如唯一约束
+    }
+
+    /**
+     * 批量删除
+     */
+    @Override
+    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+        if(isValid){
+            //TODO 做一些业务上的校验,判断是否需要校验
+        }
+        return baseMapper.deleteBatchIds(ids) > 0;
+    }
+}

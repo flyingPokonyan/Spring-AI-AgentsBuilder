@@ -53,10 +53,10 @@ public class ApplicationAccessTokenController extends BaseController {
      * @param 主键
      */
     @SaCheckPermission("main:accessToken:query")
-    @GetMapping("/{id}/access_token")
+    @GetMapping("/{appId}/access_token")
     public R<ApplicationAccessTokenVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(applicationAccessTokenService.queryById(id));
+                                     @PathVariable Long appId) {
+        return R.ok(applicationAccessTokenService.queryById(appId));
     }
 
     /**

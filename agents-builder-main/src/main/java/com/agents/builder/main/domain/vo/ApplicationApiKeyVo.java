@@ -12,7 +12,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.Set;
 
 
 /**
@@ -69,7 +69,7 @@ public class ApplicationApiKeyVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("cross_domain_list")
-    private String crossDomainList;
+    private Set<String> crossDomainList;
 
 
 }

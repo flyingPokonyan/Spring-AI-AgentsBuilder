@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import cn.hutool.core.lang.UUID;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -23,7 +24,7 @@ import com.agents.builder.main.service.IApplicationApiKeyService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 
 /**
- * 
+ *
  *
  * @author Angus
  * @date 2024-10-31
@@ -31,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/apiKey")
+@RequestMapping("/application")
 public class ApplicationApiKeyController extends BaseController {
 
     private final IApplicationApiKeyService applicationApiKeyService;
@@ -40,33 +41,12 @@ public class ApplicationApiKeyController extends BaseController {
      * 查询列表
      */
     @SaCheckPermission("main:apiKey:list")
-    @GetMapping("/list")
-    public TableDataInfo<ApplicationApiKeyVo> list(ApplicationApiKeyBo bo, PageQuery pageQuery) {
-        return applicationApiKeyService.queryPageList(bo, pageQuery);
+    @GetMapping("/{appId}/api_key")
+    public R<List<ApplicationApiKeyVo>> list(ApplicationApiKeyBo bo) {
+        return R.ok(applicationApiKeyService.queryList(bo));
     }
 
-    /**
-     * 导出列表
-     */
-    @SaCheckPermission("main:apiKey:export")
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ApplicationApiKeyBo bo, HttpServletResponse response) {
-        List<ApplicationApiKeyVo> list = applicationApiKeyService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ApplicationApiKeyVo.class, response);
-    }
 
-    /**
-     * 获取详细信息
-     *
-     * @param 主键
-     */
-    @SaCheckPermission("main:apiKey:query")
-    @GetMapping("/{id}")
-    public R<ApplicationApiKeyVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(applicationApiKeyService.queryById(id));
-    }
 
     /**
      * 新增
@@ -74,8 +54,13 @@ public class ApplicationApiKeyController extends BaseController {
     @SaCheckPermission("main:apiKey:add")
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationApiKeyBo bo) {
+    @PostMapping("/{appId}/api_key")
+    public R<Void> add(@PathVariable Long appId) {
+        ApplicationApiKeyBo bo = new ApplicationApiKeyBo();
+        bo.setApplicationId(appId);
+        bo.setIsActive(true);
+        bo.setSecretKey(UUID.fastUUID().toString(true));
+        bo.setAllowCrossDomain(false);
         return toAjax(applicationApiKeyService.insertByBo(bo));
     }
 
@@ -85,8 +70,10 @@ public class ApplicationApiKeyController extends BaseController {
     @SaCheckPermission("main:apiKey:edit")
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationApiKeyBo bo) {
+    @PutMapping("/{appId}/api_key/{id}")
+    public R<Void> edit(@PathVariable Long appId,@PathVariable Long id,@RequestBody ApplicationApiKeyBo bo) {
+        bo.setApplicationId(appId);
+        bo.setId(id);
         return toAjax(applicationApiKeyService.updateByBo(bo));
     }
 
@@ -97,7 +84,7 @@ public class ApplicationApiKeyController extends BaseController {
      */
     @SaCheckPermission("main:apiKey:remove")
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/api_key/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationApiKeyService.deleteWithValidByIds(List.of(ids), true));

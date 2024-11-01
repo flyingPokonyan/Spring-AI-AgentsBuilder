@@ -73,5 +73,5 @@ public class ApplicationAccessTokenBo extends BaseEntity {
 
 
     @JsonProperty("access_token_reset")
-    private Boolean accessTokenReset;
+    private Boolean accessTokenReset = false;
 }

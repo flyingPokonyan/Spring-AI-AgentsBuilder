@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.Set;
+
 /**
  * 业务对象 application_api_key
  *
@@ -60,7 +62,7 @@ public class ApplicationApiKeyBo extends BaseEntity {
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("cross_domain_list")
-    private String crossDomainList;
+    private Set<String> crossDomainList;
 
 
 }

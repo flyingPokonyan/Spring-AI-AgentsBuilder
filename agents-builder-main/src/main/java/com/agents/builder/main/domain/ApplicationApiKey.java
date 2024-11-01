@@ -2,10 +2,12 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.Set;
 
 /**
  * 对象 application_api_key
@@ -15,7 +17,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("application_api_key")
+@TableName(value = "application_api_key",autoResultMap = true)
 public class ApplicationApiKey extends BaseEntity {
 
     @Serial
@@ -51,7 +53,8 @@ public class ApplicationApiKey extends BaseEntity {
     /**
      *
      */
-    private String crossDomainList;
+    @TableField(value = "cross_domain_list", typeHandler = JacksonTypeHandler.class)
+    private Set<String> crossDomainList;
 
 
 }

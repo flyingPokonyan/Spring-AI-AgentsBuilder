@@ -46,4 +46,8 @@ public interface IApplicationDatasetMappingService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean saveBatch(List<ApplicationDatasetMapping> datasetMappings);
+
+    Boolean deleteByAppId(Long appId);
 }

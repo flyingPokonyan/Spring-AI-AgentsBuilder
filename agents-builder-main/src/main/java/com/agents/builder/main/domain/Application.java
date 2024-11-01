@@ -2,6 +2,8 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -15,7 +17,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("application")
+@TableName(value = "application",autoResultMap = true)
 public class Application extends BaseEntity {
 
     @Serial
@@ -50,12 +52,16 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private String datasetSetting;
+    @TableField(value = "dataset_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private DatasetSetting datasetSetting;
 
     /**
      *
      */
-    private String modelSetting;
+    @TableField(value = "model_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private ModelSetting modelSetting;
 
     /**
      *
@@ -117,5 +123,45 @@ public class Application extends BaseEntity {
      */
     private String problemOptimizationPrompt;
 
+
+    @Data
+    public static class DatasetSetting {
+        @JsonProperty("top_n")
+        private int topN;
+
+        @JsonProperty("similarity")
+        private double similarity;
+
+        @JsonProperty("max_paragraph_char_number")
+        private int maxParagraphCharNumber;
+
+        @JsonProperty("search_mode")
+        private String searchMode;
+
+        @JsonProperty("no_references_setting")
+        private NoReferencesSetting noReferencesSetting;
+    }
+
+    @Data
+    public static class NoReferencesSetting {
+        @JsonProperty("status")
+        private String status;
+
+        @JsonProperty("value")
+        private String value;
+
+    }
+
+    @Data
+    public static class ModelSetting {
+        @JsonProperty("prompt")
+        private String prompt;
+
+        @JsonProperty("system")
+        private String system;
+
+        @JsonProperty("no_references_prompt")
+        private String noReferencesPrompt;
+    }
 
 }

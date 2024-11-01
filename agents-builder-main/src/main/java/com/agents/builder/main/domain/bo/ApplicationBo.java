@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 /**
  * 业务对象 application
  *
@@ -58,14 +60,14 @@ public class ApplicationBo extends BaseEntity {
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("dataset_setting")
-    private String datasetSetting;
+    private Application.DatasetSetting datasetSetting;
 
     /**
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("model_setting")
-    private String modelSetting;
+    private Application.ModelSetting modelSetting;
 
     /**
      *
@@ -78,7 +80,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("model")
+    @JsonProperty("model_id")
     private Long modelId;
 
     /**
@@ -111,7 +113,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("stt_model")
+    @JsonProperty("stt_model_id")
     private Long sttModelId;
 
     /**
@@ -125,7 +127,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("tts_model")
+    @JsonProperty("tts_model_id")
     private Long ttsModelId;
 
     /**
@@ -148,6 +150,11 @@ public class ApplicationBo extends BaseEntity {
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("problem_optimization_prompt")
     private String problemOptimizationPrompt;
+
+    @JsonProperty("dataset_id_list")
+    private List<Long> datasetIdList;
+
+
 
 
 }

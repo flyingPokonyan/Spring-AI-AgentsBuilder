@@ -6,8 +6,7 @@ import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 import jakarta.validation.constraints.*;
 
 /**
@@ -19,6 +18,9 @@ import jakarta.validation.constraints.*;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = ApplicationDatasetMapping.class, reverseConvertGenerate = false)
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ApplicationDatasetMappingBo extends BaseEntity {
 
     /**

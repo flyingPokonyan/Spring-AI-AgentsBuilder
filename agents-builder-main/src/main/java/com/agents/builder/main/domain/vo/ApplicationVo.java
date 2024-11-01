@@ -12,7 +12,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -30,132 +30,135 @@ public class ApplicationVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String name;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("desc")
     private String description;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String prologue;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("dialogue_number")
     private Long dialogueNumber;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("dataset_setting")
-    private String datasetSetting;
+    private Application.DatasetSetting datasetSetting;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("model_setting")
-    private String modelSetting;
+    private Application.ModelSetting modelSetting;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("problem_optimization")
     private Integer problemOptimization;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("model")
     private Long modelId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String icon;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String type;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("work_flow")
     private String workFlow;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("model_params_setting")
     private String modelParamsSetting;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("stt_model")
     private Long sttModelId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("stt_model_enable")
     private Integer sttModelEnable;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("tts_model")
     private Long ttsModelId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("tts_model_enable")
     private Integer ttsModelEnable;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("tts_type")
     private String ttsType;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("problem_optimization_prompt")
     private String problemOptimizationPrompt;
+
+    @JsonProperty("dataset_id_list")
+    private List<Long> datasetIdList;
 
 
 }

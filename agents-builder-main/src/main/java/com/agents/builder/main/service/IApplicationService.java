@@ -1,10 +1,13 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Application;
+import com.agents.builder.main.domain.dto.HitTestDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +49,8 @@ public interface IApplicationService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    void embed(Long id, HttpServletRequest request);
+
+    ParagraphVo hitTest(HitTestDto dto);
 }

@@ -107,4 +107,15 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public Boolean saveBatch(List<ApplicationDatasetMapping> datasetMappings) {
+        return baseMapper.insertBatch(datasetMappings);
+    }
+
+    @Override
+    public Boolean deleteByAppId(Long appId) {
+        return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
+                .eq(ApplicationDatasetMapping::getApplicationId, appId)) > 0;
+    }
 }

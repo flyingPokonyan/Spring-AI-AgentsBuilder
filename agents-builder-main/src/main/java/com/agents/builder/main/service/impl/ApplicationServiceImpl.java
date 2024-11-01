@@ -1,12 +1,20 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.ApplicationDatasetMapping;
+import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
+import com.agents.builder.main.domain.dto.HitTestDto;
+import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.service.IApplicationDatasetMappingService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.ApplicationBo;
@@ -14,10 +22,12 @@ import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.IApplicationService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -31,12 +41,17 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final ApplicationMapper baseMapper;
 
+    private final IApplicationDatasetMappingService applicationDatasetMappingService;
+
     /**
      * 查询
      */
     @Override
     public ApplicationVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        List<Long> datasetIds = applicationDatasetMappingService.queryList(ApplicationDatasetMappingBo.builder().applicationId(id).build()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
+        ApplicationVo applicationVo = baseMapper.selectVoById(id);
+        applicationVo.setDatasetIdList(datasetIds);
+        return applicationVo;
     }
 
     /**
@@ -65,8 +80,6 @@ public class ApplicationServiceImpl implements IApplicationService {
         lqw.eq(StringUtils.isNotBlank(bo.getDescription()), Application::getDescription, bo.getDescription());
         lqw.eq(StringUtils.isNotBlank(bo.getPrologue()), Application::getPrologue, bo.getPrologue());
         lqw.eq(bo.getDialogueNumber() != null, Application::getDialogueNumber, bo.getDialogueNumber());
-        lqw.eq(StringUtils.isNotBlank(bo.getDatasetSetting()), Application::getDatasetSetting, bo.getDatasetSetting());
-        lqw.eq(StringUtils.isNotBlank(bo.getModelSetting()), Application::getModelSetting, bo.getModelSetting());
         lqw.eq(bo.getProblemOptimization() != null, Application::getProblemOptimization, bo.getProblemOptimization());
         lqw.eq(bo.getModelId() != null, Application::getModelId, bo.getModelId());
         lqw.eq(StringUtils.isNotBlank(bo.getIcon()), Application::getIcon, bo.getIcon());
@@ -86,12 +99,23 @@ public class ApplicationServiceImpl implements IApplicationService {
      * 新增
      */
     @Override
+    @Transactional
     public Boolean insertByBo(ApplicationBo bo) {
         Application add = MapstructUtils.convert(bo, Application.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
+        // 添加应用与数据集映射关系
+        if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
+            List<ApplicationDatasetMapping> datasetMappings = bo.getDatasetIdList().stream().map(item -> {
+                ApplicationDatasetMapping datasetMapping = new ApplicationDatasetMapping();
+                datasetMapping.setDatasetId(item);
+                datasetMapping.setApplicationId(add.getId());
+                return datasetMapping;
+            }).collect(Collectors.toList());
+            applicationDatasetMappingService.saveBatch(datasetMappings);
+        }
         if (flag) {
-            bo.setCreateTime(add.getCreateTime());
+            bo.setId(add.getId());
         }
         return flag;
     }
@@ -100,9 +124,24 @@ public class ApplicationServiceImpl implements IApplicationService {
      * 修改
      */
     @Override
+    @Transactional
     public Boolean updateByBo(ApplicationBo bo) {
         Application update = MapstructUtils.convert(bo, Application.class);
         validEntityBeforeSave(update);
+
+        if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
+            // 删除旧数据
+            applicationDatasetMappingService.deleteByAppId(update.getId());
+            // 新增
+            List<ApplicationDatasetMapping> datasetMappings = bo.getDatasetIdList().stream().map(item -> {
+                ApplicationDatasetMapping datasetMapping = new ApplicationDatasetMapping();
+                datasetMapping.setDatasetId(item);
+                datasetMapping.setApplicationId(update.getId());
+                return datasetMapping;
+            }).collect(Collectors.toList());
+            applicationDatasetMappingService.saveBatch(datasetMappings);
+        }
+
         return baseMapper.updateById(update) > 0;
     }
 
@@ -122,5 +161,16 @@ public class ApplicationServiceImpl implements IApplicationService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public void embed(Long id, HttpServletRequest request) {
+        // todo
+    }
+
+    @Override
+    public ParagraphVo hitTest(HitTestDto dto) {
+        // todo
+        return null;
     }
 }

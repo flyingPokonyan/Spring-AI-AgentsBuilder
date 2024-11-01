@@ -1,8 +1,6 @@
 package com.agents.builder.main.service;
 
-import com.agents.builder.common.core.domain.model.LoginBody;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
-import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.domain.bo.UserBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -50,4 +48,6 @@ public interface IUserService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     String login(PasswordLoginBody loginBody);
+
+    String loginApplication(Long userId,Long applicationId);
 }

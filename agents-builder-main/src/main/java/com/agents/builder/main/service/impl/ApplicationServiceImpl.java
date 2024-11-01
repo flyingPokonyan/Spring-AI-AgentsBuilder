@@ -1,32 +1,39 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.agents.builder.common.core.enums.EnableStatus;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
+import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.Application;
+import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.domain.ApplicationDatasetMapping;
+import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.dto.HitTestDto;
 import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
+import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.mapper.ApplicationMapper;
+import com.agents.builder.main.service.IApplicationAccessTokenService;
 import com.agents.builder.main.service.IApplicationDatasetMappingService;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.agents.builder.main.service.IApplicationService;
+import com.agents.builder.main.service.IUserService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.ApplicationBo;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.domain.Application;
-import com.agents.builder.main.mapper.ApplicationMapper;
-import com.agents.builder.main.service.IApplicationService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
@@ -41,8 +48,11 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final ApplicationMapper baseMapper;
 
+    private final IApplicationAccessTokenService accessTokenService;
+
     private final IApplicationDatasetMappingService applicationDatasetMappingService;
 
+    private final IUserService userService;
     /**
      * 查询
      */
@@ -170,5 +180,28 @@ public class ApplicationServiceImpl implements IApplicationService {
     public ParagraphVo hitTest(HitTestDto dto) {
         // todo
         return null;
+    }
+
+    @Override
+    public String auth(String accessToken) {
+        ApplicationAccessToken token = accessTokenService.getByToken(accessToken);
+        if (token == null) {
+            throw new ServiceException("认证失败");
+        }
+        if (!EnableStatus.ENABLE.getCode().equals(token.getIsActive())){
+            throw new ServiceException("token被禁用");
+        }
+        if (EnableStatus.ENABLE.getCode().equals(token.getWhiteActive()) && CollUtil.isNotEmpty(token.getWhiteList())){
+            String clientIP = ServletUtils.getClientIP();
+            if (!token.getWhiteList().contains(clientIP)){
+                throw new ServiceException("无权访问，不在白名单范围内");
+            }
+        }
+        return userService.loginApplication(token.getCreateBy(),token.getApplicationId());
+    }
+
+    @Override
+    public ApplicationVo getProfile() {
+        return queryById(LoginHelper.getLoginUser().getAppId());
     }
 }

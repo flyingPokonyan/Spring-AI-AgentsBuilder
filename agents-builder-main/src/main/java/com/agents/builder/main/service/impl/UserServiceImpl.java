@@ -3,11 +3,13 @@ package com.agents.builder.main.service.impl;
 import cn.dev33.satoken.secure.BCrypt;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.core.constant.Constants;
-import com.agents.builder.common.core.domain.model.LoginBody;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.EnableStatus;
 import com.agents.builder.common.core.enums.LoginType;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.service.UserService;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.MessageUtils;
@@ -133,18 +135,34 @@ public class UserServiceImpl implements IUserService, UserService {
         String password = loginBody.getPassword();
 
         UserVo user = loadUserByUsername(username);
+        if (!EnableStatus.ENABLE.getCode().equals(user.getIsActive())){
+            throw new ServiceException("账号已被禁用");
+        }
         loginService.checkLogin(LoginType.PASSWORD, username, () -> !BCrypt.checkpw(password, user.getPassword()));
-        LoginUser loginUser = loginService.buildLoginUser(user);
+        return handleLogin(user,null);
+    }
+
+    private String handleLogin(UserVo user,Long applicationId) {
+        LoginUser loginUser = loginService.buildLoginUser(user,applicationId);
 
         SaLoginModel model = new SaLoginModel();
 
         // 生成token
         LoginHelper.login(loginUser, model);
 
-        loginService.recordLogininfor(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
-
+        loginService.recordLogininfor(user.getUsername(), Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
 
         return StpUtil.getTokenValue();
+    }
+
+    @Override
+    public String loginApplication(Long userId,Long applicationId) {
+        UserVo userVo = queryById(userId);
+        Assert.notNull(userVo,"非法访问");
+        if (!EnableStatus.ENABLE.getCode().equals(userVo.getIsActive())){
+            throw new ServiceException("账号已被禁用");
+        }
+        return handleLogin(userVo,applicationId);
     }
 
     private UserVo loadUserByUsername(String username) {

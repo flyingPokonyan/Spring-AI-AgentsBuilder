@@ -46,4 +46,6 @@ public interface IApplicationAccessTokenService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    ApplicationAccessToken getByToken(String accessToken);
 }

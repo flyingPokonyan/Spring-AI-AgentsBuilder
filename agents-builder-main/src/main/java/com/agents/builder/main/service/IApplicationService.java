@@ -53,4 +53,8 @@ public interface IApplicationService {
     void embed(Long id, HttpServletRequest request);
 
     ParagraphVo hitTest(HitTestDto dto);
+
+    String auth(String accessToken);
+
+    ApplicationVo getProfile();
 }

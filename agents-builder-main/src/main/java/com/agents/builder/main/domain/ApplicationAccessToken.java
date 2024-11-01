@@ -2,10 +2,13 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 对象 application_access_token
@@ -15,7 +18,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("application_access_token")
+@TableName(value = "application_access_token",autoResultMap = true)
 public class ApplicationAccessToken extends BaseEntity {
 
     @Serial
@@ -50,7 +53,8 @@ public class ApplicationAccessToken extends BaseEntity {
     /**
      *
      */
-    private String whiteList;
+    @TableField(value = "operate", typeHandler = JacksonTypeHandler.class)
+    private Set<String> whiteList;
 
     /**
      *

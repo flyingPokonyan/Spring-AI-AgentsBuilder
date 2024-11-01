@@ -81,13 +81,14 @@ public class LoginService {
     /**
      * 构建登录用户
      */
-    public LoginUser buildLoginUser(UserVo user) {
+    public LoginUser buildLoginUser(UserVo user,Long applicationId) {
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(user.getId());
         loginUser.setUsername(user.getUsername());
         loginUser.setNickname(user.getNickName());
         loginUser.setRole(user.getRole());
         loginUser.setUserType(UserType.SYS_USER.getUserType());
+        loginUser.setAppId(applicationId);
 
         loginUser.setPermissions(permissionService.getAllPermissions(user.getId()));
         return loginUser;

@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.main.domain.dto.HitTestDto;
@@ -82,6 +83,17 @@ public class ApplicationController extends BaseController {
         return R.ok(applicationService.queryById(id));
     }
 
+    /**
+     * 获取详细信息
+     *
+     * @param 主键
+     */
+    @SaCheckPermission("main:application:query")
+    @GetMapping("/profile")
+    public R<ApplicationVo> getProfile() {
+        return R.ok(applicationService.getProfile());
+    }
+
 
     @SaCheckPermission("main:application:query")
     @GetMapping("/embed")
@@ -121,6 +133,12 @@ public class ApplicationController extends BaseController {
     @PostMapping()
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationBo bo) {
         return toAjax(applicationService.insertByBo(bo));
+    }
+
+
+    @PostMapping("/authentication")
+    public R<?> auth(@RequestBody ApplicationAccessTokenBo bo){
+        return R.ok(applicationService.auth(bo.getAccessToken()));
     }
 
     /**

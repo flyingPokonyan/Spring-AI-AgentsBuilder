@@ -112,4 +112,10 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public ApplicationAccessToken getByToken(String accessToken) {
+        return baseMapper.selectOne(new LambdaQueryWrapper<ApplicationAccessToken>()
+                .eq(ApplicationAccessToken::getAccessToken, accessToken));
+    }
 }

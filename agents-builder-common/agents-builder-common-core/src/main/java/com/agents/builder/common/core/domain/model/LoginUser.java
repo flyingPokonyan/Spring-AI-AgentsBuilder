@@ -97,6 +97,8 @@ public class LoginUser implements Serializable {
      */
     private String deviceType;
 
+    private Long appId;
+
     @JsonProperty("is_edit_password")
     private Boolean isEditPassword = true;
 

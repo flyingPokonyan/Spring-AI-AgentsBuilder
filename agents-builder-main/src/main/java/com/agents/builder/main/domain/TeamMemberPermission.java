@@ -17,7 +17,7 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("team_member_permission")
+@TableName(value = "team_member_permission",autoResultMap = true)
 public class TeamMemberPermission extends BaseEntity {
 
     @Serial

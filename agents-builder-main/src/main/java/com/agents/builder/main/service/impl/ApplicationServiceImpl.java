@@ -188,10 +188,10 @@ public class ApplicationServiceImpl implements IApplicationService {
         if (token == null) {
             throw new ServiceException("认证失败");
         }
-        if (!EnableStatus.ENABLE.getCode().equals(token.getIsActive())){
+        if (!token.getIsActive()){
             throw new ServiceException("token被禁用");
         }
-        if (EnableStatus.ENABLE.getCode().equals(token.getWhiteActive()) && CollUtil.isNotEmpty(token.getWhiteList())){
+        if (token.getWhiteActive() && CollUtil.isNotEmpty(token.getWhiteList())){
             String clientIP = ServletUtils.getClientIP();
             if (!token.getWhiteList().contains(clientIP)){
                 throw new ServiceException("无权访问，不在白名单范围内");

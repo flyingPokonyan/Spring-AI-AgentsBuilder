@@ -66,7 +66,6 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
         lqw.eq(bo.getIsActive() != null, ApplicationAccessToken::getIsActive, bo.getIsActive());
         lqw.eq(bo.getAccessNum() != null, ApplicationAccessToken::getAccessNum, bo.getAccessNum());
         lqw.eq(bo.getWhiteActive() != null, ApplicationAccessToken::getWhiteActive, bo.getWhiteActive());
-        lqw.eq(StringUtils.isNotBlank(bo.getWhiteList()), ApplicationAccessToken::getWhiteList, bo.getWhiteList());
         lqw.eq(bo.getShowSource() != null, ApplicationAccessToken::getShowSource, bo.getShowSource());
         return lqw;
     }

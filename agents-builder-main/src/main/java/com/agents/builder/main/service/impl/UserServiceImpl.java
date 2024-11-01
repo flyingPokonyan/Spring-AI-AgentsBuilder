@@ -135,7 +135,7 @@ public class UserServiceImpl implements IUserService, UserService {
         String password = loginBody.getPassword();
 
         UserVo user = loadUserByUsername(username);
-        if (!EnableStatus.ENABLE.getCode().equals(user.getIsActive())){
+        if (!user.getIsActive()){
             throw new ServiceException("账号已被禁用");
         }
         loginService.checkLogin(LoginType.PASSWORD, username, () -> !BCrypt.checkpw(password, user.getPassword()));
@@ -159,7 +159,7 @@ public class UserServiceImpl implements IUserService, UserService {
     public String loginApplication(Long userId,Long applicationId) {
         UserVo userVo = queryById(userId);
         Assert.notNull(userVo,"非法访问");
-        if (!EnableStatus.ENABLE.getCode().equals(userVo.getIsActive())){
+        if (!userVo.getIsActive()){
             throw new ServiceException("账号已被禁用");
         }
         return handleLogin(userVo,applicationId);

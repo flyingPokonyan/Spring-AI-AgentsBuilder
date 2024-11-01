@@ -167,7 +167,7 @@ CREATE TABLE `application_chat_record` (
                                            `answer_text` text COLLATE utf8mb4_unicode_ci NOT NULL,
                                            `message_tokens` int(11) NOT NULL,
                                            `answer_tokens` int(11) NOT NULL,
-                                           `const` int(11) NOT NULL,
+                                           `cost` int(11) NOT NULL,
                                            `details` json NOT NULL,
                                            `improve_paragraph_id_list` json NOT NULL,
                                            `run_time` double NOT NULL,

@@ -22,62 +22,62 @@ public class ApplicationChatRecord extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     private Long id;
 
     /**
-     * 
+     *
      */
     private String voteStatus;
 
     /**
-     * 
+     *
      */
     private String problemText;
 
     /**
-     * 
+     *
      */
     private String answerText;
 
     /**
-     * 
+     *
      */
     private Long messageTokens;
 
     /**
-     * 
+     *
      */
     private Long answerTokens;
 
     /**
-     * 
+     *
      */
-    private Long const;
+    private Long cost;
 
     /**
-     * 
+     *
      */
     private String details;
 
     /**
-     * 
+     *
      */
     private String improveParagraphIdList;
 
     /**
-     * 
+     *
      */
     private Long runTime;
 
     /**
-     * 
+     *
      */
     private Long index;
 
     /**
-     * 
+     *
      */
     private Long chatId;
 

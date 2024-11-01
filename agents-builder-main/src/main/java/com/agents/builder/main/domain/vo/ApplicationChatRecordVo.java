@@ -29,73 +29,73 @@ public class ApplicationChatRecordVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String voteStatus;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String problemText;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String answerText;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long messageTokens;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long answerTokens;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private Long const;
+    private Long cost;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String details;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String improveParagraphIdList;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long runTime;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long index;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long chatId;

@@ -77,7 +77,7 @@ public interface UserConstants {
     /**
      * 超级管理员ID
      */
-    String SUPER_ADMIN = "super_admin";
+    Long SUPER_ADMIN_ID = 1L;
 
     String COMMON_ADMIN = "admin";
 

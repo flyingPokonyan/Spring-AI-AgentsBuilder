@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/embedding")
+@RequestMapping("/embedding")
 public class EmbeddingController extends BaseController {
 
     private final IEmbeddingService embeddingService;

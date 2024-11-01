@@ -2,6 +2,11 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaIgnore;
+import com.agents.builder.common.core.domain.model.LoginBody;
+import com.agents.builder.common.core.domain.model.LoginUser;
+import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -23,7 +28,7 @@ import com.agents.builder.main.service.IUserService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 
 /**
- * 
+ *
  *
  * @author Angus
  * @date 2024-10-31
@@ -31,10 +36,18 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/user")
+@RequestMapping("/user")
 public class UserController extends BaseController {
 
     private final IUserService userService;
+
+    @PostMapping("/login")
+    @SaIgnore
+    public R<String> login(@RequestBody @Validated PasswordLoginBody loginBody) {
+        return R.ok("登录成功",userService.login(loginBody));
+    }
+
+
 
     /**
      * 查询列表
@@ -45,15 +58,16 @@ public class UserController extends BaseController {
         return userService.queryPageList(bo, pageQuery);
     }
 
+
     /**
-     * 导出列表
+     * 获取详细信息
+     *
+     * @param id 主键
      */
-    @SaCheckPermission("main:user:export")
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(UserBo bo, HttpServletResponse response) {
-        List<UserVo> list = userService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", UserVo.class, response);
+    @SaCheckPermission("main:user:query")
+    @GetMapping
+    public R<LoginUser> getLoginUser() {
+        return R.ok(LoginHelper.getLoginUser());
     }
 
     /**

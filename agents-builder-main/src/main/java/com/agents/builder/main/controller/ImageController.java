@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/image")
+@RequestMapping("/image")
 public class ImageController extends BaseController {
 
     private final IImageService imageService;

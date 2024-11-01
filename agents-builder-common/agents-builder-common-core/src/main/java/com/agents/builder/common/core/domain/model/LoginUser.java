@@ -1,5 +1,6 @@
 package com.agents.builder.common.core.domain.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import com.agents.builder.common.core.domain.dto.RoleDTO;
@@ -67,23 +68,8 @@ public class LoginUser implements Serializable {
      */
     private String os;
 
-    /**
-     * 应用权限
-     */
-    private Set<String> appPermission;
 
-    /**
-     * 知识库权限
-     */
-    private Set<String> knowledgePermission;
-
-    /**
-     * 函数权限
-     */
-    private Set<String> functionPermission;
-
-
-    private Set<String> allPermissions;
+    private Set<String> permissions;
 
     /**
      * 用户名
@@ -95,15 +81,11 @@ public class LoginUser implements Serializable {
      */
     private String nickname;
 
-    /**
-     * 角色对象
-     */
-    private RoleDTO role;
 
     /**
      * 数据权限 当前角色ID
      */
-    private String roleKey;
+    private String role;
 
     /**
      * 客户端
@@ -114,6 +96,9 @@ public class LoginUser implements Serializable {
      * 设备类型
      */
     private String deviceType;
+
+    @JsonProperty("is_edit_password")
+    private Boolean isEditPassword = true;
 
     /**
      * 获取登录id

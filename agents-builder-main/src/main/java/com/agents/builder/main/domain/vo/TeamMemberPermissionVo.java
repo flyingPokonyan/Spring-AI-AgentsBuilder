@@ -11,7 +11,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -29,31 +29,31 @@ public class TeamMemberPermissionVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String authTargetType;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private String target;
+    private Long target;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private String operate;
+    private List<String> operate;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String memberId;

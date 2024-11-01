@@ -19,11 +19,6 @@ public class LogininforEvent implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 租户ID
-     */
-    private String tenantId;
-
-    /**
      * 用户账号
      */
     private String username;
@@ -31,7 +26,7 @@ public class LogininforEvent implements Serializable {
     /**
      * 登录状态 0成功 1失败
      */
-    private Integer status;
+    private String status;
 
     /**
      * 提示消息

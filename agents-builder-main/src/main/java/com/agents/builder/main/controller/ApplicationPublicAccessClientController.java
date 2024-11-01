@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/publicAccessClient")
+@RequestMapping("/publicAccessClient")
 public class ApplicationPublicAccessClientController extends BaseController {
 
     private final IApplicationPublicAccessClientService applicationPublicAccessClientService;

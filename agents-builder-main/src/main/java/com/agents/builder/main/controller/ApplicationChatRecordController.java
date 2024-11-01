@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/chatRecord")
+@RequestMapping("/chatRecord")
 public class ApplicationChatRecordController extends BaseController {
 
     private final IApplicationChatRecordService applicationChatRecordService;

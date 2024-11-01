@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/problem")
+@RequestMapping("/problem")
 public class ProblemController extends BaseController {
 
     private final IProblemService problemService;

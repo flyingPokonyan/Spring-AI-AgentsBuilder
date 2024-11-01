@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/datasetMapping")
+@RequestMapping("/datasetMapping")
 public class ApplicationDatasetMappingController extends BaseController {
 
     private final IApplicationDatasetMappingService applicationDatasetMappingService;

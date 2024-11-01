@@ -2,10 +2,12 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 对象 team_member_permission
@@ -22,28 +24,29 @@ public class TeamMemberPermission extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @TableId(value = "id")
     private Long id;
 
     /**
-     * 
+     *
      */
     private String authTargetType;
 
     /**
-     * 
+     *
      */
-    private String target;
+    private Long target;
 
     /**
-     * 
+     *
      */
-    private String operate;
+    @TableField(value = "operate", typeHandler = JacksonTypeHandler.class)
+    private List<String> operate;
 
     /**
-     * 
+     *
      */
     private String memberId;
 

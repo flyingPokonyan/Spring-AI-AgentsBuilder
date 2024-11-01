@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/workFlowVersion")
+@RequestMapping("/workFlowVersion")
 public class ApplicationWorkFlowVersionController extends BaseController {
 
     private final IApplicationWorkFlowVersionService applicationWorkFlowVersionService;

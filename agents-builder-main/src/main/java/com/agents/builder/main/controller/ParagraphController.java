@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/paragraph")
+@RequestMapping("/paragraph")
 public class ParagraphController extends BaseController {
 
     private final IParagraphService paragraphService;

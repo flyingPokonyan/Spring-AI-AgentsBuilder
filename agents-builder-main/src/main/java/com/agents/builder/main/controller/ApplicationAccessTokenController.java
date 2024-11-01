@@ -32,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/accessToken")
+@RequestMapping("/accessToken")
 public class ApplicationAccessTokenController extends BaseController {
 
     private final IApplicationAccessTokenService applicationAccessTokenService;

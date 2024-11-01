@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/document")
+@RequestMapping("/document")
 public class DocumentController extends BaseController {
 
     private final IDocumentService documentService;

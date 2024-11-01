@@ -20,7 +20,7 @@ public class SaPermissionImpl implements StpInterface {
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
         LoginUser loginUser = LoginHelper.getLoginUser();
-        return new ArrayList<>(loginUser.getAllPermissions());
+        return new ArrayList<>(loginUser.getPermissions());
     }
 
     /**
@@ -30,6 +30,6 @@ public class SaPermissionImpl implements StpInterface {
     public List<String> getRoleList(Object loginId, String loginType) {
         LoginUser loginUser = LoginHelper.getLoginUser();
 
-        return List.of(loginUser.getRoleKey());
+        return List.of(loginUser.getRole());
     }
 }

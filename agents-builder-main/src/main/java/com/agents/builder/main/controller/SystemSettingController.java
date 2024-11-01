@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/setting")
+@RequestMapping("/setting")
 public class SystemSettingController extends BaseController {
 
     private final ISystemSettingService systemSettingService;

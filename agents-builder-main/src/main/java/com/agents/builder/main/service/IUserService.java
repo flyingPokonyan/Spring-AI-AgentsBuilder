@@ -1,5 +1,7 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.domain.model.LoginBody;
+import com.agents.builder.common.core.domain.model.PasswordLoginBody;
 import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.domain.bo.UserBo;
@@ -46,4 +48,6 @@ public interface IUserService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    String login(PasswordLoginBody loginBody);
 }

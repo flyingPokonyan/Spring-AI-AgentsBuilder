@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/lib")
+@RequestMapping("/lib")
 public class FunctionLibController extends BaseController {
 
     private final IFunctionLibService functionLibService;

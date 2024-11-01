@@ -8,6 +8,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Service接口
@@ -46,4 +47,6 @@ public interface ITeamMemberPermissionService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Set<String> getAllPermissions(Long userId);
 }

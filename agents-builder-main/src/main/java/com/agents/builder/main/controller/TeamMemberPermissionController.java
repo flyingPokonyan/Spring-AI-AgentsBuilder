@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/memberPermission")
+@RequestMapping("/memberPermission")
 public class TeamMemberPermissionController extends BaseController {
 
     private final ITeamMemberPermissionService teamMemberPermissionService;

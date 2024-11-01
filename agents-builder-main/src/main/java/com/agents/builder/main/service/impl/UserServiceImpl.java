@@ -1,9 +1,20 @@
 package com.agents.builder.main.service.impl;
 
+import cn.dev33.satoken.secure.BCrypt;
+import cn.dev33.satoken.stp.SaLoginModel;
+import cn.dev33.satoken.stp.StpUtil;
+import com.agents.builder.common.core.constant.Constants;
+import com.agents.builder.common.core.domain.model.LoginBody;
+import com.agents.builder.common.core.domain.model.LoginUser;
+import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.LoginType;
+import com.agents.builder.common.core.service.UserService;
 import com.agents.builder.common.core.utils.MapstructUtils;
+import com.agents.builder.common.core.utils.MessageUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -27,9 +38,11 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
-public class UserServiceImpl implements IUserService {
+public class UserServiceImpl implements IUserService, UserService {
 
     private final UserMapper baseMapper;
+
+    private final LoginService loginService;
 
     /**
      * 查询
@@ -112,5 +125,34 @@ public class UserServiceImpl implements IUserService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public String login(PasswordLoginBody loginBody) {
+        String username = loginBody.getUsername();
+        String password = loginBody.getPassword();
+
+        UserVo user = loadUserByUsername(username);
+        loginService.checkLogin(LoginType.PASSWORD, username, () -> !BCrypt.checkpw(password, user.getPassword()));
+        LoginUser loginUser = loginService.buildLoginUser(user);
+
+        SaLoginModel model = new SaLoginModel();
+
+        // 生成token
+        LoginHelper.login(loginUser, model);
+
+        loginService.recordLogininfor(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
+
+
+        return StpUtil.getTokenValue();
+    }
+
+    private UserVo loadUserByUsername(String username) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
+    }
+
+    @Override
+    public String selectUserNameById(Long userId) {
+        return queryById(userId).getUsername();
     }
 }

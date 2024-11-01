@@ -69,7 +69,7 @@ public class PlusDataPermissionHandler {
         }
 
         // 如果是超级管理员或租户管理员，则不过滤数据
-        if (LoginHelper.isSuperAdmin() || LoginHelper.isTenantAdmin()) {
+        if (LoginHelper.isSuperAdmin()) {
             return where;
         }
         String dataFilterSql = buildDataFilter(dataColumns, isSelect);
@@ -101,12 +101,11 @@ public class PlusDataPermissionHandler {
         context.setBeanResolver(beanResolver);
         DataPermissionHelper.getContext().forEach(context::setVariable);
         Set<String> conditions = new HashSet<>();
-        RoleDTO role = user.getRole();
-        user.setRoleKey(role.getRoleKey());
+
         // 获取角色权限泛型
-        DataScopeType type = DataScopeType.findCode(role.getDataScope());
+        DataScopeType type = DataScopeType.findCode(user.getRole());
         if (ObjectUtil.isNull(type)) {
-            throw new ServiceException("角色数据范围异常 => " + role.getDataScope());
+            throw new ServiceException("角色数据范围异常 => " + user.getRole());
         }
         // 全部数据权限直接返回
         if (type == DataScopeType.ALL) {

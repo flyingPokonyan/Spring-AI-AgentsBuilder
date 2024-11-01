@@ -1,5 +1,6 @@
 package com.agents.builder.common.core.domain.model;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 import java.io.Serial;
@@ -17,15 +18,6 @@ public class LoginBody implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 客户端id
-     */
-    private String clientId;
-
-    /**
-     * 授权类型
-     */
-    private String grantType;
 
 
     /**

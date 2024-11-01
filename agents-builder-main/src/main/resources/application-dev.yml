@@ -17,9 +17,9 @@ spring:
           driverClassName: com.mysql.cj.jdbc.Driver
           # jdbc 所有参数配置参考 https://lionli.blog.csdn.net/article/details/122018562
           # rewriteBatchedStatements=true 批处理优化 大幅提升批量插入更新删除性能(对数据库有性能损耗 使用批量操作应考虑性能问题)
-          url: jdbc:mysql://10.1.249.65:3306/aiqa_test?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true
-          username: aiqa
-          password: As1a1nf@
+          url: jdbc:mysql://localhost:3306/agents-builder?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true
+          username: root
+          password: root
       hikari:
         # 最大连接池数量
         maxPoolSize: 20
@@ -82,7 +82,7 @@ spring:
 milvus:
   db-name: nms
   collection-name: alarm_test
-  host: 10.1.249.198
+  host: localhost
   port: 19530
   uri: https://${milvus.host}:${milvus.port}
   packages:
@@ -90,7 +90,7 @@ milvus:
 
 rocketmq:
   # 接收消息
-  name-server: 10.1.249.198:9876
+  name-server: localhost:9876
   producer:
     group: ai-agent-group
     # 其他的配置 发送超时时长
@@ -109,13 +109,13 @@ rocketmq:
 spring.data:
   redis:
     # 地址
-    host: 10.1.249.65
+    host: localhost
     # 端口，默认为6379
-    port: 16379
+    port: 6379
     # 数据库索引
     database: 0
     # 密码(如没有密码请注释掉)
-    password: as1a1nf0@
+    password: root
     # 连接超时时间
     timeout: 30s
     # 是否开启ssl

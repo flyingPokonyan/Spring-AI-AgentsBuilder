@@ -4,6 +4,7 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -18,6 +19,8 @@ import com.agents.builder.main.service.ITeamMemberPermissionService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -62,8 +65,6 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<TeamMemberPermission> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getAuthTargetType()), TeamMemberPermission::getAuthTargetType, bo.getAuthTargetType());
-        lqw.eq(StringUtils.isNotBlank(bo.getTarget()), TeamMemberPermission::getTarget, bo.getTarget());
-        lqw.eq(StringUtils.isNotBlank(bo.getOperate()), TeamMemberPermission::getOperate, bo.getOperate());
         lqw.eq(StringUtils.isNotBlank(bo.getMemberId()), TeamMemberPermission::getMemberId, bo.getMemberId());
         return lqw;
     }
@@ -108,5 +109,32 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Set<String> getAllPermissions(Long userId) {
+        if (LoginHelper.isSuperAdmin(userId)){
+            return Set.of("USER:READ",
+                    "USER:EDIT",
+                    "DATASET:CREATE",
+                    "DATASET:READ",
+                    "DATASET:EDIT",
+                    "APPLICATION:READ",
+                    "APPLICATION:CREATE",
+                    "APPLICATION:DELETE",
+                    "APPLICATION:EDIT",
+                    "SETTING:READ",
+                    "MODEL:READ",
+                    "MODEL:EDIT",
+                    "MODEL:DELETE",
+                    "MODEL:CREATE",
+                    "TEAM:READ",
+                    "TEAM:CREATE",
+                    "TEAM:DELETE",
+                    "TEAM:EDIT");
+        }
+        List<TeamMemberPermission> permissions = baseMapper.selectList(new LambdaQueryWrapper<TeamMemberPermission>()
+                .eq(TeamMemberPermission::getMemberId, userId));
+        return permissions.stream().flatMap(item->item.getOperate().stream().map(opt->item.getAuthTargetType() + ":" + opt+ ":"+item.getTarget())).collect(Collectors.toSet());
     }
 }

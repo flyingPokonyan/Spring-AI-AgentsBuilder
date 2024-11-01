@@ -7,14 +7,12 @@ import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.ObjectUtil;
-import com.agents.builder.common.core.constant.TenantConstants;
 import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.enums.UserType;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -127,29 +125,14 @@ public class LoginHelper {
      * @return 结果
      */
     public static boolean isSuperAdmin(Long userId) {
-        return UserConstants.SUPER_ADMIN.equals(userId);
+        return UserConstants.SUPER_ADMIN_ID.equals(userId);
     }
 
     public static boolean isSuperAdmin() {
         return isSuperAdmin(getUserId());
     }
 
-    /**
-     * 是否为超级管理员
-     *
-     * @param rolePermission 角色权限标识组
-     * @return 结果
-     */
-    public static boolean isTenantAdmin(Set<String> rolePermission) {
-        return rolePermission.contains(TenantConstants.TENANT_ADMIN_ROLE_KEY);
-    }
 
-    public static boolean isTenantAdmin() {
-        Object value = getStorageIfAbsentSet(TENANT_ADMIN_KEY, () -> {
-            return isTenantAdmin(Set.of(getLoginUser().getRoleKey()));
-        });
-        return Convert.toBool(value);
-    }
 
     public static boolean isLogin() {
         return getLoginUser() != null;

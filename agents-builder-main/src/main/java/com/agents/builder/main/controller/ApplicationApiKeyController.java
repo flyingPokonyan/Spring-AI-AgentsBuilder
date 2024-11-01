@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/apiKey")
+@RequestMapping("/apiKey")
 public class ApplicationApiKeyController extends BaseController {
 
     private final IApplicationApiKeyService applicationApiKeyService;

@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/file")
+@RequestMapping("/file")
 public class FileController extends BaseController {
 
     private final IFileService fileService;

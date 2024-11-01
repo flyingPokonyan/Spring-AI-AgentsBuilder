@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/main/team")
+@RequestMapping("/team")
 public class TeamController extends BaseController {
 
     private final ITeamService teamService;

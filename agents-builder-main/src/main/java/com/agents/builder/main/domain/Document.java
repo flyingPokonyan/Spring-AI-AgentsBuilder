@@ -45,7 +45,7 @@ public class Document extends BaseEntity {
     /**
      *
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *

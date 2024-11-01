@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.Set;
+
 /**
  * 业务对象 application_access_token
  *
@@ -39,7 +41,7 @@ public class ApplicationAccessTokenBo extends BaseEntity {
      *
      */
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -53,21 +55,23 @@ public class ApplicationAccessTokenBo extends BaseEntity {
      */
     @NotNull(message = "white_active不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("white_active")
-    private Integer whiteActive;
+    private Boolean whiteActive;
 
     /**
      *
      */
     @NotBlank(message = "white_list不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("white_list")
-    private String whiteList;
+    private Set<String> whiteList;
 
     /**
      *
      */
     @NotNull(message = "show_source不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("show_source")
-    private Integer showSource;
+    private Boolean showSource;
 
 
+    @JsonProperty("access_token_reset")
+    private Boolean accessTokenReset;
 }

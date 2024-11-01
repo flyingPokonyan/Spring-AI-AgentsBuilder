@@ -47,7 +47,7 @@ public class ApplicationApiKeyVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -62,7 +62,7 @@ public class ApplicationApiKeyVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("allow_cross_domain")
-    private Integer allowCrossDomain;
+    private Boolean allowCrossDomain;
 
     /**
      *

@@ -38,7 +38,7 @@ public class ApplicationApiKeyBo extends BaseEntity {
      *
      */
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -53,7 +53,7 @@ public class ApplicationApiKeyBo extends BaseEntity {
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("allow_cross_domain")
-    private Integer allowCrossDomain;
+    private Boolean allowCrossDomain;
 
     /**
      *

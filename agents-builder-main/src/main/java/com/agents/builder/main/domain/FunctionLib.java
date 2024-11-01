@@ -55,7 +55,7 @@ public class FunctionLib extends BaseEntity {
     /**
      *
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *

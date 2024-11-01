@@ -50,7 +50,7 @@ public class EmbeddingVo implements Serializable {
      * 
      */
     @ExcelProperty(value = "")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

@@ -66,7 +66,7 @@ public class UserBo extends BaseEntity {
      * 
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

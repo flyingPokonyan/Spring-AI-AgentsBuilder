@@ -74,7 +74,7 @@ public class UserVo implements Serializable {
      * 
      */
     @ExcelProperty(value = "")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

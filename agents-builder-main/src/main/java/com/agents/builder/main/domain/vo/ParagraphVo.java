@@ -65,7 +65,7 @@ public class ParagraphVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

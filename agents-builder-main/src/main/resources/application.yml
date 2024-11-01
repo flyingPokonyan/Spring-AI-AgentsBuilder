@@ -174,6 +174,7 @@ mybatis-plus:
     # 关闭日志记录 (可单纯使用 p6spy 分析) org.apache.ibatis.logging.nologging.NoLoggingImpl
     # 默认日志输出 org.apache.ibatis.logging.slf4j.Slf4jImpl
     logImpl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  type-handlers-package: com.agents.builder.common.mybatis.handler
 
 # 数据加密
 mybatis-encryptor:

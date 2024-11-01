@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.Date;
 import java.util.List;
 
+import cn.hutool.core.lang.UUID;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -32,7 +33,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/accessToken")
+@RequestMapping("/application")
 public class ApplicationAccessTokenController extends BaseController {
 
     private final IApplicationAccessTokenService applicationAccessTokenService;
@@ -41,20 +42,9 @@ public class ApplicationAccessTokenController extends BaseController {
      * 查询列表
      */
     @SaCheckPermission("main:accessToken:list")
-    @GetMapping("/list")
+    @GetMapping("/access_token/list")
     public TableDataInfo<ApplicationAccessTokenVo> list(ApplicationAccessTokenBo bo, PageQuery pageQuery) {
         return applicationAccessTokenService.queryPageList(bo, pageQuery);
-    }
-
-    /**
-     * 导出列表
-     */
-    @SaCheckPermission("main:accessToken:export")
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ApplicationAccessTokenBo bo, HttpServletResponse response) {
-        List<ApplicationAccessTokenVo> list = applicationAccessTokenService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ApplicationAccessTokenVo.class, response);
     }
 
     /**
@@ -63,7 +53,7 @@ public class ApplicationAccessTokenController extends BaseController {
      * @param 主键
      */
     @SaCheckPermission("main:accessToken:query")
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/access_token")
     public R<ApplicationAccessTokenVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationAccessTokenService.queryById(id));
@@ -75,7 +65,7 @@ public class ApplicationAccessTokenController extends BaseController {
     @SaCheckPermission("main:accessToken:add")
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
+    @PostMapping("/access_token")
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationAccessTokenBo bo) {
         return toAjax(applicationAccessTokenService.insertByBo(bo));
     }
@@ -86,8 +76,12 @@ public class ApplicationAccessTokenController extends BaseController {
     @SaCheckPermission("main:accessToken:edit")
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationAccessTokenBo bo) {
+    @PutMapping("/{id}/access_token")
+    public R<Void> edit(@PathVariable Long id, @RequestBody ApplicationAccessTokenBo bo) {
+        bo.setApplicationId(id);
+        if (bo.getAccessTokenReset()){
+            bo.setAccessToken(UUID.fastUUID().toString(true));
+        }
         return toAjax(applicationAccessTokenService.updateByBo(bo));
     }
 
@@ -98,7 +92,7 @@ public class ApplicationAccessTokenController extends BaseController {
      */
     @SaCheckPermission("main:accessToken:remove")
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/access_token/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationAccessTokenService.deleteWithValidByIds(List.of(ids), true));

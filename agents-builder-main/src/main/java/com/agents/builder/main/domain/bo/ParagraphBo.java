@@ -56,7 +56,7 @@ public class ParagraphBo extends BaseEntity {
      *
      */
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *

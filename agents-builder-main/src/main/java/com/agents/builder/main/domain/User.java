@@ -60,7 +60,7 @@ public class User extends BaseEntity {
     /**
      * 
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

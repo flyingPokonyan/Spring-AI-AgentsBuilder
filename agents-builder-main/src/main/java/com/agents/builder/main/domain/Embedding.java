@@ -39,7 +39,7 @@ public class Embedding extends BaseEntity {
     /**
      * 
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

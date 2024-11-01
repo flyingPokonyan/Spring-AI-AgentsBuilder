@@ -38,7 +38,7 @@ public class ApplicationAccessToken extends BaseEntity {
     /**
      *
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -48,7 +48,7 @@ public class ApplicationAccessToken extends BaseEntity {
     /**
      *
      */
-    private Integer whiteActive;
+    private Boolean whiteActive;
 
     /**
      *
@@ -59,7 +59,7 @@ public class ApplicationAccessToken extends BaseEntity {
     /**
      *
      */
-    private Integer showSource;
+    private Boolean showSource;
 
 
 }

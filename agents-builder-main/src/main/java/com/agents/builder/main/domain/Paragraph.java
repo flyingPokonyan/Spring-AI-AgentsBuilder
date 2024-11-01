@@ -49,7 +49,7 @@ public class Paragraph extends BaseEntity {
     /**
      * 
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

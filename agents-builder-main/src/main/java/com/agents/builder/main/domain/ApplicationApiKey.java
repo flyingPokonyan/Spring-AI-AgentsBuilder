@@ -35,7 +35,7 @@ public class ApplicationApiKey extends BaseEntity {
     /**
      *
      */
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -46,7 +46,7 @@ public class ApplicationApiKey extends BaseEntity {
     /**
      *
      */
-    private Integer allowCrossDomain;
+    private Boolean allowCrossDomain;
 
     /**
      *

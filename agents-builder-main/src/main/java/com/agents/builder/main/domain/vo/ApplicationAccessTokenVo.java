@@ -9,7 +9,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-
+import java.util.Set;
 
 
 /**
@@ -45,7 +45,7 @@ public class ApplicationAccessTokenVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("is_active")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      *
@@ -59,21 +59,21 @@ public class ApplicationAccessTokenVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("white_active")
-    private Integer whiteActive;
+    private Boolean whiteActive;
 
     /**
      *
      */
     @ExcelProperty(value = "")
     @JsonProperty("white_list")
-    private String whiteList;
+    private Set<String> whiteList;
 
     /**
      *
      */
     @ExcelProperty(value = "")
     @JsonProperty("show_source")
-    private Integer showSource;
+    private Boolean showSource;
 
 
 }

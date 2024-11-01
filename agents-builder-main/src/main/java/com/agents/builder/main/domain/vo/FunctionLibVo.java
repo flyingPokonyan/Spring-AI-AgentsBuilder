@@ -68,7 +68,7 @@ public class FunctionLibVo implements Serializable {
      * 
      */
     @ExcelProperty(value = "")
-    private Integer isActive;
+    private Boolean isActive;
 
     /**
      * 

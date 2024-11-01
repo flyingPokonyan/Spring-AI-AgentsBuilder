@@ -106,18 +106,22 @@ public class ApplicationServiceImpl implements IApplicationService {
         boolean flag = baseMapper.insert(add) > 0;
         // 添加应用与数据集映射关系
         if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
-            List<ApplicationDatasetMapping> datasetMappings = bo.getDatasetIdList().stream().map(item -> {
-                ApplicationDatasetMapping datasetMapping = new ApplicationDatasetMapping();
-                datasetMapping.setDatasetId(item);
-                datasetMapping.setApplicationId(add.getId());
-                return datasetMapping;
-            }).collect(Collectors.toList());
-            applicationDatasetMappingService.saveBatch(datasetMappings);
+            saveDatasetMapping(bo, add);
         }
         if (flag) {
             bo.setId(add.getId());
         }
         return flag;
+    }
+
+    private void saveDatasetMapping(ApplicationBo bo, Application add) {
+        List<ApplicationDatasetMapping> datasetMappings = bo.getDatasetIdList().stream().map(item -> {
+            ApplicationDatasetMapping datasetMapping = new ApplicationDatasetMapping();
+            datasetMapping.setDatasetId(item);
+            datasetMapping.setApplicationId(add.getId());
+            return datasetMapping;
+        }).collect(Collectors.toList());
+        applicationDatasetMappingService.saveBatch(datasetMappings);
     }
 
     /**
@@ -133,13 +137,7 @@ public class ApplicationServiceImpl implements IApplicationService {
             // 删除旧数据
             applicationDatasetMappingService.deleteByAppId(update.getId());
             // 新增
-            List<ApplicationDatasetMapping> datasetMappings = bo.getDatasetIdList().stream().map(item -> {
-                ApplicationDatasetMapping datasetMapping = new ApplicationDatasetMapping();
-                datasetMapping.setDatasetId(item);
-                datasetMapping.setApplicationId(update.getId());
-                return datasetMapping;
-            }).collect(Collectors.toList());
-            applicationDatasetMappingService.saveBatch(datasetMappings);
+            saveDatasetMapping(bo, update);
         }
 
         return baseMapper.updateById(update) > 0;

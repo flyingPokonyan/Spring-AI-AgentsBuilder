@@ -24,12 +24,13 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
+    @TableId
     private Long id;
 
     /**
      *
      */
-    private String voteStatus;
+    private Integer voteStatus;
 
     /**
      *

@@ -22,22 +22,23 @@ public class Problem extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String content;
 
     /**
-     * 
+     *
      */
     private Long hitNum;
 
     /**
-     * 
+     *
      */
     private Long datasetId;
 

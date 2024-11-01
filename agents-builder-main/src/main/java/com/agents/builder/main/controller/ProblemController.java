@@ -8,15 +8,15 @@ import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
-import com.agents.builder.common.idempotent.annotation.RepeatSubmit;
-import com.agents.builder.common.log.annotation.Log;
+import com.agents.builder.common.web.annotation.RepeatSubmit;
+import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
-import com.agents.builder.common.log.enums.BusinessType;
-import com.agents.builder.common.excel.utils.ExcelUtil;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.service.IProblemService;
@@ -59,13 +59,13 @@ public class ProblemController extends BaseController {
     /**
      * 获取详细信息
      *
-     * @param createTime 主键
+     * @param 主键
      */
     @SaCheckPermission("main:problem:query")
-    @GetMapping("/{createTime}")
+    @GetMapping("/{id}")
     public R<ProblemVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Date createTime) {
-        return R.ok(problemService.queryById(createTime));
+                                     @PathVariable Long id) {
+        return R.ok(problemService.queryById(id));
     }
 
     /**
@@ -97,9 +97,9 @@ public class ProblemController extends BaseController {
      */
     @SaCheckPermission("main:problem:remove")
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{createTimes}")
+    @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
-                          @PathVariable Date[] createTimes) {
-        return toAjax(problemService.deleteWithValidByIds(List.of(createTimes), true));
+                          @PathVariable Long ids) {
+        return toAjax(problemService.deleteWithValidByIds(List.of(ids), true));
     }
 }

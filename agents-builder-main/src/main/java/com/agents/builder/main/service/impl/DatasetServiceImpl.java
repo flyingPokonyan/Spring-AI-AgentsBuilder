@@ -35,8 +35,8 @@ public class DatasetServiceImpl implements IDatasetService {
      * 查询
      */
     @Override
-    public DatasetVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public DatasetVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -63,9 +63,8 @@ public class DatasetServiceImpl implements IDatasetService {
         LambdaQueryWrapper<Dataset> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), Dataset::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getDescription()), Dataset::getDescription, bo.getDescription());
-        lqw.eq(StringUtils.isNotBlank(bo.getType()), Dataset::getType, bo.getType());
+        lqw.eq(bo.getType()!=null, Dataset::getType, bo.getType());
         lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Dataset::getMeta, bo.getMeta());
-        lqw.eq(bo.getUserId() != null, Dataset::getUserId, bo.getUserId());
         lqw.eq(bo.getEmbeddingModeId() != null, Dataset::getEmbeddingModeId, bo.getEmbeddingModeId());
         return lqw;
     }
@@ -105,7 +104,7 @@ public class DatasetServiceImpl implements IDatasetService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

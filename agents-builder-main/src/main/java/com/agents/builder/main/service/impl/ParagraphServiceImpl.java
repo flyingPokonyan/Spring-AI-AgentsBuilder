@@ -35,8 +35,8 @@ public class ParagraphServiceImpl implements IParagraphService {
      * 查询
      */
     @Override
-    public ParagraphVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ParagraphVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ParagraphServiceImpl implements IParagraphService {
         LambdaQueryWrapper<Paragraph> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getContent()), Paragraph::getContent, bo.getContent());
         lqw.eq(StringUtils.isNotBlank(bo.getTitle()), Paragraph::getTitle, bo.getTitle());
-        lqw.eq(StringUtils.isNotBlank(bo.getStatus()), Paragraph::getStatus, bo.getStatus());
+        lqw.eq(bo.getStatus()!=null, Paragraph::getStatus, bo.getStatus());
         lqw.eq(bo.getHitNum() != null, Paragraph::getHitNum, bo.getHitNum());
         lqw.eq(bo.getIsActive() != null, Paragraph::getIsActive, bo.getIsActive());
         lqw.eq(bo.getDatasetId() != null, Paragraph::getDatasetId, bo.getDatasetId());
@@ -106,7 +106,7 @@ public class ParagraphServiceImpl implements IParagraphService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

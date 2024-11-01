@@ -22,42 +22,43 @@ public class FunctionLib extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String name;
 
     /**
-     * 
+     *
      */
     private String desc;
 
     /**
-     * 
+     *
      */
     private String code;
 
     /**
-     * 
+     *
      */
     private String inputFieldList;
 
     /**
-     * 
+     *
      */
     private Long userId;
 
     /**
-     * 
+     *
      */
     private Integer isActive;
 
     /**
-     * 
+     *
      */
     private String permissionType;
 

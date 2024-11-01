@@ -35,8 +35,8 @@ public class DocumentServiceImpl implements IDocumentService {
      * 查询
      */
     @Override
-    public DocumentVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public DocumentVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -63,9 +63,9 @@ public class DocumentServiceImpl implements IDocumentService {
         LambdaQueryWrapper<Document> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), Document::getName, bo.getName());
         lqw.eq(bo.getCharLength() != null, Document::getCharLength, bo.getCharLength());
-        lqw.eq(StringUtils.isNotBlank(bo.getStatus()), Document::getStatus, bo.getStatus());
+        lqw.eq(bo.getStatus()!=null, Document::getStatus, bo.getStatus());
         lqw.eq(bo.getIsActive() != null, Document::getIsActive, bo.getIsActive());
-        lqw.eq(StringUtils.isNotBlank(bo.getType()), Document::getType, bo.getType());
+        lqw.eq(bo.getType()!=null, Document::getType, bo.getType());
         lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Document::getMeta, bo.getMeta());
         lqw.eq(bo.getDatasetId() != null, Document::getDatasetId, bo.getDatasetId());
         lqw.eq(StringUtils.isNotBlank(bo.getHitHandlingMethod()), Document::getHitHandlingMethod, bo.getHitHandlingMethod());
@@ -108,7 +108,7 @@ public class DocumentServiceImpl implements IDocumentService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

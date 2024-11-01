@@ -20,7 +20,7 @@ public interface IApplicationApiKeyService {
     /**
      * 查询
      */
-    ApplicationApiKeyVo queryById(Date createTime);
+    ApplicationApiKeyVo queryById(Long id);
 
     /**
      * 查询列表
@@ -45,5 +45,5 @@ public interface IApplicationApiKeyService {
     /**
      * 校验并批量删除信息
      */
-    Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid);
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 }

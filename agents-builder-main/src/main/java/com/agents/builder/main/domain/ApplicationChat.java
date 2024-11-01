@@ -22,30 +22,26 @@ public class ApplicationChat extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
-    @TableFile("abstract")
+    @TableField("abstract")
     private String abstractName;
 
     /**
-     * 
+     *
      */
     private Long applicationId;
 
     /**
-     * 
+     *
      */
     private Long clientId;
-
-    /**
-     * 
-     */
-    private Integer isDeleted;
 
 
 }

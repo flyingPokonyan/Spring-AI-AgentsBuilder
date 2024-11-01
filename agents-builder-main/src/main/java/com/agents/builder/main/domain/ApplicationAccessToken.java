@@ -22,37 +22,38 @@ public class ApplicationAccessToken extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long applicationId;
 
     /**
-     * 
+     *
      */
     private String accessToken;
 
     /**
-     * 
+     *
      */
     private Integer isActive;
 
     /**
-     * 
+     *
      */
     private Long accessNum;
 
     /**
-     * 
+     *
      */
     private Integer whiteActive;
 
     /**
-     * 
+     *
      */
     private String whiteList;
 
     /**
-     * 
+     *
      */
     private Integer showSource;
 

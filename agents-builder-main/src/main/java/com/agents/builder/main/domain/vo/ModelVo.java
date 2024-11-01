@@ -3,8 +3,8 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.Model;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -80,7 +80,7 @@ public class ModelVo implements Serializable {
      * 
      */
     @ExcelProperty(value = "")
-    private String status;
+    private Integer status;
 
     /**
      * 

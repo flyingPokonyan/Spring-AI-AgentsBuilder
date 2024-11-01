@@ -22,17 +22,18 @@ public class ApplicationWorkFlowVersion extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String workFlow;
 
     /**
-     * 
+     *
      */
     private Long applicationId;
 

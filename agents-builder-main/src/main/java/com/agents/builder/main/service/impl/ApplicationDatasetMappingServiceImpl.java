@@ -35,8 +35,8 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
      * 查询
      */
     @Override
-    public ApplicationDatasetMappingVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ApplicationDatasetMappingVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -101,7 +101,7 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

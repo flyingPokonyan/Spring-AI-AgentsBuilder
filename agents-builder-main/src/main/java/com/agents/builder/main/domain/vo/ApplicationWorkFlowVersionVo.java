@@ -3,8 +3,9 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.ApplicationWorkFlowVersion;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -29,21 +30,23 @@ public class ApplicationWorkFlowVersionVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("work_flow")
     private String workFlow;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("application")
     private Long applicationId;
 
 

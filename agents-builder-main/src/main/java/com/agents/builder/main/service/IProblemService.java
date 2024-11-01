@@ -20,7 +20,7 @@ public interface IProblemService {
     /**
      * 查询
      */
-    ProblemVo queryById(Date createTime);
+    ProblemVo queryById(Long id);
 
     /**
      * 查询列表
@@ -45,5 +45,5 @@ public interface IProblemService {
     /**
      * 校验并批量删除信息
      */
-    Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid);
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 }

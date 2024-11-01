@@ -22,46 +22,51 @@ import jakarta.validation.constraints.*;
 public class ApplicationAccessTokenBo extends BaseEntity {
 
     /**
-     * 
+     *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("")
+    @NotNull(message = "application不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("application")
     private Long applicationId;
 
     /**
-     * 
+     *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "access_token不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("access_token")
     private String accessToken;
 
     /**
-     * 
+     *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("is_active")
     private Integer isActive;
 
     /**
-     * 
+     *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "access_num不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("access_num")
     private Long accessNum;
 
     /**
-     * 
+     *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "white_active不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("white_active")
     private Integer whiteActive;
 
     /**
-     * 
+     *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "white_list不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("white_list")
     private String whiteList;
 
     /**
-     * 
+     *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "show_source不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("show_source")
     private Integer showSource;
 
 

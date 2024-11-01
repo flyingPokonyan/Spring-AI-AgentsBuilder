@@ -35,8 +35,8 @@ public class ProblemServiceImpl implements IProblemService {
      * 查询
      */
     @Override
-    public ProblemVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ProblemVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -102,7 +102,7 @@ public class ProblemServiceImpl implements IProblemService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

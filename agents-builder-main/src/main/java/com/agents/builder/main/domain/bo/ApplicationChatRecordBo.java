@@ -4,6 +4,7 @@ import com.agents.builder.main.domain.ApplicationChatRecord;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,30 +31,35 @@ public class ApplicationChatRecordBo extends BaseEntity {
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String voteStatus;
+    @JsonProperty("vote_status")
+    private Integer voteStatus;
 
     /**
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("problem_text")
     private String problemText;
 
     /**
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("answer_text")
     private String answerText;
 
     /**
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("message_tokens")
     private Long messageTokens;
 
     /**
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("answer_tokens")
     private Long answerTokens;
 
     /**
@@ -72,12 +78,14 @@ public class ApplicationChatRecordBo extends BaseEntity {
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("improve_paragraph_id_list")
     private String improveParagraphIdList;
 
     /**
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("run_time")
     private Long runTime;
 
     /**
@@ -90,6 +98,7 @@ public class ApplicationChatRecordBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @JsonProperty("chat")
     private Long chatId;
 
 

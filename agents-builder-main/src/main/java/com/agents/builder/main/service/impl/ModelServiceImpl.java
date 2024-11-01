@@ -35,8 +35,8 @@ public class ModelServiceImpl implements IModelService {
      * 查询
      */
     @Override
-    public ModelVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ModelVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -68,7 +68,7 @@ public class ModelServiceImpl implements IModelService {
         lqw.eq(StringUtils.isNotBlank(bo.getCredential()), Model::getCredential, bo.getCredential());
         lqw.eq(bo.getUserId() != null, Model::getUserId, bo.getUserId());
         lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Model::getMeta, bo.getMeta());
-        lqw.eq(StringUtils.isNotBlank(bo.getStatus()), Model::getStatus, bo.getStatus());
+        lqw.eq(bo.getStatus()!=null, Model::getStatus, bo.getStatus());
         lqw.eq(StringUtils.isNotBlank(bo.getPermissionType()), Model::getPermissionType, bo.getPermissionType());
         return lqw;
     }
@@ -108,7 +108,7 @@ public class ModelServiceImpl implements IModelService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

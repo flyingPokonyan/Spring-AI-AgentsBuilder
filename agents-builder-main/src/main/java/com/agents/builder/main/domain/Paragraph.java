@@ -39,7 +39,7 @@ public class Paragraph extends BaseEntity {
     /**
      * 
      */
-    private String status;
+    private Integer status;
 
     /**
      * 

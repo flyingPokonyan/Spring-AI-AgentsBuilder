@@ -3,8 +3,8 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.Team;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -29,13 +29,13 @@ public class TeamVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long userId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String name;

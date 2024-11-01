@@ -22,37 +22,34 @@ public class ApplicationApiKey extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String secretKey;
 
     /**
-     * 
+     *
      */
     private Integer isActive;
 
     /**
-     * 
+     *
      */
     private Long applicationId;
 
-    /**
-     * 
-     */
-    private Long userId;
 
     /**
-     * 
+     *
      */
     private Integer allowCrossDomain;
 
     /**
-     * 
+     *
      */
     private String crossDomainList;
 

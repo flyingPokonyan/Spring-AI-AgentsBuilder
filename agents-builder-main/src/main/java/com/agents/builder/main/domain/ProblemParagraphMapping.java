@@ -22,27 +22,28 @@ public class ProblemParagraphMapping extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     private Long documentId;
 
     /**
-     * 
+     *
      */
     private Long paragraphId;
 
     /**
-     * 
+     *
      */
     private Long problemId;
 

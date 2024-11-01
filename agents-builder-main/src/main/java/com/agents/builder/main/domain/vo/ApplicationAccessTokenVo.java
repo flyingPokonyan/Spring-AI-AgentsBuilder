@@ -3,14 +3,12 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
 
 
 
@@ -29,45 +27,52 @@ public class ApplicationAccessTokenVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("application")
     private Long applicationId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("access_token")
     private String accessToken;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     private Integer isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("access_num")
     private Long accessNum;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("white_active")
     private Integer whiteActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("white_list")
     private String whiteList;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("show_source")
     private Integer showSource;
 
 

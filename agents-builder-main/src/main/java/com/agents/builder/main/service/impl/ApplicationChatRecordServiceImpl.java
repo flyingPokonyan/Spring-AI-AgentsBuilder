@@ -35,8 +35,8 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
      * 查询
      */
     @Override
-    public ApplicationChatRecordVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ApplicationChatRecordVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -61,12 +61,11 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
     private LambdaQueryWrapper<ApplicationChatRecord> buildQueryWrapper(ApplicationChatRecordBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ApplicationChatRecord> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getVoteStatus()), ApplicationChatRecord::getVoteStatus, bo.getVoteStatus());
+        lqw.eq(bo.getVoteStatus()!=null, ApplicationChatRecord::getVoteStatus, bo.getVoteStatus());
         lqw.eq(StringUtils.isNotBlank(bo.getProblemText()), ApplicationChatRecord::getProblemText, bo.getProblemText());
         lqw.eq(StringUtils.isNotBlank(bo.getAnswerText()), ApplicationChatRecord::getAnswerText, bo.getAnswerText());
         lqw.eq(bo.getMessageTokens() != null, ApplicationChatRecord::getMessageTokens, bo.getMessageTokens());
         lqw.eq(bo.getAnswerTokens() != null, ApplicationChatRecord::getAnswerTokens, bo.getAnswerTokens());
-        lqw.eq(bo.getConst() != null, ApplicationChatRecord::getConst, bo.getConst());
         lqw.eq(StringUtils.isNotBlank(bo.getDetails()), ApplicationChatRecord::getDetails, bo.getDetails());
         lqw.eq(StringUtils.isNotBlank(bo.getImproveParagraphIdList()), ApplicationChatRecord::getImproveParagraphIdList, bo.getImproveParagraphIdList());
         lqw.eq(bo.getRunTime() != null, ApplicationChatRecord::getRunTime, bo.getRunTime());
@@ -110,7 +109,7 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

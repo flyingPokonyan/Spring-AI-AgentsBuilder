@@ -20,7 +20,7 @@ public interface IApplicationService {
     /**
      * 查询
      */
-    ApplicationVo queryById(Date createTime);
+    ApplicationVo queryById(Long id);
 
     /**
      * 查询列表
@@ -45,5 +45,5 @@ public interface IApplicationService {
     /**
      * 校验并批量删除信息
      */
-    Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid);
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 }

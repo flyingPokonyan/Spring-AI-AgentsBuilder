@@ -35,8 +35,8 @@ public class ApplicationApiKeyServiceImpl implements IApplicationApiKeyService {
      * 查询
      */
     @Override
-    public ApplicationApiKeyVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ApplicationApiKeyVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -64,7 +64,6 @@ public class ApplicationApiKeyServiceImpl implements IApplicationApiKeyService {
         lqw.eq(StringUtils.isNotBlank(bo.getSecretKey()), ApplicationApiKey::getSecretKey, bo.getSecretKey());
         lqw.eq(bo.getIsActive() != null, ApplicationApiKey::getIsActive, bo.getIsActive());
         lqw.eq(bo.getApplicationId() != null, ApplicationApiKey::getApplicationId, bo.getApplicationId());
-        lqw.eq(bo.getUserId() != null, ApplicationApiKey::getUserId, bo.getUserId());
         lqw.eq(bo.getAllowCrossDomain() != null, ApplicationApiKey::getAllowCrossDomain, bo.getAllowCrossDomain());
         lqw.eq(StringUtils.isNotBlank(bo.getCrossDomainList()), ApplicationApiKey::getCrossDomainList, bo.getCrossDomainList());
         return lqw;
@@ -105,7 +104,7 @@ public class ApplicationApiKeyServiceImpl implements IApplicationApiKeyService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

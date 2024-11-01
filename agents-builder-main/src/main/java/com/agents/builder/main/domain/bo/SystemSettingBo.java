@@ -20,14 +20,16 @@ import jakarta.validation.constraints.*;
 @AutoMapper(target = SystemSetting.class, reverseConvertGenerate = false)
 public class SystemSettingBo extends BaseEntity {
 
+
+    private Long id;
     /**
-     * 
+     *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long type;
 
     /**
-     * 
+     *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private String meta;

@@ -31,7 +31,7 @@ public class LogininforEvent implements Serializable {
     /**
      * 登录状态 0成功 1失败
      */
-    private String status;
+    private Integer status;
 
     /**
      * 提示消息

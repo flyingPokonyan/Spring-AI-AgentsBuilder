@@ -21,13 +21,16 @@ public class SystemSetting extends BaseEntity {
     @Serial
     private static final long serialVersionUID = 1L;
 
+
+    @TableId
+    private Long id;
     /**
-     * 
+     *
      */
     private Long type;
 
     /**
-     * 
+     *
      */
     private String meta;
 

@@ -72,7 +72,7 @@ public class ModelBo extends BaseEntity {
      * 
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String status;
+    private Integer status;
 
     /**
      * 

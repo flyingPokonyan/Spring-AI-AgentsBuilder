@@ -20,7 +20,7 @@ public interface IImageService {
     /**
      * 查询
      */
-    ImageVo queryById(Date createTime);
+    ImageVo queryById(Long id);
 
     /**
      * 查询列表
@@ -45,5 +45,5 @@ public interface IImageService {
     /**
      * 校验并批量删除信息
      */
-    Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid);
+    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 }

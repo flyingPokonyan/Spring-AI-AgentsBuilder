@@ -22,22 +22,23 @@ public class ApplicationPublicAccessClient extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private Long accessNum;
 
     /**
-     * 
+     *
      */
     private Long intradayAccessNum;
 
     /**
-     * 
+     *
      */
     private Long applicationId;
 

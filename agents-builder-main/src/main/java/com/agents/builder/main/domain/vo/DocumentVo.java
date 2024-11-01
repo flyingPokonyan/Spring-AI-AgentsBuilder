@@ -3,8 +3,9 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.Document;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -29,64 +30,69 @@ public class DocumentVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String name;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("char_length")
     private Long charLength;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private String status;
+    private Integer status;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     private Integer isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private String type;
+    private Integer type;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String meta;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("dataset")
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("hit_handling_method")
     private String hitHandlingMethod;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private Long directlyReturnSimilarity;
+    @JsonProperty("directly_return_similarity")
+    private Double directlyReturnSimilarity;
 
 
 }

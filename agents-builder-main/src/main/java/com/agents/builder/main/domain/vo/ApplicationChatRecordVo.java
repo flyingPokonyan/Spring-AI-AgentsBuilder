@@ -3,8 +3,9 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.main.domain.ApplicationChatRecord;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.excel.convert.ExcelDictConvert;
+import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
+import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -38,30 +39,35 @@ public class ApplicationChatRecordVo implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String voteStatus;
+    @JsonProperty("vote_status")
+    private Integer voteStatus;
 
     /**
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("problem_text")
     private String problemText;
 
     /**
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("answer_text")
     private String answerText;
 
     /**
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("message_tokens")
     private Long messageTokens;
 
     /**
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("answer_tokens")
     private Long answerTokens;
 
     /**
@@ -80,12 +86,14 @@ public class ApplicationChatRecordVo implements Serializable {
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("improve_paragraph_id_list")
     private String improveParagraphIdList;
 
     /**
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("run_time")
     private Long runTime;
 
     /**
@@ -98,6 +106,7 @@ public class ApplicationChatRecordVo implements Serializable {
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("chat")
     private Long chatId;
 
 

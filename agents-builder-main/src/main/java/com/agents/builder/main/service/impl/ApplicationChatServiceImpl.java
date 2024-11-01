@@ -35,8 +35,8 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
      * 查询
      */
     @Override
-    public ApplicationChatVo queryById(Date createTime){
-        return baseMapper.selectVoById(createTime);
+    public ApplicationChatVo queryById(Long id){
+        return baseMapper.selectVoById(id);
     }
 
     /**
@@ -61,10 +61,9 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     private LambdaQueryWrapper<ApplicationChat> buildQueryWrapper(ApplicationChatBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ApplicationChat> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getAbstract()), ApplicationChat::getAbstract, bo.getAbstract());
+        lqw.eq(StringUtils.isNotBlank(bo.getAbstractName()), ApplicationChat::getAbstractName, bo.getAbstractName());
         lqw.eq(bo.getApplicationId() != null, ApplicationChat::getApplicationId, bo.getApplicationId());
         lqw.eq(bo.getClientId() != null, ApplicationChat::getClientId, bo.getClientId());
-        lqw.eq(bo.getIsDeleted() != null, ApplicationChat::getIsDeleted, bo.getIsDeleted());
         return lqw;
     }
 
@@ -103,7 +102,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Date> ids, Boolean isValid) {
+    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }

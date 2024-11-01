@@ -64,7 +64,7 @@ public class Model extends BaseEntity {
     /**
      * 
      */
-    private String status;
+    private Integer status;
 
     /**
      * 

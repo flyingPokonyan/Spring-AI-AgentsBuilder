@@ -22,17 +22,18 @@ public class Image extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String image;
 
     /**
-     * 
+     *
      */
     private String imageName;
 

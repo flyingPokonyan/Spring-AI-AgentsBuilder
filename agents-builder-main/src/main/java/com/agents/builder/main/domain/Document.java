@@ -22,54 +22,55 @@ public class Document extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String name;
 
     /**
-     * 
+     *
      */
     private Long charLength;
 
     /**
-     * 
+     *
      */
-    private String status;
+    private Integer status;
 
     /**
-     * 
+     *
      */
     private Integer isActive;
 
     /**
-     * 
+     *
      */
-    private String type;
+    private Integer type;
 
     /**
-     * 
+     *
      */
     private String meta;
 
     /**
-     * 
+     *
      */
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     private String hitHandlingMethod;
 
     /**
-     * 
+     *
      */
-    private Long directlyReturnSimilarity;
+    private Double directlyReturnSimilarity;
 
 
 }

@@ -22,97 +22,98 @@ public class Application extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long id;
 
     /**
-     * 
+     *
      */
     private String name;
 
     /**
-     * 
+     *
      */
     private String description;
 
     /**
-     * 
+     *
      */
     private String prologue;
 
     /**
-     * 
+     *
      */
     private Long dialogueNumber;
 
     /**
-     * 
+     *
      */
     private String datasetSetting;
 
     /**
-     * 
+     *
      */
     private String modelSetting;
 
     /**
-     * 
+     *
      */
     private Integer problemOptimization;
 
     /**
-     * 
+     *
      */
     private Long modelId;
 
     /**
-     * 
+     *
      */
     private String icon;
 
     /**
-     * 
+     *
      */
     private String type;
 
     /**
-     * 
+     *
      */
     private String workFlow;
 
     /**
-     * 
+     *
      */
     private String modelParamsSetting;
 
     /**
-     * 
+     *
      */
     private Long sttModelId;
 
     /**
-     * 
+     *
      */
     private Integer sttModelEnable;
 
     /**
-     * 
+     *
      */
     private Long ttsModelId;
 
     /**
-     * 
+     *
      */
     private Integer ttsModelEnable;
 
     /**
-     * 
+     *
      */
     private String ttsType;
 
     /**
-     * 
+     *
      */
     private String problemOptimizationPrompt;
 

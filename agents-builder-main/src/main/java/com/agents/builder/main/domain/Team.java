@@ -22,12 +22,13 @@ public class Team extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
+    @TableId
     private Long userId;
 
     /**
-     * 
+     *
      */
     private String name;
 

@@ -65,8 +65,6 @@ public class ModelServiceImpl implements IModelService {
         lqw.eq(StringUtils.isNotBlank(bo.getModelType()), Model::getModelType, bo.getModelType());
         lqw.like(StringUtils.isNotBlank(bo.getModelName()), Model::getModelName, bo.getModelName());
         lqw.eq(StringUtils.isNotBlank(bo.getProvider()), Model::getProvider, bo.getProvider());
-        lqw.eq(StringUtils.isNotBlank(bo.getCredential()), Model::getCredential, bo.getCredential());
-        lqw.eq(bo.getUserId() != null, Model::getUserId, bo.getUserId());
         lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Model::getMeta, bo.getMeta());
         lqw.eq(bo.getStatus()!=null, Model::getStatus, bo.getStatus());
         lqw.eq(StringUtils.isNotBlank(bo.getPermissionType()), Model::getPermissionType, bo.getPermissionType());

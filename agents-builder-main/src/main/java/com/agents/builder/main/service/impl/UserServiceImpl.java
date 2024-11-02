@@ -6,34 +6,31 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.core.constant.Constants;
-import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
-import com.agents.builder.common.core.enums.EnableStatus;
 import com.agents.builder.common.core.enums.LoginType;
-import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.service.UserService;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.MessageUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.satoken.utils.LoginHelper;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.bo.UserBo;
 import com.agents.builder.main.domain.vo.UserVo;
-import com.agents.builder.main.domain.User;
 import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.service.IUserService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * Service业务层处理
@@ -174,6 +171,14 @@ public class UserServiceImpl implements IUserService, UserService {
         if (ObjectUtil.isNotNull(userId) && LoginHelper.isSuperAdmin(userId)) {
             throw new ServiceException("不允许操作超级管理员用户");
         }
+    }
+
+    @Override
+    public Boolean resetUserPwd(Long userId, String password) {
+        User user = new User();
+        user.setId(userId);
+        user.setPassword(password);
+        return baseMapper.updateById(user) > 0;
     }
 
     @Override

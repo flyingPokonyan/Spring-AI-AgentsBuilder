@@ -54,10 +54,6 @@ public class Model extends BaseEntity {
     @TableField(value = "credential", typeHandler = JacksonTypeHandler.class)
     private Credential credential;
 
-    /**
-     *
-     */
-    private Long userId;
 
     /**
      *

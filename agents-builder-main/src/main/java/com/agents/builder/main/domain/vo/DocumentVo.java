@@ -59,7 +59,6 @@ public class DocumentVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("is_active")
-    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**

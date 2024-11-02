@@ -65,7 +65,6 @@ public class ApplicationApiKeyServiceImpl implements IApplicationApiKeyService {
         lqw.eq(bo.getIsActive() != null, ApplicationApiKey::getIsActive, bo.getIsActive());
         lqw.eq(bo.getApplicationId() != null, ApplicationApiKey::getApplicationId, bo.getApplicationId());
         lqw.eq(bo.getAllowCrossDomain() != null, ApplicationApiKey::getAllowCrossDomain, bo.getAllowCrossDomain());
-        lqw.eq(StringUtils.isNotBlank(bo.getCrossDomainList()), ApplicationApiKey::getCrossDomainList, bo.getCrossDomainList());
         return lqw;
     }
 

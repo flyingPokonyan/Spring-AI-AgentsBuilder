@@ -5,7 +5,7 @@
     <parent>
         <artifactId>agents-builder-common</artifactId>
         <groupId>com.agents.builder</groupId>
-        <version>0.0.1</version>
+        <version>${revision}</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -20,7 +20,7 @@
         <dependency>
             <groupId>com.agents.builder</groupId>
             <artifactId>agents-builder-common-core</artifactId>
-            <version>0.0.1</version>
+            <version>${revision}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.ai</groupId>

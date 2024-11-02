@@ -7,7 +7,7 @@ com.agents.builder.common.web.config.RateLimiterConfig
 #IdempotentConfig
 com.agents.builder.common.web.aspect.LogAspect
 #RepeatSubmitAspect
-#com.agents.builder.common.web.handler.AllUrlHandler
-#com.agents.builder.common.web.config.SecurityConfig
+com.agents.builder.common.web.handler.AllUrlHandler
+com.agents.builder.common.web.config.SecurityConfig
 
 

@@ -39,7 +39,7 @@ public class ApplicationChatController extends BaseController {
     /**
      * 查询列表
      */
-    
+
     @GetMapping("/list")
     public TableDataInfo<ApplicationChatVo> list(ApplicationChatBo bo, PageQuery pageQuery) {
         return applicationChatService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ApplicationChatController extends BaseController {
     /**
      * 导出列表
      */
-    
+
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ApplicationChatBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ApplicationChatController extends BaseController {
      *
      * @param 主键
      */
-    
+
     @GetMapping("/{id}")
     public R<ApplicationChatVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ApplicationChatController extends BaseController {
     /**
      * 新增
      */
-    
+
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ApplicationChatController extends BaseController {
     /**
      * 修改
      */
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,10 +95,10 @@ public class ApplicationChatController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    
+
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(applicationChatService.deleteWithValidByIds(List.of(ids), true));
     }

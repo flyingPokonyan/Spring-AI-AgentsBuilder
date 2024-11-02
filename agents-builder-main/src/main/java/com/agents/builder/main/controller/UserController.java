@@ -56,7 +56,7 @@ public class UserController extends BaseController {
      *
      * @param id 主键
      */
-    
+
     @GetMapping("/user")
     public R<LoginUser> getLoginUser() {
         return R.ok(LoginHelper.getLoginUser());
@@ -67,7 +67,7 @@ public class UserController extends BaseController {
      *
      * @param id 主键
      */
-    
+
     @GetMapping("/user/{id}")
     public R<UserVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -78,7 +78,7 @@ public class UserController extends BaseController {
     /**
      * 查询列表
      */
-    
+
     @GetMapping("/user_manage/{pageNum}/{pageSize}")
     public TableDataInfo<UserVo> list(@PathVariable Integer pageNum,@PathVariable Integer pageSize, UserBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
@@ -89,7 +89,7 @@ public class UserController extends BaseController {
     /**
      * 新增
      */
-    
+
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/user_manage")
@@ -104,7 +104,7 @@ public class UserController extends BaseController {
     /**
      * 修改
      */
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/user_manage/{id}")
@@ -118,15 +118,15 @@ public class UserController extends BaseController {
      *
      * @param ids 主键串
      */
-    
+
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/user_manage/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(userService.deleteWithValidByIds(List.of(ids), true));
     }
 
-    
+
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/re_password")
     public R<Void> resetPwd(@PathVariable Long id,@RequestBody UserBo user) {

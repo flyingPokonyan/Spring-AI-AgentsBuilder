@@ -39,7 +39,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 查询列表
      */
-    
+
     @GetMapping("/list")
     public TableDataInfo<EmbeddingVo> list(EmbeddingBo bo, PageQuery pageQuery) {
         return embeddingService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 导出列表
      */
-    
+
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(EmbeddingBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class EmbeddingController extends BaseController {
      *
      * @param id 主键
      */
-    
+
     @GetMapping("/{id}")
     public R<EmbeddingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable String id) {
@@ -71,7 +71,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 新增
      */
-    
+
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 修改
      */
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,10 +95,10 @@ public class EmbeddingController extends BaseController {
      *
      * @param ids 主键串
      */
-    
+
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable String[] ids) {
         return toAjax(embeddingService.deleteWithValidByIds(List.of(ids), true));
     }

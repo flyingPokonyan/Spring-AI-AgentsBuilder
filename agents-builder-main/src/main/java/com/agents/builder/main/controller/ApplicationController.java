@@ -54,14 +54,14 @@ public class ApplicationController extends BaseController {
     /**
      * 查询列表
      */
-    
+
     @GetMapping
     public R<List<ApplicationVo>> list(ApplicationBo bo) {
         return R.ok(applicationService.queryList(bo));
     }
 
 
-    
+
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<ApplicationVo> page(@PathVariable Integer pageNum, @PathVariable Integer pageSize,
                                              ApplicationBo bo, PageQuery pageQuery) {
@@ -76,7 +76,7 @@ public class ApplicationController extends BaseController {
      *
      * @param 主键
      */
-    
+
     @GetMapping("/{id}")
     public R<ApplicationVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -88,14 +88,14 @@ public class ApplicationController extends BaseController {
      *
      * @param 主键
      */
-    
+
     @GetMapping("/profile")
     public R<ApplicationVo> getProfile() {
         return R.ok(applicationService.getProfile());
     }
 
 
-    
+
     @GetMapping("/embed")
     public void embed(@NotNull(message = "主键不能为空")
                                     @RequestParam(name = "application_id") Long id, HttpServletRequest request) {
@@ -103,20 +103,20 @@ public class ApplicationController extends BaseController {
     }
 
 
-    
+
     @GetMapping("/{id}/hit_test")
     public R<ParagraphVo> hitTest(HitTestDto dto) {
         return R.ok(applicationService.hitTest(dto));
     }
 
 
-    
+
     @GetMapping("/{appId}/list_dataset")
     public R<List<ApplicationDatasetMappingVo>> getDataset(@PathVariable Long appId) {
         return R.ok(applicationDatasetMappingService.queryList(ApplicationDatasetMappingBo.builder().applicationId(appId).build()));
     }
 
-    
+
     @GetMapping("/{appId}/model")
     public R<ModelVo> getModel(@PathVariable Long appId) {
         ApplicationVo applicationVo = applicationService.queryById(appId);
@@ -127,7 +127,7 @@ public class ApplicationController extends BaseController {
     /**
      * 新增
      */
-    
+
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -144,7 +144,7 @@ public class ApplicationController extends BaseController {
     /**
      * 修改
      */
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
@@ -153,7 +153,7 @@ public class ApplicationController extends BaseController {
     }
 
 
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}/edit_icon")
@@ -166,10 +166,10 @@ public class ApplicationController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    
+
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationService.deleteWithValidByIds(List.of(ids), true));
     }

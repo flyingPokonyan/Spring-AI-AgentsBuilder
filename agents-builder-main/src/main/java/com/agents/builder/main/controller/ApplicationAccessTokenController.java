@@ -41,7 +41,7 @@ public class ApplicationAccessTokenController extends BaseController {
     /**
      * 查询列表
      */
-    
+
     @GetMapping("/access_token/list")
     public TableDataInfo<ApplicationAccessTokenVo> list(ApplicationAccessTokenBo bo, PageQuery pageQuery) {
         return applicationAccessTokenService.queryPageList(bo, pageQuery);
@@ -52,7 +52,7 @@ public class ApplicationAccessTokenController extends BaseController {
      *
      * @param 主键
      */
-    
+
     @GetMapping("/{appId}/access_token")
     public R<ApplicationAccessTokenVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long appId) {
@@ -62,7 +62,7 @@ public class ApplicationAccessTokenController extends BaseController {
     /**
      * 新增
      */
-    
+
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/access_token")
@@ -73,7 +73,7 @@ public class ApplicationAccessTokenController extends BaseController {
     /**
      * 修改
      */
-    
+
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}/access_token")
@@ -90,10 +90,10 @@ public class ApplicationAccessTokenController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    
+
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/access_token/{ids}")
-    public R<Void> remove(@NotEmpty(message = "主键不能为空")
+    public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationAccessTokenService.deleteWithValidByIds(List.of(ids), true));
     }

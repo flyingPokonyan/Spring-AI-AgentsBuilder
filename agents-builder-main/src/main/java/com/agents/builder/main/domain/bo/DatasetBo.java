@@ -24,7 +24,6 @@ public class DatasetBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
     /**
@@ -49,7 +48,6 @@ public class DatasetBo extends BaseEntity {
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private String meta;
 
 
@@ -58,7 +56,7 @@ public class DatasetBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("embedding_mode")
+    @JsonProperty("embedding_mode_id")
     private Long embeddingModeId;
 
 

@@ -40,21 +40,16 @@ public class DatasetController extends BaseController {
      * 查询列表
      */
 
-    @GetMapping("/list")
-    public TableDataInfo<DatasetVo> list(DatasetBo bo, PageQuery pageQuery) {
+    @GetMapping("/{pageNum}/{pageSize}")
+    public TableDataInfo<DatasetVo> list(@PathVariable Integer pageNum,
+                                         @PathVariable Integer pageSize,
+                                         DatasetBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
         return datasetService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(DatasetBo bo, HttpServletResponse response) {
-        List<DatasetVo> list = datasetService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", DatasetVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -85,8 +80,9 @@ public class DatasetController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody DatasetBo bo) {
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody DatasetBo bo) {
+        bo.setId(id);
         return toAjax(datasetService.updateByBo(bo));
     }
 

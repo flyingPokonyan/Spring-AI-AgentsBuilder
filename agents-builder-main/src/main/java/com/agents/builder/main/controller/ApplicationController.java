@@ -1,39 +1,35 @@
 package com.agents.builder.main.controller;
 
-import java.util.List;
-
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.hutool.core.lang.Assert;
-import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
-import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
-import com.agents.builder.main.domain.bo.DatasetBo;
-import com.agents.builder.main.domain.dto.HitTestDto;
-import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
-import com.agents.builder.main.domain.vo.ModelVo;
-import com.agents.builder.main.domain.vo.ParagraphVo;
-import com.agents.builder.main.service.IApplicationDatasetMappingService;
-import com.agents.builder.main.service.IDatasetService;
-import com.agents.builder.main.service.IModelService;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
-import com.agents.builder.common.web.annotation.RepeatSubmit;
-import com.agents.builder.common.web.annotation.Log;
-import com.agents.builder.common.web.core.BaseController;
-import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
-import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.domain.bo.ApplicationBo;
-import com.agents.builder.main.service.IApplicationService;
+import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.web.annotation.Log;
+import com.agents.builder.common.web.annotation.RepeatSubmit;
+import com.agents.builder.common.web.core.BaseController;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
+import com.agents.builder.main.domain.bo.ApplicationBo;
+import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
+import com.agents.builder.main.domain.dto.HitTestDto;
+import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
+import com.agents.builder.main.domain.vo.ApplicationVo;
+import com.agents.builder.main.domain.vo.ModelVo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.service.IApplicationDatasetMappingService;
+import com.agents.builder.main.service.IApplicationService;
+import com.agents.builder.main.service.IModelService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  *
@@ -62,6 +58,11 @@ public class ApplicationController extends BaseController {
     }
 
 
+    @GetMapping("/{appId}/statistics/chat_record_aggregate_trend")
+    public R<?> statisticsChatRecordAggregate(@PathVariable Long appId) {
+        // todo 统计信息
+        return R.ok(Collections.emptyList());
+    }
 
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<ApplicationVo> page(@PathVariable Integer pageNum, @PathVariable Integer pageSize,

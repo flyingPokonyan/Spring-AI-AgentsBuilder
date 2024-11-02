@@ -13,7 +13,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -65,8 +65,19 @@ public class DatasetVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("embedding_mode")
+    @JsonProperty("embedding_mode_id")
     private Long embeddingModeId;
 
 
+    @JsonProperty("application_id_list")
+    private List<Long> applicationIdList;
+
+    @JsonProperty("application_mapping_count")
+    private Integer applicationMappingCount;
+
+    @JsonProperty("char_length")
+    private Long charLength;
+
+    @JsonProperty("document_count")
+    private Integer documentCount;
 }

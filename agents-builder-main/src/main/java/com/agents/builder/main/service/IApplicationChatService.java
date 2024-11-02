@@ -1,6 +1,6 @@
 package com.agents.builder.main.service;
 
-import com.agents.builder.main.domain.ApplicationChat;
+import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.domain.bo.ApplicationChatBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -46,4 +46,10 @@ public interface IApplicationChatService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    String tempOpen(ApplicationBo bo);
+
+    String clientOpen(Long appId);
+
+    TableDataInfo<ApplicationChatVo> getVoPage(ApplicationChatBo bo, PageQuery pageQuery);
 }

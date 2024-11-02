@@ -2,10 +2,9 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.bo.ApplicationBo;
 import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
@@ -16,7 +15,6 @@ import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.domain.bo.ApplicationChatBo;
 import com.agents.builder.main.service.IApplicationChatService;
@@ -31,30 +29,46 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/chat")
+@RequestMapping("/application")
 public class ApplicationChatController extends BaseController {
 
     private final IApplicationChatService applicationChatService;
 
+    @PostMapping("/chat/open")
+    public R<String> tempOpen(@RequestBody ApplicationBo bo){
+        return R.ok("成功",applicationChatService.tempOpen(bo));
+    }
+
+    @PostMapping("/{appId}/chat/open")
+    public R<String> clientOpen(@PathVariable Long appId){
+        return R.ok("成功",applicationChatService.clientOpen(appId));
+    }
+
     /**
      * 查询列表
      */
+    @GetMapping("/{appId}/chat/{pageNum}/{pageSize}")
+    public TableDataInfo<ApplicationChatVo> list(@PathVariable Integer pageNum,
+                                                 @PathVariable Integer pageSize,
+                                                 @PathVariable Long appId,
+                                                 ApplicationChatBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
+        bo.setApplicationId(appId);
+        return applicationChatService.getVoPage(bo, pageQuery);
+    }
 
-    @GetMapping("/list")
-    public TableDataInfo<ApplicationChatVo> list(ApplicationChatBo bo, PageQuery pageQuery) {
+    @GetMapping("/{appId}/chat/client/{pageNum}/{pageSize}")
+    public TableDataInfo<ApplicationChatVo> getClientList(@PathVariable Integer pageNum,
+                                                 @PathVariable Integer pageSize,
+                                                 @PathVariable Long appId,
+                                                 ApplicationChatBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
+        bo.setApplicationId(appId);
         return applicationChatService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ApplicationChatBo bo, HttpServletResponse response) {
-        List<ApplicationChatVo> list = applicationChatService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ApplicationChatVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -62,7 +76,7 @@ public class ApplicationChatController extends BaseController {
      * @param 主键
      */
 
-    @GetMapping("/{id}")
+    @GetMapping("/chat/{id}")
     public R<ApplicationChatVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationChatService.queryById(id));
@@ -74,7 +88,7 @@ public class ApplicationChatController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
+    @PostMapping("/chat")
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationChatBo bo) {
         return toAjax(applicationChatService.insertByBo(bo));
     }
@@ -85,7 +99,7 @@ public class ApplicationChatController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
+    @PutMapping("/chat")
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationChatBo bo) {
         return toAjax(applicationChatService.updateByBo(bo));
     }
@@ -97,8 +111,14 @@ public class ApplicationChatController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/chat/{ids}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
+                          @PathVariable Long[] ids) {
+        return toAjax(applicationChatService.deleteWithValidByIds(List.of(ids), true));
+    }
+
+    @DeleteMapping("{appId}/chat/client/{ids}")
+    public R<Void> removeClient(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(applicationChatService.deleteWithValidByIds(List.of(ids), true));
     }

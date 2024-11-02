@@ -30,23 +30,32 @@ public class ApplicationChatBo extends BaseEntity {
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("abstract")
     private String abstractName;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("application")
     private Long applicationId;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("client_id")
     private Long clientId;
+
+
+    @JsonProperty("history_day")
+    private String historyDay;
+
+    @JsonProperty("min_star")
+    private Integer minStar;
+
+    @JsonProperty("min_trample")
+    private Integer minTrample;
+
+    private String comparer;
 
 
 }

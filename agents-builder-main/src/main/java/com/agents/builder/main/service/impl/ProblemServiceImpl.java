@@ -18,6 +18,7 @@ import com.agents.builder.main.service.IProblemService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -107,5 +108,17 @@ public class ProblemServiceImpl implements IProblemService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean insert(Long datasetId, List<String> problemList) {
+        List<Problem> problems = problemList.stream().map(item -> {
+            Problem problem = new Problem();
+            problem.setContent(item);
+            problem.setDatasetId(datasetId);
+            return problem;
+        }).collect(Collectors.toList());
+
+        return baseMapper.insertBatch(problems);
     }
 }

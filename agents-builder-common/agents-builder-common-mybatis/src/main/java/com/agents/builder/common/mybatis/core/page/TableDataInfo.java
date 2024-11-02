@@ -24,10 +24,7 @@ public class TableDataInfo<T> implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    /**
-     * 总记录数
-     */
-    private long total;
+
 
     private PageVo data;
 
@@ -50,6 +47,11 @@ public class TableDataInfo<T> implements Serializable {
          * 列表数据
          */
         private List records;
+
+        /**
+         * 总记录数
+         */
+        private long total;
     }
 
     /**
@@ -59,16 +61,15 @@ public class TableDataInfo<T> implements Serializable {
      * @param total 总记录数
      */
     public TableDataInfo(List<T> list, long total) {
-        this.data = PageVo.builder().records(list).build();
-        this.total = total;
+        this.data = PageVo.builder().records(list)
+                .total(total).build();
     }
 
     public static <T> TableDataInfo<T> build(IPage<T> page) {
         TableDataInfo<T> rspData = new TableDataInfo<>();
         rspData.setCode(HttpStatus.HTTP_OK);
         rspData.setMsg("查询成功");
-        rspData.setData(PageVo.builder().records(page.getRecords()).build());
-        rspData.setTotal(page.getTotal());
+        rspData.setData(PageVo.builder().records(page.getRecords()).total(page.getTotal()).build());
         return rspData;
     }
 
@@ -76,8 +77,7 @@ public class TableDataInfo<T> implements Serializable {
         TableDataInfo<T> rspData = new TableDataInfo<>();
         rspData.setCode(HttpStatus.HTTP_OK);
         rspData.setMsg("查询成功");
-        rspData.setData(PageVo.builder().records(list).build());
-        rspData.setTotal(list.size());
+        rspData.setData(PageVo.builder().records(list).total(list.size()).build());
         return rspData;
     }
 

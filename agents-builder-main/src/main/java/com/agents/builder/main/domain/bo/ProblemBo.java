@@ -24,7 +24,6 @@ public class ProblemBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
     /**
@@ -36,16 +35,16 @@ public class ProblemBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("hit_num")
     private Long hitNum;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("dataset")
     private Long datasetId;
+
+
 
 
 }

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import cn.hutool.core.lang.Assert;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -31,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/problem")
+@RequestMapping("/dataset/{datasetId}/problem")
 public class ProblemController extends BaseController {
 
     private final IProblemService problemService;
@@ -40,21 +41,15 @@ public class ProblemController extends BaseController {
      * 查询列表
      */
 
-    @GetMapping("/list")
-    public TableDataInfo<ProblemVo> list(ProblemBo bo, PageQuery pageQuery) {
+    @GetMapping("/{pageNum}/{pageSize}")
+    public TableDataInfo<ProblemVo> list(@PathVariable Integer pageNum,
+                                         @PathVariable Integer pageSize,
+                                         ProblemBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
         return problemService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ProblemBo bo, HttpServletResponse response) {
-        List<ProblemVo> list = problemService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ProblemVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -75,8 +70,9 @@ public class ProblemController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody ProblemBo bo) {
-        return toAjax(problemService.insertByBo(bo));
+    public R<Void> add(@PathVariable Long datasetId, @RequestBody List<String> problemList) {
+        Assert.notEmpty(problemList,"问题不能为空");
+        return toAjax(problemService.insert(datasetId, problemList));
     }
 
     /**
@@ -85,8 +81,9 @@ public class ProblemController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ProblemBo bo) {
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id, @RequestBody ProblemBo bo) {
+        bo.setId(id);
         return toAjax(problemService.updateByBo(bo));
     }
 

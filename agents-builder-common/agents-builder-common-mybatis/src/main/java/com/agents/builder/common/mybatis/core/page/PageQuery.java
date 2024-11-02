@@ -80,8 +80,11 @@ public class PageQuery implements Serializable {
      * {isAsc:"asc,desc",orderByColumn:"id,createTime"} order by id asc,create_time desc
      */
     private List<OrderItem> buildOrderItem() {
-        if (StringUtils.isBlank(orderByColumn) || StringUtils.isBlank(isAsc)) {
-            return null;
+        if (StringUtils.isBlank(orderByColumn)) {
+           orderByColumn = "create_time";
+        }
+        if (StringUtils.isBlank(isAsc)){
+            isAsc = "desc";
         }
         String orderBy = SqlUtil.escapeOrderBySql(orderByColumn);
         orderBy = StringUtils.toUnderScoreCase(orderBy);

@@ -4,6 +4,7 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.dto.SplitDto;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -113,5 +114,10 @@ public class DocumentServiceImpl implements IDocumentService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<DocumentVo> split(SplitDto dto) {
+        return null;
     }
 }

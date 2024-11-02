@@ -96,4 +96,7 @@ public class DocumentVo extends BaseEntity implements Serializable {
     private Double directlyReturnSimilarity;
 
 
+    private Integer paragraphCount;
+
+
 }

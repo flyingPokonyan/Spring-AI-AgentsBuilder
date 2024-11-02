@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.dto.SplitDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -31,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/document")
+@RequestMapping("/dataset/{datasetId}/document")
 public class DocumentController extends BaseController {
 
     private final IDocumentService documentService;
@@ -40,21 +41,20 @@ public class DocumentController extends BaseController {
      * 查询列表
      */
 
-    @GetMapping("/list")
-    public TableDataInfo<DocumentVo> list(DocumentBo bo, PageQuery pageQuery) {
+    @GetMapping("/{pageNum}/{pageSize}")
+    public TableDataInfo<DocumentVo> list(@PathVariable Integer pageNum,
+                                          @PathVariable Integer pageSize,
+                                          DocumentBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
         return documentService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(DocumentBo bo, HttpServletResponse response) {
-        List<DocumentVo> list = documentService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", DocumentVo.class, response);
+    @PostMapping("/split")
+    public R<List<DocumentVo>> split(SplitDto dto) {
+        return R.ok(documentService.split(dto));
     }
+
 
     /**
      * 获取详细信息
@@ -74,8 +74,9 @@ public class DocumentController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody DocumentBo bo) {
+    @PostMapping("/_bach")
+    public R<Void> add(@PathVariable Long datasetId, @RequestBody DocumentBo bo) {
+        bo.setDatasetId(datasetId);
         return toAjax(documentService.insertByBo(bo));
     }
 
@@ -85,8 +86,9 @@ public class DocumentController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody DocumentBo bo) {
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id, @RequestBody DocumentBo bo) {
+        bo.setId(id);
         return toAjax(documentService.updateByBo(bo));
     }
 

@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Document;
+import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -46,4 +47,6 @@ public interface IDocumentService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<DocumentVo> split(SplitDto dto);
 }

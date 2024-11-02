@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 /**
  * 业务对象 document
  *
@@ -78,5 +80,6 @@ public class DocumentBo extends BaseEntity {
     @JsonProperty("directly_return_similarity")
     private Double directlyReturnSimilarity;
 
+    private List<ParagraphBo> paragraphs;
 
 }

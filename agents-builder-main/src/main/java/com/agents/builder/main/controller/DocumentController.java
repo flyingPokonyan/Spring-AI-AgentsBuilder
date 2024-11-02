@@ -75,9 +75,9 @@ public class DocumentController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/_bach")
-    public R<Void> add(@PathVariable Long datasetId, @RequestBody DocumentBo bo) {
-        bo.setDatasetId(datasetId);
-        return toAjax(documentService.insertByBo(bo));
+    public R<Void> add(@PathVariable Long datasetId, @RequestBody List<DocumentBo> boList) {
+        boList.forEach(bo -> bo.setDatasetId(datasetId));
+        return toAjax(documentService.insertBatchByBo(boList));
     }
 
     /**

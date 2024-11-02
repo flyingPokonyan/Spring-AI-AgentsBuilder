@@ -49,4 +49,6 @@ public interface IDocumentService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<DocumentVo> split(SplitDto dto);
+
+    Boolean insertBatchByBo(List<DocumentBo> boList);
 }

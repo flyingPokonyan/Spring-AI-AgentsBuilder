@@ -7,9 +7,12 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.dto.SplitDto;
+import com.agents.builder.main.mapper.ParagraphMapper;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import com.agents.builder.main.strategy.context.DocSplitContext;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -20,7 +23,9 @@ import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.domain.Document;
 import com.agents.builder.main.mapper.DocumentMapper;
 import com.agents.builder.main.service.IDocumentService;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -39,6 +44,8 @@ public class DocumentServiceImpl implements IDocumentService {
     private final DocumentMapper baseMapper;
 
     private final DocSplitContext docSplitContext;
+
+    private final ParagraphMapper paragraphMapper;
 
     /**
      * 查询
@@ -134,5 +141,34 @@ public class DocumentServiceImpl implements IDocumentService {
             }
             return strategy.smartSplit(file);
         }).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public Boolean insertBatchByBo(List<DocumentBo> boList) {
+        List<Document> documents = new ArrayList<>();
+
+        List<Paragraph> paragraphs = new ArrayList<>();
+
+        boList.forEach(bo -> {
+            long docId = IdWorker.getId();
+            Document document = MapstructUtils.convert(bo, Document.class);
+            document.setId(docId);
+            documents.add(document);
+            if (CollUtil.isNotEmpty(bo.getParagraphs())){
+                paragraphs.addAll(bo.getParagraphs()
+                        .stream().map(paragraph -> {
+                            Paragraph convert = MapstructUtils.convert(paragraph, Paragraph.class);
+                            convert.setDocumentId(document.getId());
+                            return convert;
+                        })
+                        .collect(Collectors.toList()));
+            }
+        });
+
+        if (CollUtil.isNotEmpty(paragraphs)){
+            paragraphMapper.insertBatch(paragraphs);
+        }
+        return baseMapper.insertBatch(documents);
     }
 }

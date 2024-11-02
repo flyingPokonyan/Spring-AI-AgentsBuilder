@@ -40,7 +40,7 @@ public interface IApplicationAccessTokenService {
     /**
      * 修改
      */
-    Boolean updateByBo(ApplicationAccessTokenBo bo);
+    ApplicationAccessTokenVo updateByBo(ApplicationAccessTokenBo bo);
 
     /**
      * 校验并批量删除信息

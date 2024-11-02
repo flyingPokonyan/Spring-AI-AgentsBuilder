@@ -77,12 +77,12 @@ public class ApplicationAccessTokenController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}/access_token")
-    public R<Void> edit(@PathVariable Long id, @RequestBody ApplicationAccessTokenBo bo) {
+    public R<?> edit(@PathVariable Long id, @RequestBody ApplicationAccessTokenBo bo) {
         bo.setApplicationId(id);
         if (bo.getAccessTokenReset()){
             bo.setAccessToken(UUID.fastUUID().toString(true));
         }
-        return toAjax(applicationAccessTokenService.updateByBo(bo));
+        return R.ok(applicationAccessTokenService.updateByBo(bo));
     }
 
     /**

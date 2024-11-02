@@ -89,10 +89,11 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
      * 修改
      */
     @Override
-    public Boolean updateByBo(ApplicationAccessTokenBo bo) {
+    public ApplicationAccessTokenVo updateByBo(ApplicationAccessTokenBo bo) {
         ApplicationAccessToken update = MapstructUtils.convert(bo, ApplicationAccessToken.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        baseMapper.updateById(update);
+        return queryById(update.getApplicationId());
     }
 
     /**

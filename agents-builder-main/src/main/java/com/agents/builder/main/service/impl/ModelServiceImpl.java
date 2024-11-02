@@ -61,7 +61,7 @@ public class ModelServiceImpl implements IModelService {
     private LambdaQueryWrapper<Model> buildQueryWrapper(ModelBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<Model> lqw = Wrappers.lambdaQuery();
-        lqw.like(StringUtils.isNotBlank(bo.getName()), Model::getName, bo.getName());
+        lqw.eq(StringUtils.isNotBlank(bo.getName()), Model::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getModelType()), Model::getModelType, bo.getModelType());
         lqw.like(StringUtils.isNotBlank(bo.getModelName()), Model::getModelName, bo.getModelName());
         lqw.eq(StringUtils.isNotBlank(bo.getProvider()), Model::getProvider, bo.getProvider());

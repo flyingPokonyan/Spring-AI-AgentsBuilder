@@ -23,7 +23,7 @@ import com.agents.builder.main.service.IModelService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 
 /**
- * 
+ *
  *
  * @author Angus
  * @date 2024-10-31
@@ -40,21 +40,13 @@ public class ModelController extends BaseController {
      * 查询列表
      */
     @SaCheckPermission("main:model:list")
-    @GetMapping("/list")
-    public TableDataInfo<ModelVo> list(ModelBo bo, PageQuery pageQuery) {
-        return modelService.queryPageList(bo, pageQuery);
+    @GetMapping
+    public R<List<ModelVo>> list(ModelBo bo) {
+        return R.ok(modelService.queryList(bo));
     }
 
-    /**
-     * 导出列表
-     */
-    @SaCheckPermission("main:model:export")
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ModelBo bo, HttpServletResponse response) {
-        List<ModelVo> list = modelService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ModelVo.class, response);
-    }
+
+
 
     /**
      * 获取详细信息
@@ -85,8 +77,9 @@ public class ModelController extends BaseController {
     @SaCheckPermission("main:model:edit")
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ModelBo bo) {
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ModelBo bo) {
+        bo.setId(id);
         return toAjax(modelService.updateByBo(bo));
     }
 

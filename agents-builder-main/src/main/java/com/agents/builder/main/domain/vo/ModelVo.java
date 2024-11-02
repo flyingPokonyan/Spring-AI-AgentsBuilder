@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
 import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -29,63 +30,66 @@ public class ModelVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String name;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("model_type")
     private String modelType;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("model_name")
     private String modelName;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String provider;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
-    private String credential;
+    private Model.Credential credential;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long userId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String meta;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Integer status;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("permission_type")
     private String permissionType;
 
 

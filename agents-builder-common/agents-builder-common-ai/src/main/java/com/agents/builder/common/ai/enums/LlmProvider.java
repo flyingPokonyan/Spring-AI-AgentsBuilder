@@ -1,4 +1,4 @@
-package com.agents.builder.common.llm.enums;
+package com.agents.builder.common.ai.enums;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

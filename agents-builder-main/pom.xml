@@ -63,7 +63,7 @@
 
         <dependency>
             <groupId>com.agents.builder</groupId>
-            <artifactId>agents-builder-common-llm</artifactId>
+            <artifactId>agents-builder-common-ai</artifactId>
             <version>0.0.1</version>
         </dependency>
         <dependency>

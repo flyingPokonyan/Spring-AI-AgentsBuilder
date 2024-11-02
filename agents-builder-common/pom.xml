@@ -19,7 +19,7 @@
         <module>agents-builder-common-satoken</module>
         <module>agents-builder-common-mybatis</module>
         <module>agents-builder-common-rocketMQ</module>
-        <module>agents-builder-common-llm</module>
+        <module>agents-builder-common-ai</module>
     </modules>
 
     <properties>

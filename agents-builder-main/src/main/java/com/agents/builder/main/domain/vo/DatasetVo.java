@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain.vo;
 
+import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.main.domain.Dataset;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -24,7 +25,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = Dataset.class)
-public class DatasetVo implements Serializable {
+public class DatasetVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

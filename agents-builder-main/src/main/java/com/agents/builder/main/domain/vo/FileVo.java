@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain.vo;
 
+import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.main.domain.File;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
@@ -23,25 +24,25 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = File.class)
-public class FileVo implements Serializable {
+public class FileVo extends BaseEntity implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String fileName;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long loid;

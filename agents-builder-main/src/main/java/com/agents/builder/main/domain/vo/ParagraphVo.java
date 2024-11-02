@@ -30,52 +30,53 @@ public class ParagraphVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String content;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String title;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Integer status;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("hit_num")
     private Long hitNum;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("dataset")
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     @JsonProperty("document")

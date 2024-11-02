@@ -4,11 +4,14 @@ import cn.dev33.satoken.secure.BCrypt;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.core.constant.Constants;
+import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
 import com.agents.builder.common.core.enums.EnableStatus;
 import com.agents.builder.common.core.enums.LoginType;
+import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.service.UserService;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -126,6 +129,7 @@ public class UserServiceImpl implements IUserService, UserService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除所有关联资源
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -163,6 +167,26 @@ public class UserServiceImpl implements IUserService, UserService {
             throw new ServiceException("账号已被禁用");
         }
         return handleLogin(userVo,applicationId);
+    }
+
+    @Override
+    public void checkUserAllowed(Long userId) {
+        if (ObjectUtil.isNotNull(userId) && LoginHelper.isSuperAdmin(userId)) {
+            throw new ServiceException("不允许操作超级管理员用户");
+        }
+    }
+
+    @Override
+    public void checkUserDataScope(Long userId) {
+        if (ObjectUtil.isNull(userId)) {
+            return;
+        }
+        if (LoginHelper.isSuperAdmin()) {
+            return;
+        }
+        if (ObjectUtil.isNull(baseMapper.selectById(userId))) {
+            throw new ServiceException("没有权限访问用户数据！");
+        }
     }
 
     private UserVo loadUserByUsername(String username) {

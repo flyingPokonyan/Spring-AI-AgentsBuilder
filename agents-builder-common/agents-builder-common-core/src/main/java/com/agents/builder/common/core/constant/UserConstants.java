@@ -81,6 +81,6 @@ public interface UserConstants {
 
     String COMMON_ADMIN = "admin";
 
-    String COMMON_USER = "user";
+    String COMMON_USER = "USER";
 
 }

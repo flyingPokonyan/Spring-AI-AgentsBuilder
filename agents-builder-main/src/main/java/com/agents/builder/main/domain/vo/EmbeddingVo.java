@@ -29,61 +29,62 @@ public class EmbeddingVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String sourceId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String sourceType;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String embedding;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String meta;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long documentId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long paragraphId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String searchVector;

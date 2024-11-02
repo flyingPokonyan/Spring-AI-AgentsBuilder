@@ -3,9 +3,13 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import cn.dev33.satoken.annotation.SaIgnore;
+import cn.dev33.satoken.secure.BCrypt;
+import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginBody;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,26 +40,14 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/user")
 public class UserController extends BaseController {
 
     private final IUserService userService;
 
-    @PostMapping("/login")
+    @PostMapping("/user/login")
     @SaIgnore
     public R<String> login(@RequestBody @Validated PasswordLoginBody loginBody) {
         return R.ok("登录成功",userService.login(loginBody));
-    }
-
-
-
-    /**
-     * 查询列表
-     */
-    @SaCheckPermission("main:user:list")
-    @GetMapping("/list")
-    public TableDataInfo<UserVo> list(UserBo bo, PageQuery pageQuery) {
-        return userService.queryPageList(bo, pageQuery);
     }
 
 
@@ -65,7 +57,7 @@ public class UserController extends BaseController {
      * @param id 主键
      */
     @SaCheckPermission("main:user:query")
-    @GetMapping
+    @GetMapping("/user")
     public R<LoginUser> getLoginUser() {
         return R.ok(LoginHelper.getLoginUser());
     }
@@ -76,10 +68,22 @@ public class UserController extends BaseController {
      * @param id 主键
      */
     @SaCheckPermission("main:user:query")
-    @GetMapping("/{id}")
+    @GetMapping("/user/{id}")
     public R<UserVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(userService.queryById(id));
+    }
+
+
+    /**
+     * 查询列表
+     */
+    @SaCheckPermission("main:user:list")
+    @GetMapping("/user_manage/{pageNum}/{pageSize}")
+    public TableDataInfo<UserVo> list(@PathVariable Integer pageNum,@PathVariable Integer pageSize, UserBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
+        return userService.queryPageList(bo, pageQuery);
     }
 
     /**
@@ -88,8 +92,12 @@ public class UserController extends BaseController {
     @SaCheckPermission("main:user:add")
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
+    @PostMapping("/user_manage")
     public R<Void> add(@Validated(AddGroup.class) @RequestBody UserBo bo) {
+        bo.setPassword(BCrypt.hashpw(bo.getPassword()));
+        bo.setRole(UserConstants.COMMON_USER);
+        bo.setIsActive(true);
+        bo.setSource(UserType.SYS_USER.getUserType());
         return toAjax(userService.insertByBo(bo));
     }
 
@@ -99,8 +107,9 @@ public class UserController extends BaseController {
     @SaCheckPermission("main:user:edit")
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody UserBo bo) {
+    @PutMapping("/user_manage/{id}")
+    public R<Void> edit(@PathVariable Long id,@RequestBody UserBo bo) {
+        bo.setId(id);
         return toAjax(userService.updateByBo(bo));
     }
 
@@ -111,9 +120,22 @@ public class UserController extends BaseController {
      */
     @SaCheckPermission("main:user:remove")
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/user_manage/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(userService.deleteWithValidByIds(List.of(ids), true));
+    }
+
+    @SaCheckPermission("main:user:remove")
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @PutMapping("/{id}/re_password")
+    public R<Void> resetPwd(@PathVariable Long id,@RequestBody UserBo user) {
+        Assert.notEmpty(user.getPassword());
+        Assert.notEmpty(user.getRePassword());
+        user.setId(id);
+        userService.checkUserAllowed(user.getId());
+        userService.checkUserDataScope(user.getId());
+        user.setPassword(BCrypt.hashpw(user.getPassword()));
+        return toAjax(userService.resetUserPwd(user.getId(), user.getPassword()));
     }
 }

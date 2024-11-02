@@ -5,6 +5,7 @@ import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
 import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
@@ -29,55 +30,57 @@ public class UserVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String email;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String phone;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("nick_name")
     private String nickName;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String username;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String password;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String role;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String source;

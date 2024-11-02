@@ -40,6 +40,7 @@ public class ApplicationApiKeyBo extends BaseEntity {
      *
      */
     @JsonProperty("is_active")
+    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**

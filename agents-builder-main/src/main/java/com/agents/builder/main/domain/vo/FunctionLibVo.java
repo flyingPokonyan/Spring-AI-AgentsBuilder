@@ -29,49 +29,50 @@ public class FunctionLibVo implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long id;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String name;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String desc;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String code;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String inputFieldList;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private Long userId;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
-     * 
+     *
      */
     @ExcelProperty(value = "")
     private String permissionType;

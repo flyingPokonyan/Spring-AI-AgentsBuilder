@@ -50,4 +50,10 @@ public interface IUserService {
     String login(PasswordLoginBody loginBody);
 
     String loginApplication(Long userId,Long applicationId);
+
+    void checkUserAllowed(Long userId);
+
+    Boolean resetUserPwd(Long userId, String password);
+
+    void checkUserDataScope(Long userId);
 }

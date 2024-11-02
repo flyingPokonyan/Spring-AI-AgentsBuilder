@@ -25,6 +25,7 @@ public class LoginUser implements Serializable {
     /**
      * 用户ID
      */
+    @JsonProperty("user_id")
     private Long userId;
 
 
@@ -79,6 +80,7 @@ public class LoginUser implements Serializable {
     /**
      * 用户昵称
      */
+    @JsonProperty("nick_name")
     private String nickname;
 
 

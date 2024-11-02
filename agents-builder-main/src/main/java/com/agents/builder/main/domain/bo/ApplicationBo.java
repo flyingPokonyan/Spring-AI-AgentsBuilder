@@ -26,7 +26,6 @@ public class ApplicationBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
     /**
@@ -51,103 +50,90 @@ public class ApplicationBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("dialogue_number")
     private Long dialogueNumber;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("dataset_setting")
     private Application.DatasetSetting datasetSetting;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("model_setting")
     private Application.ModelSetting modelSetting;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("problem_optimization")
-    private Integer problemOptimization;
+    private Boolean problemOptimization;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("model_id")
     private Long modelId;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private String icon;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private String type;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("work_flow")
     private String workFlow;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("model_params_setting")
     private String modelParamsSetting;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("stt_model_id")
     private Long sttModelId;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("stt_model_enable")
-    private Integer sttModelEnable;
+    private Boolean sttModelEnable;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("tts_model_id")
     private Long ttsModelId;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("tts_model_enable")
-    private Integer ttsModelEnable;
+    private Boolean ttsModelEnable;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("tts_type")
     private String ttsType;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("problem_optimization_prompt")
     private String problemOptimizationPrompt;
 

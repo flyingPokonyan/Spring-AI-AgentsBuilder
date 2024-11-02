@@ -80,7 +80,7 @@ public class ApplicationVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("problem_optimization")
-    private Integer problemOptimization;
+    private Boolean problemOptimization;
 
     /**
      *
@@ -127,7 +127,7 @@ public class ApplicationVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("stt_model_enable")
-    private Integer sttModelEnable;
+    private Boolean sttModelEnable;
 
     /**
      *
@@ -141,7 +141,7 @@ public class ApplicationVo implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("tts_model_enable")
-    private Integer ttsModelEnable;
+    private Boolean ttsModelEnable;
 
     /**
      *

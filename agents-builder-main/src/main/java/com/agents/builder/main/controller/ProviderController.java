@@ -5,6 +5,7 @@ import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.ai.enums.LlmProvider;
 import com.agents.builder.main.domain.bo.ModelBo;
+import com.agents.builder.main.service.IModelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ProviderController {
 
+    private final IModelService modelService;
+
     @GetMapping
     public R<?> getProviderList(){
         return R.ok(LlmProvider.getAllProvider());
@@ -23,5 +26,10 @@ public class ProviderController {
     @GetMapping("/model_type_list")
     public R<?> getModelTypeList(ModelBo bo) {
         return R.ok(ModelType.getAllType());
+    }
+
+    @GetMapping("/model_list")
+    public R<?> getModelList(ModelBo bo) {
+        return R.ok(modelService.queryList(bo));
     }
 }

@@ -66,7 +66,7 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private Integer problemOptimization;
+    private Boolean problemOptimization;
 
     /**
      *
@@ -101,7 +101,7 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private Integer sttModelEnable;
+    private Boolean sttModelEnable;
 
     /**
      *
@@ -111,7 +111,7 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private Integer ttsModelEnable;
+    private Boolean ttsModelEnable;
 
     /**
      *

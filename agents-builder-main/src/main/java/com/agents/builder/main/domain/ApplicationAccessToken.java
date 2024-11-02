@@ -53,7 +53,7 @@ public class ApplicationAccessToken extends BaseEntity {
     /**
      *
      */
-    @TableField(value = "operate", typeHandler = JacksonTypeHandler.class)
+    @TableField(value = "white_list", typeHandler = JacksonTypeHandler.class)
     private Set<String> whiteList;
 
     /**

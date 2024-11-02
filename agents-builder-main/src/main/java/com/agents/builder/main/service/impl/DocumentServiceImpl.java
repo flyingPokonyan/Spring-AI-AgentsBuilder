@@ -1,10 +1,15 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.dto.SplitDto;
+import com.agents.builder.main.strategy.DocSplitStrategy;
+import com.agents.builder.main.strategy.context.DocSplitContext;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -19,6 +24,7 @@ import com.agents.builder.main.service.IDocumentService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -31,6 +37,8 @@ import java.util.Collection;
 public class DocumentServiceImpl implements IDocumentService {
 
     private final DocumentMapper baseMapper;
+
+    private final DocSplitContext docSplitContext;
 
     /**
      * 查询
@@ -118,6 +126,13 @@ public class DocumentServiceImpl implements IDocumentService {
 
     @Override
     public List<DocumentVo> split(SplitDto dto) {
-        return null;
+        return dto.getFile().stream().map(file -> {
+            String suffix = FileUtil.getSuffix(file.getOriginalFilename());
+            DocSplitStrategy strategy = docSplitContext.getBindingService(suffix, () -> new ServiceException("不支持的文件类型"));
+            if (CollUtil.isNotEmpty(dto.getPatterns())){
+                return strategy.split(file,dto);
+            }
+            return strategy.smartSplit(file);
+        }).collect(Collectors.toList());
     }
 }

@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Assert;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -24,6 +25,8 @@ public abstract class StrategyServiceContext<Service> {
 
     protected abstract Function<Service, String> serviceKey();
 
+    protected abstract Function<Service, Set<String>> bindingServiceKey();
+
     /**
      * 根据key获取对应策略器
      *
@@ -36,6 +39,21 @@ public abstract class StrategyServiceContext<Service> {
             String serviceTypeKey = this.serviceKey().apply(service);
             Assert.notEmpty(serviceTypeKey, exceptionSupplier);
             if (serviceTypeKey.toUpperCase(Locale.ROOT).equals(key.toUpperCase(Locale.ROOT))) {
+                return service;
+            }
+        }
+        if (Objects.nonNull(exceptionSupplier)){
+            throw exceptionSupplier.get();
+        }
+        return null;
+    }
+
+
+    public Service getBindingService(String key, Supplier<RuntimeException> exceptionSupplier) {
+        for (Service service : serviceList) {
+            Set<String> serviceTypeKey = this.bindingServiceKey().apply(service);
+            Assert.notEmpty(serviceTypeKey, exceptionSupplier);
+            if (serviceTypeKey.contains(key)) {
                 return service;
             }
         }

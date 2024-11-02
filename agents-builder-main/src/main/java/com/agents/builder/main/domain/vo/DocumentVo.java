@@ -13,7 +13,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -97,6 +97,8 @@ public class DocumentVo extends BaseEntity implements Serializable {
 
 
     private Integer paragraphCount;
+
+    private List<ParagraphVo> content;
 
 
 }

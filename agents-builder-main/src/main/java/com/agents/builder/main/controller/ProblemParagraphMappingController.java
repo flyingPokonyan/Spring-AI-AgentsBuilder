@@ -39,7 +39,7 @@ public class ProblemParagraphMappingController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:paragraphMapping:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ProblemParagraphMappingVo> list(ProblemParagraphMappingBo bo, PageQuery pageQuery) {
         return problemParagraphMappingService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ProblemParagraphMappingController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:paragraphMapping:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ProblemParagraphMappingBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ProblemParagraphMappingController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:paragraphMapping:query")
+    
     @GetMapping("/{id}")
     public R<ProblemParagraphMappingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ProblemParagraphMappingController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:paragraphMapping:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ProblemParagraphMappingController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:paragraphMapping:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ProblemParagraphMappingController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:paragraphMapping:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

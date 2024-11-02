@@ -39,7 +39,7 @@ public class FileController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:file:list")
+    
     @GetMapping("/list")
     public TableDataInfo<FileVo> list(FileBo bo, PageQuery pageQuery) {
         return fileService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class FileController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:file:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(FileBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class FileController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:file:query")
+    
     @GetMapping("/{id}")
     public R<FileVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class FileController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:file:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class FileController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:file:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class FileController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:file:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

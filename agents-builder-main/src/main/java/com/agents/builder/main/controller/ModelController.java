@@ -39,7 +39,7 @@ public class ModelController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:model:list")
+    
     @GetMapping
     public R<List<ModelVo>> list(ModelBo bo) {
         return R.ok(modelService.queryList(bo));
@@ -53,7 +53,7 @@ public class ModelController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:model:query")
+    
     @GetMapping("/{id}")
     public R<ModelVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -63,7 +63,7 @@ public class ModelController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:model:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -74,7 +74,7 @@ public class ModelController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:model:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
@@ -88,7 +88,7 @@ public class ModelController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:model:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

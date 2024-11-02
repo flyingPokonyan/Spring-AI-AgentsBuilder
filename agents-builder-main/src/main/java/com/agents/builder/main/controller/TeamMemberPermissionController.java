@@ -39,7 +39,7 @@ public class TeamMemberPermissionController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:memberPermission:list")
+    
     @GetMapping("/list")
     public TableDataInfo<TeamMemberPermissionVo> list(TeamMemberPermissionBo bo, PageQuery pageQuery) {
         return teamMemberPermissionService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class TeamMemberPermissionController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:memberPermission:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(TeamMemberPermissionBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class TeamMemberPermissionController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("main:memberPermission:query")
+    
     @GetMapping("/{id}")
     public R<TeamMemberPermissionVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class TeamMemberPermissionController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:memberPermission:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class TeamMemberPermissionController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:memberPermission:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class TeamMemberPermissionController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("main:memberPermission:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

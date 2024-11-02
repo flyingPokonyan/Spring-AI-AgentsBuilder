@@ -39,7 +39,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:publicAccessClient:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ApplicationPublicAccessClientVo> list(ApplicationPublicAccessClientBo bo, PageQuery pageQuery) {
         return applicationPublicAccessClientService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:publicAccessClient:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ApplicationPublicAccessClientBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:publicAccessClient:query")
+    
     @GetMapping("/{id}")
     public R<ApplicationPublicAccessClientVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:publicAccessClient:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:publicAccessClient:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:publicAccessClient:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

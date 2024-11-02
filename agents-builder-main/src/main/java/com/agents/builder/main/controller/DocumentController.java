@@ -39,7 +39,7 @@ public class DocumentController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:document:list")
+    
     @GetMapping("/list")
     public TableDataInfo<DocumentVo> list(DocumentBo bo, PageQuery pageQuery) {
         return documentService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class DocumentController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:document:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(DocumentBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class DocumentController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:document:query")
+    
     @GetMapping("/{id}")
     public R<DocumentVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class DocumentController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:document:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class DocumentController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:document:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class DocumentController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:document:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

@@ -39,7 +39,7 @@ public class DatasetController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:dataset:list")
+    
     @GetMapping("/list")
     public TableDataInfo<DatasetVo> list(DatasetBo bo, PageQuery pageQuery) {
         return datasetService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class DatasetController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:dataset:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(DatasetBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class DatasetController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:dataset:query")
+    
     @GetMapping("/{id}")
     public R<DatasetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class DatasetController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:dataset:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class DatasetController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:dataset:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class DatasetController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:dataset:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

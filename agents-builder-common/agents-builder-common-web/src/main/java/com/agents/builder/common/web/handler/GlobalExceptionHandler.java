@@ -64,11 +64,9 @@ public class GlobalExceptionHandler {
      * 认证失败
      */
     @ExceptionHandler(NotLoginException.class)
-    @ResponseBody
-    public R<Void> handleNotLoginException(NotLoginException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',认证失败'{}',无法访问系统资源", requestURI, e.getMessage());
-        return R.fail(HttpStatus.HTTP_UNAUTHORIZED, "认证失败，无法访问系统资源");
+    public void handleNotLoginException(NotLoginException e, HttpServletResponse response) {
+        log.error("认证失败'{}',无法访问系统资源", e.getMessage());
+        response.setStatus(HttpStatus.HTTP_UNAUTHORIZED);
     }
 
     /**

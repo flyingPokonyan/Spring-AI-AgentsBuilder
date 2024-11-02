@@ -39,7 +39,7 @@ public class ApplicationChatRecordController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:chatRecord:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ApplicationChatRecordVo> list(ApplicationChatRecordBo bo, PageQuery pageQuery) {
         return applicationChatRecordService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ApplicationChatRecordController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:chatRecord:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ApplicationChatRecordBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ApplicationChatRecordController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:chatRecord:query")
+    
     @GetMapping("/{id}")
     public R<ApplicationChatRecordVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ApplicationChatRecordController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:chatRecord:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ApplicationChatRecordController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:chatRecord:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ApplicationChatRecordController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:chatRecord:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

@@ -39,7 +39,7 @@ public class TeamMemberController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:member:list")
+    
     @GetMapping("/list")
     public TableDataInfo<TeamMemberVo> list(TeamMemberBo bo, PageQuery pageQuery) {
         return teamMemberService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class TeamMemberController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:member:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(TeamMemberBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class TeamMemberController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:member:query")
+    
     @GetMapping("/{id}")
     public R<TeamMemberVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class TeamMemberController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:member:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class TeamMemberController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:member:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class TeamMemberController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:member:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

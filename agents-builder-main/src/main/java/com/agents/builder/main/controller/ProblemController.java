@@ -39,7 +39,7 @@ public class ProblemController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:problem:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ProblemVo> list(ProblemBo bo, PageQuery pageQuery) {
         return problemService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ProblemController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:problem:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ProblemBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ProblemController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:problem:query")
+    
     @GetMapping("/{id}")
     public R<ProblemVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ProblemController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:problem:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ProblemController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:problem:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ProblemController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:problem:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

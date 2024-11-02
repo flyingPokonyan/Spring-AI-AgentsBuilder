@@ -39,7 +39,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:workFlowVersion:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ApplicationWorkFlowVersionVo> list(ApplicationWorkFlowVersionBo bo, PageQuery pageQuery) {
         return applicationWorkFlowVersionService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:workFlowVersion:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ApplicationWorkFlowVersionBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:workFlowVersion:query")
+    
     @GetMapping("/{id}")
     public R<ApplicationWorkFlowVersionVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:workFlowVersion:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:workFlowVersion:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ApplicationWorkFlowVersionController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:workFlowVersion:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

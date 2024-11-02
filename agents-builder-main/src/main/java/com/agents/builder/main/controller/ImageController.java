@@ -39,7 +39,7 @@ public class ImageController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:image:list")
+    
     @GetMapping("/list")
     public TableDataInfo<ImageVo> list(ImageBo bo, PageQuery pageQuery) {
         return imageService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class ImageController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:image:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(ImageBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class ImageController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:image:query")
+    
     @GetMapping("/{id}")
     public R<ImageVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class ImageController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:image:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class ImageController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:image:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class ImageController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:image:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

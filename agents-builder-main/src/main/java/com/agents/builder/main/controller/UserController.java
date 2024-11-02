@@ -56,7 +56,7 @@ public class UserController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("main:user:query")
+    
     @GetMapping("/user")
     public R<LoginUser> getLoginUser() {
         return R.ok(LoginHelper.getLoginUser());
@@ -67,7 +67,7 @@ public class UserController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("main:user:query")
+    
     @GetMapping("/user/{id}")
     public R<UserVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -78,7 +78,7 @@ public class UserController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:user:list")
+    
     @GetMapping("/user_manage/{pageNum}/{pageSize}")
     public TableDataInfo<UserVo> list(@PathVariable Integer pageNum,@PathVariable Integer pageSize, UserBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
@@ -89,7 +89,7 @@ public class UserController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:user:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/user_manage")
@@ -104,7 +104,7 @@ public class UserController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:user:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/user_manage/{id}")
@@ -118,7 +118,7 @@ public class UserController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("main:user:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/user_manage/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
@@ -126,7 +126,7 @@ public class UserController extends BaseController {
         return toAjax(userService.deleteWithValidByIds(List.of(ids), true));
     }
 
-    @SaCheckPermission("main:user:remove")
+    
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/re_password")
     public R<Void> resetPwd(@PathVariable Long id,@RequestBody UserBo user) {

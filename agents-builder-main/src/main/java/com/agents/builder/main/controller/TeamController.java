@@ -39,7 +39,7 @@ public class TeamController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:team:list")
+    
     @GetMapping("/list")
     public TableDataInfo<TeamVo> list(TeamBo bo, PageQuery pageQuery) {
         return teamService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class TeamController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:team:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(TeamBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class TeamController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:team:query")
+    
     @GetMapping("/{id}")
     public R<TeamVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class TeamController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:team:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class TeamController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:team:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class TeamController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:team:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

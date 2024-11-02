@@ -40,7 +40,7 @@ public class ApplicationApiKeyController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:apiKey:list")
+    
     @GetMapping("/{appId}/api_key")
     public R<List<ApplicationApiKeyVo>> list(ApplicationApiKeyBo bo) {
         return R.ok(applicationApiKeyService.queryList(bo));
@@ -51,7 +51,7 @@ public class ApplicationApiKeyController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:apiKey:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/{appId}/api_key")
@@ -67,7 +67,7 @@ public class ApplicationApiKeyController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:apiKey:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{appId}/api_key/{id}")
@@ -82,7 +82,7 @@ public class ApplicationApiKeyController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:apiKey:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/api_key/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

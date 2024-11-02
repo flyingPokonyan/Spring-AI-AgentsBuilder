@@ -39,7 +39,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:embedding:list")
+    
     @GetMapping("/list")
     public TableDataInfo<EmbeddingVo> list(EmbeddingBo bo, PageQuery pageQuery) {
         return embeddingService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:embedding:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(EmbeddingBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class EmbeddingController extends BaseController {
      *
      * @param id 主键
      */
-    @SaCheckPermission("main:embedding:query")
+    
     @GetMapping("/{id}")
     public R<EmbeddingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable String id) {
@@ -71,7 +71,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:embedding:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class EmbeddingController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:embedding:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class EmbeddingController extends BaseController {
      *
      * @param ids 主键串
      */
-    @SaCheckPermission("main:embedding:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

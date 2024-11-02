@@ -39,7 +39,7 @@ public class FunctionLibController extends BaseController {
     /**
      * 查询列表
      */
-    @SaCheckPermission("main:lib:list")
+    
     @GetMapping("/list")
     public TableDataInfo<FunctionLibVo> list(FunctionLibBo bo, PageQuery pageQuery) {
         return functionLibService.queryPageList(bo, pageQuery);
@@ -48,7 +48,7 @@ public class FunctionLibController extends BaseController {
     /**
      * 导出列表
      */
-    @SaCheckPermission("main:lib:export")
+    
     @Log(title = "", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
     public void export(FunctionLibBo bo, HttpServletResponse response) {
@@ -61,7 +61,7 @@ public class FunctionLibController extends BaseController {
      *
      * @param 主键
      */
-    @SaCheckPermission("main:lib:query")
+    
     @GetMapping("/{id}")
     public R<FunctionLibVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
@@ -71,7 +71,7 @@ public class FunctionLibController extends BaseController {
     /**
      * 新增
      */
-    @SaCheckPermission("main:lib:add")
+    
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
@@ -82,7 +82,7 @@ public class FunctionLibController extends BaseController {
     /**
      * 修改
      */
-    @SaCheckPermission("main:lib:edit")
+    
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
@@ -95,7 +95,7 @@ public class FunctionLibController extends BaseController {
      *
      * @param createTimes 主键串
      */
-    @SaCheckPermission("main:lib:remove")
+    
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")

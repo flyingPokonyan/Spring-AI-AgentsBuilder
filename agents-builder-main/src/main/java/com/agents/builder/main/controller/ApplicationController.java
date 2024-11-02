@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
@@ -137,8 +138,9 @@ public class ApplicationController extends BaseController {
 
 
     @PostMapping("/authentication")
+    @SaIgnore
     public R<?> auth(@RequestBody ApplicationAccessTokenBo bo){
-        return R.ok(applicationService.auth(bo.getAccessToken()));
+        return R.ok("认证成功",applicationService.auth(bo.getAccessToken()));
     }
 
     /**

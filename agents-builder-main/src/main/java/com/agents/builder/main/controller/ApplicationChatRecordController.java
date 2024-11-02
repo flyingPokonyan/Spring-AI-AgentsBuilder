@@ -31,7 +31,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/chatRecord")
+@RequestMapping("/application/{appId}/chat/{chatId}")
 public class ApplicationChatRecordController extends BaseController {
 
     private final IApplicationChatRecordService applicationChatRecordService;
@@ -40,20 +40,15 @@ public class ApplicationChatRecordController extends BaseController {
      * 查询列表
      */
 
-    @GetMapping("/list")
-    public TableDataInfo<ApplicationChatRecordVo> list(ApplicationChatRecordBo bo, PageQuery pageQuery) {
+    @GetMapping("/chat_record/{pageNum}/{pageSize}")
+    public TableDataInfo<ApplicationChatRecordVo> list(@PathVariable Integer pageNum,
+                                                       @PathVariable Integer pageSize,
+                                                       @PathVariable Long chatId,
+                                                       ApplicationChatRecordBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
+        bo.setChatId(chatId);
         return applicationChatRecordService.queryPageList(bo, pageQuery);
-    }
-
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ApplicationChatRecordBo bo, HttpServletResponse response) {
-        List<ApplicationChatRecordVo> list = applicationChatRecordService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ApplicationChatRecordVo.class, response);
     }
 
     /**
@@ -62,7 +57,7 @@ public class ApplicationChatRecordController extends BaseController {
      * @param 主键
      */
 
-    @GetMapping("/{id}")
+    @GetMapping("/chat_record/{id}")
     public R<ApplicationChatRecordVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationChatRecordService.queryById(id));
@@ -74,7 +69,7 @@ public class ApplicationChatRecordController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
+    @PostMapping("/chat_record")
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationChatRecordBo bo) {
         return toAjax(applicationChatRecordService.insertByBo(bo));
     }
@@ -85,8 +80,16 @@ public class ApplicationChatRecordController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
+    @PutMapping("/chat_record/{recordId}")
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationChatRecordBo bo) {
+        return toAjax(applicationChatRecordService.updateByBo(bo));
+    }
+
+
+    @RepeatSubmit()
+    @PutMapping("/chat_record/{recordId}/vote")
+    public R<Void> vote(@PathVariable Long recordId,@RequestBody ApplicationChatRecordBo bo) {
+        bo.setId(recordId);
         return toAjax(applicationChatRecordService.updateByBo(bo));
     }
 
@@ -97,7 +100,7 @@ public class ApplicationChatRecordController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/chat_record/{ids}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationChatRecordService.deleteWithValidByIds(List.of(ids), true));

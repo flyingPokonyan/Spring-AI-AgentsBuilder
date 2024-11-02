@@ -39,7 +39,7 @@ public class ApplicationChatController extends BaseController {
         return R.ok("成功",applicationChatService.tempOpen(bo));
     }
 
-    @PostMapping("/{appId}/chat/open")
+    @GetMapping("/{appId}/chat/open")
     public R<String> clientOpen(@PathVariable Long appId){
         return R.ok("成功",applicationChatService.clientOpen(appId));
     }

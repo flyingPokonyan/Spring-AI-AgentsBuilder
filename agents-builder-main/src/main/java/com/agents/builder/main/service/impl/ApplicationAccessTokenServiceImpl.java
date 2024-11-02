@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -116,5 +117,13 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
     public ApplicationAccessToken getByToken(String accessToken) {
         return baseMapper.selectOne(new LambdaQueryWrapper<ApplicationAccessToken>()
                 .eq(ApplicationAccessToken::getAccessToken, accessToken));
+    }
+
+    @Override
+    public Boolean insertAppDefault(Long appId) {
+        ApplicationAccessToken accessToken = new ApplicationAccessToken();
+        accessToken.setApplicationId(appId);
+        accessToken.setAccessToken(UUID.fastUUID().toString(true));
+        return baseMapper.insert(accessToken) > 0;
     }
 }

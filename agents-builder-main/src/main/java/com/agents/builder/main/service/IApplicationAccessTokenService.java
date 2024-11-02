@@ -48,4 +48,6 @@ public interface IApplicationAccessTokenService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     ApplicationAccessToken getByToken(String accessToken);
+
+    Boolean insertAppDefault(Long appId);
 }

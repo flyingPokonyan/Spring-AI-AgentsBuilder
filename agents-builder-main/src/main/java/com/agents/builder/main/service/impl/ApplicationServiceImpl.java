@@ -118,6 +118,8 @@ public class ApplicationServiceImpl implements IApplicationService {
         if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
             saveDatasetMapping(bo, add);
         }
+        // 添加默认accessToken
+        accessTokenService.insertAppDefault(add.getId());
         if (flag) {
             bo.setId(add.getId());
         }

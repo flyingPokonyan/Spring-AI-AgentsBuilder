@@ -1,0 +1,33 @@
+package com.agents.builder.main.domain;
+
+import com.agents.builder.main.domain.vo.ApplicationVo;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+/**
+ * chat message context
+ *
+ * @author Angus
+ * @date 2024/07/02
+ */
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class ChatMessage {
+
+    private String message;
+
+    private ApplicationVo app;
+
+    private Long chatId;
+
+    private Boolean reChat;
+
+    private String optimizedProblem;
+
+}

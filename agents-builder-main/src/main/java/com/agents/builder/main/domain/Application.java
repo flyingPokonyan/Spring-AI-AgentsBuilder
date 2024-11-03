@@ -154,14 +154,22 @@ public class Application extends BaseEntity {
 
     @Data
     public static class ModelSetting {
-        @JsonProperty("prompt")
+
         private String prompt;
 
-        @JsonProperty("system")
         private String system;
 
         @JsonProperty("no_references_prompt")
         private String noReferencesPrompt;
+    }
+
+    @Data
+    public static class modelParamsSetting{
+
+        @JsonProperty("max_tokens")
+        private Integer maxTokens;
+
+        private Integer temperature;
     }
 
 }

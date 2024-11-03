@@ -1,8 +1,8 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import com.agents.builder.common.core.enums.EnableStatus;
 import com.agents.builder.common.core.exception.ServiceException;
+import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
@@ -12,14 +12,16 @@ import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.domain.ApplicationDatasetMapping;
+import com.agents.builder.main.domain.ChatMessage;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
+import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.HitTestDto;
-import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
+import com.agents.builder.main.strategy.ChatMessageStrategy;
+import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -27,6 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Flux;
 
 import java.util.Collection;
 import java.util.List;
@@ -58,6 +61,8 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final IUserService userService;
 
     private final IApplicationWorkFlowVersionService workFlowVersionService;
+
+    private final ChatMessageContext chatMessageContext;
     /**
      * 查询
      */
@@ -223,5 +228,31 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     public ApplicationVo getProfile() {
         return queryById(LoginHelper.getLoginUser().getAppId());
+    }
+
+    @Override
+    public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
+        ApplicationVo appVO = getByChatId(dto.getChatId());
+
+        if (appVO == null){
+            return Flux.just(ChatMessageVo.builder()
+                    .isEnd(true)
+                    .content("应用不存在")
+                    .build());
+        }
+        ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
+
+        return service.streamChat(ChatMessage.builder()
+                .app(appVO)
+                .chatId(dto.getChatId())
+                .message(dto.getMessage())
+                .reChat(dto.getReChat())
+                .build());
+    }
+
+    private ApplicationVo getByChatId(Long chatId) {
+        ApplicationChatVo chatVo = chatService.queryById(chatId);
+        if (chatVo==null)return null;
+        return queryById(chatVo.getApplicationId());
     }
 }

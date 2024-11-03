@@ -15,19 +15,20 @@ import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.bo.ModelBo;
+import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.HitTestDto;
-import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.domain.vo.ModelVo;
-import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.service.IApplicationDatasetMappingService;
 import com.agents.builder.main.service.IApplicationService;
 import com.agents.builder.main.service.IModelService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 
 import java.util.Collections;
 import java.util.List;
@@ -49,10 +50,21 @@ public class ApplicationController extends BaseController {
     private final IApplicationDatasetMappingService applicationDatasetMappingService;
 
     private final IModelService modelService;
+
+    @PostMapping(value = "/chat_message/{chatId}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<ServerSentEvent<ChatMessageVo>> chat(@PathVariable Long chatId, @RequestBody ChatMessageDto dto) {
+        dto.setChatId(chatId);
+        return applicationService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
+                                .data(res)
+                                .build()
+                )
+                //发生异常时发送空对象
+                .onErrorResume(e -> Flux.empty());
+    }
+
     /**
      * 查询列表
      */
-
     @GetMapping
     public R<List<ApplicationVo>> list(ApplicationBo bo) {
         return R.ok(applicationService.queryList(bo));

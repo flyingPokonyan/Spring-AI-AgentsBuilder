@@ -1,13 +1,16 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Application;
+import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.HitTestDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import jakarta.servlet.http.HttpServletRequest;
+import reactor.core.publisher.Flux;
 
 import java.util.Collection;
 import java.util.List;
@@ -57,4 +60,6 @@ public interface IApplicationService {
     String auth(String accessToken);
 
     ApplicationVo getProfile();
+
+    Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
 }

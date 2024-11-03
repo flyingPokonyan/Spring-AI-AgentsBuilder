@@ -32,7 +32,7 @@ public class ProfileController {
      */
     @GetMapping
     public R<?> index() {
-        return R.ok(Map.of("IS_XPACK",false, "XPACK_LICENSE_IS_VALID",false, "version",1.0));
+        return R.ok(Map.of("IS_XPACK",false, "XPACK_LICENSE_IS_VALID",false, "version","v1.6.1"));
     }
 
 

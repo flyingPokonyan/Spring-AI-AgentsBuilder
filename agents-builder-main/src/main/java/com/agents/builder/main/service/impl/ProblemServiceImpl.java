@@ -1,9 +1,14 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.domain.vo.ProblemParagraphMappingVo;
+import com.agents.builder.main.mapper.ParagraphMapper;
+import com.agents.builder.main.service.IProblemParagraphMappingService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -14,6 +19,7 @@ import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IProblemService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -31,6 +37,10 @@ import java.util.stream.Collectors;
 public class ProblemServiceImpl implements IProblemService {
 
     private final ProblemMapper baseMapper;
+
+    private final IProblemParagraphMappingService paragraphMappingService;
+
+    private final ParagraphMapper paragraphMapper;
 
     /**
      * 查询
@@ -103,10 +113,13 @@ public class ProblemServiceImpl implements IProblemService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除分段关联
+        paragraphMappingService.deleteByProblemId(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -120,5 +133,29 @@ public class ProblemServiceImpl implements IProblemService {
         }).collect(Collectors.toList());
 
         return baseMapper.insertBatch(problems);
+    }
+
+    @Override
+    public List<ProblemVo> getByDatasetId(Collection<Long> datasetIds) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<Problem>()
+                .in(Problem::getDatasetId,datasetIds));
+    }
+
+    @Override
+    public List<ParagraphVo> getParagraph(Long id) {
+        List<Long> paragraphIds = paragraphMappingService.getByProblemId(id)
+                .stream().map(ProblemParagraphMappingVo::getParagraphId)
+                .collect(Collectors.toList());
+        return paragraphMapper.selectVoBatchIds(paragraphIds);
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByDatasetId(Collection<Long> datasetIds) {
+        List<ProblemVo> problemVoList = getByDatasetId(datasetIds);
+        if (CollUtil.isEmpty(problemVoList)){
+            return true;
+        }
+        return deleteWithValidByIds(problemVoList.stream().map(ProblemVo::getId).collect(Collectors.toList()),true);
     }
 }

@@ -5,6 +5,7 @@ import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ProblemVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +47,6 @@ public interface IDatasetService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<ProblemVo> getProblem(Long id);
 }

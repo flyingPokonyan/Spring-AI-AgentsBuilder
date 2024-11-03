@@ -4,6 +4,10 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ProblemVo;
+import com.agents.builder.main.service.IApplicationDatasetMappingService;
+import com.agents.builder.main.service.IDocumentService;
+import com.agents.builder.main.service.IProblemService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -14,6 +18,7 @@ import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.Dataset;
 import com.agents.builder.main.mapper.DatasetMapper;
 import com.agents.builder.main.service.IDatasetService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -30,6 +35,12 @@ import java.util.Collection;
 public class DatasetServiceImpl implements IDatasetService {
 
     private final DatasetMapper baseMapper;
+
+    private final IProblemService problemService;
+
+    private final IDocumentService documentService;
+
+    private final IApplicationDatasetMappingService applicationDatasetMappingService;
 
     /**
      * 查询
@@ -104,10 +115,22 @@ public class DatasetServiceImpl implements IDatasetService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除应用关联
+        applicationDatasetMappingService.deleteByDatasetId(ids);
+        // 删除所有文档
+        documentService.deleteByDatasetId(ids);
+        // 删除所有问题
+        problemService.deleteByDatasetId(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<ProblemVo> getProblem(Long id) {
+        return problemService.getByDatasetId(List.of(id));
     }
 }

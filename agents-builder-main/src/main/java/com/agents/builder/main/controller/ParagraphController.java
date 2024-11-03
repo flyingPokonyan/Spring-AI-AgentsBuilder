@@ -2,6 +2,8 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.vo.ProblemVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -31,30 +33,28 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/paragraph")
+@RequestMapping("/dataset/{datasetId}/document/{docId}/paragraph")
 public class ParagraphController extends BaseController {
 
     private final IParagraphService paragraphService;
+
 
     /**
      * 查询列表
      */
 
-    @GetMapping("/list")
-    public TableDataInfo<ParagraphVo> list(ParagraphBo bo, PageQuery pageQuery) {
+    @GetMapping("/{pageNum}/{pageSize}")
+    public TableDataInfo<ParagraphVo> list(@PathVariable Integer pageNum,
+                                           @PathVariable Integer pageSize,
+                                           @PathVariable Long docId,
+                                           ParagraphBo bo, PageQuery pageQuery) {
+        pageQuery.setPageNum(pageNum);
+        pageQuery.setPageSize(pageSize);
+        bo.setDocumentId(docId);
         return paragraphService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ParagraphBo bo, HttpServletResponse response) {
-        List<ParagraphVo> list = paragraphService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ParagraphVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -68,6 +68,21 @@ public class ParagraphController extends BaseController {
         return R.ok(paragraphService.queryById(id));
     }
 
+    @GetMapping("/{id}/problem")
+    public R<List<ProblemVo>> getProblem(@NotNull(message = "主键不能为空")
+                                  @PathVariable Long id) {
+        return R.ok(paragraphService.getProblem(id));
+    }
+
+    @PostMapping("/{id}/problem")
+    public R<Void> addProblem(@PathVariable Long id,
+                                         @PathVariable Long datasetId,
+                                         @PathVariable Long docId,
+                                         @RequestBody ProblemBo bo) {
+        bo.setDatasetId(datasetId);
+        return toAjax(paragraphService.addProblem(id,docId,bo));
+    }
+
     /**
      * 新增
      */
@@ -75,7 +90,11 @@ public class ParagraphController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody ParagraphBo bo) {
+    public R<Void> add(@PathVariable Long datasetId,
+                       @PathVariable Long docId,
+                       @Validated(AddGroup.class) @RequestBody ParagraphBo bo) {
+        bo.setDatasetId(datasetId);
+        bo.setDocumentId(docId);
         return toAjax(paragraphService.insertByBo(bo));
     }
 
@@ -85,8 +104,9 @@ public class ParagraphController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ParagraphBo bo) {
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ParagraphBo bo) {
+        bo.setId(id);
         return toAjax(paragraphService.updateByBo(bo));
     }
 

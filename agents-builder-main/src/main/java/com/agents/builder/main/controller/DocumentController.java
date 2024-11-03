@@ -44,9 +44,11 @@ public class DocumentController extends BaseController {
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<DocumentVo> list(@PathVariable Integer pageNum,
                                           @PathVariable Integer pageSize,
+                                          @PathVariable Long datasetId,
                                           DocumentBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
         pageQuery.setPageSize(pageSize);
+        bo.setDatasetId(datasetId);
         return documentService.queryPageList(bo, pageQuery);
     }
 

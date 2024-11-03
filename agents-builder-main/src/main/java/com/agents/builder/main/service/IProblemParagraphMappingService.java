@@ -46,4 +46,16 @@ public interface IProblemParagraphMappingService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<ProblemParagraphMappingVo> getByParagraphId(Long paragraphId);
+
+    List<ProblemParagraphMappingVo> getByProblemId(Long problemId);
+
+    Boolean unAssociation(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo);
+
+    Boolean association(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo);
+
+    Boolean deleteByParagraphId(Collection<Long> paragraphIds);
+
+    Boolean deleteByProblemId(Collection<Long> problemIds);
 }

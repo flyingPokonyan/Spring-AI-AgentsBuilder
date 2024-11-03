@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.vo.ProblemVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -61,6 +62,12 @@ public class DatasetController extends BaseController {
     public R<DatasetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(datasetService.queryById(id));
+    }
+
+    @GetMapping("/{id}/problem")
+    public R<List<ProblemVo>> getProblem(@NotNull(message = "主键不能为空")
+                                @PathVariable Long id) {
+        return R.ok(datasetService.getProblem(id));
     }
 
     /**

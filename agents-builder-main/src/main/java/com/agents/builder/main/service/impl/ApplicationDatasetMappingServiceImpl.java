@@ -118,4 +118,10 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .eq(ApplicationDatasetMapping::getApplicationId, appId)) > 0;
     }
+
+    @Override
+    public Boolean deleteByDatasetId(Collection<Long> datasetIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
+                .in(ApplicationDatasetMapping::getDatasetId, datasetIds)) > 0;
+    }
 }

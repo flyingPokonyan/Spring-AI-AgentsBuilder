@@ -10,6 +10,8 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.mapper.ParagraphMapper;
+import com.agents.builder.main.service.IParagraphService;
+import com.agents.builder.main.service.IProblemService;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import com.agents.builder.main.strategy.context.DocSplitContext;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -45,7 +47,7 @@ public class DocumentServiceImpl implements IDocumentService {
 
     private final DocSplitContext docSplitContext;
 
-    private final ParagraphMapper paragraphMapper;
+    private final IParagraphService paragraphService;
 
     /**
      * 查询
@@ -124,10 +126,15 @@ public class DocumentServiceImpl implements IDocumentService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除段落
+        paragraphService.deleteByDocId(ids);
+
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -167,8 +174,23 @@ public class DocumentServiceImpl implements IDocumentService {
         });
 
         if (CollUtil.isNotEmpty(paragraphs)){
-            paragraphMapper.insertBatch(paragraphs);
+            paragraphService.insertBatch(paragraphs);
         }
         return baseMapper.insertBatch(documents);
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByDatasetId(Collection<Long> datasetIds) {
+        List<Document> documents = getByByDatasetId(datasetIds);
+        if (CollUtil.isEmpty(documents)){
+            return true;
+        }
+        return deleteWithValidByIds(documents.stream().map(Document::getId).collect(Collectors.toList()), true);
+    }
+
+    private List<Document> getByByDatasetId(Collection<Long> datasetIds) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Document>()
+                .in(Document::getDatasetId,datasetIds));
     }
 }

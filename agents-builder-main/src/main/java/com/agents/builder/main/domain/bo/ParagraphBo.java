@@ -24,51 +24,45 @@ public class ParagraphBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class })
     private String content;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class, })
     private String title;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Integer status;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("hit_num")
     private Long hitNum;
 
     /**
      *
      */
-    @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("dataset")
     private Long datasetId;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("document")
     private Long documentId;
 

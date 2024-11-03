@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.main.domain.vo.ParagraphVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -44,9 +45,11 @@ public class ProblemController extends BaseController {
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<ProblemVo> list(@PathVariable Integer pageNum,
                                          @PathVariable Integer pageSize,
+                                         @PathVariable Long datasetId,
                                          ProblemBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
         pageQuery.setPageSize(pageSize);
+        bo.setDatasetId(datasetId);
         return problemService.queryPageList(bo, pageQuery);
     }
 
@@ -61,6 +64,13 @@ public class ProblemController extends BaseController {
     public R<ProblemVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(problemService.queryById(id));
+    }
+
+
+    @GetMapping("/{id}/paragraph")
+    public R<List<ParagraphVo>> getParagraph(@NotNull(message = "主键不能为空")
+                                @PathVariable Long id) {
+        return R.ok(problemService.getParagraph(id));
     }
 
     /**
@@ -86,6 +96,8 @@ public class ProblemController extends BaseController {
         bo.setId(id);
         return toAjax(problemService.updateByBo(bo));
     }
+
+
 
     /**
      * 删除

@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Problem;
+import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -48,4 +49,10 @@ public interface IProblemService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean insert(Long datasetId, List<String> problemList);
+
+    List<ProblemVo> getByDatasetId(Collection<Long> datasetIds);
+
+    List<ParagraphVo> getParagraph(Long id);
+
+    Boolean deleteByDatasetId(Collection<Long> datasetId);
 }

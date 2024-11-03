@@ -1,23 +1,33 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.Problem;
+import com.agents.builder.main.domain.bo.ParagraphBo;
+import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.bo.ProblemParagraphMappingBo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.domain.vo.ProblemParagraphMappingVo;
+import com.agents.builder.main.domain.vo.ProblemVo;
+import com.agents.builder.main.mapper.ParagraphMapper;
+import com.agents.builder.main.mapper.ProblemMapper;
+import com.agents.builder.main.service.IParagraphService;
+import com.agents.builder.main.service.IProblemParagraphMappingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.ParagraphBo;
-import com.agents.builder.main.domain.vo.ParagraphVo;
-import com.agents.builder.main.domain.Paragraph;
-import com.agents.builder.main.mapper.ParagraphMapper;
-import com.agents.builder.main.service.IParagraphService;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -31,6 +41,9 @@ public class ParagraphServiceImpl implements IParagraphService {
 
     private final ParagraphMapper baseMapper;
 
+    private final IProblemParagraphMappingService problemParagraphMappingService;
+
+    private final ProblemMapper problemMapper;
     /**
      * 查询
      */
@@ -106,10 +119,56 @@ public class ParagraphServiceImpl implements IParagraphService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除问题关联
+        problemParagraphMappingService.deleteByParagraphId(ids);
+
+        // todo 删除向量
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<ProblemVo> getProblem(Long id) {
+        List<Long> problemIds = problemParagraphMappingService.getByParagraphId(id)
+                .stream().map(ProblemParagraphMappingVo::getProblemId)
+                .collect(Collectors.toList());
+        return problemMapper.selectVoBatchIds(problemIds);
+    }
+
+    @Override
+    @Transactional
+    public Boolean addProblem(Long id, Long docId,ProblemBo bo) {
+        ProblemParagraphMappingBo problemParagraphMappingBo = new ProblemParagraphMappingBo();
+        problemParagraphMappingBo.setParagraphId(id);
+        problemParagraphMappingBo.setProblemId(bo.getId());
+        problemParagraphMappingBo.setDatasetId(bo.getDatasetId());
+        problemParagraphMappingBo.setDocumentId(docId);
+        problemParagraphMappingService.insertByBo(problemParagraphMappingBo);
+
+        return problemMapper.insert(MapstructUtils.convert(bo, Problem.class)) > 0;
+    }
+
+    @Override
+    public Boolean insertBatch(List<Paragraph> paragraphs) {
+        return baseMapper.insertBatch(paragraphs);
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByDocId(Collection<Long> docIds) {
+        List<Paragraph> paragraphs = getByDocIds(docIds);
+        if (CollUtil.isEmpty(paragraphs)) {
+            return true;
+        }
+        return deleteWithValidByIds(paragraphs.stream().map(Paragraph::getId).collect(Collectors.toList()), true);
+    }
+
+    private List<Paragraph> getByDocIds(Collection<Long> docIds) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()
+                .in(Paragraph::getDocumentId, docIds));
     }
 }

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.bo.ProblemBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -31,53 +32,11 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/paragraphMapping")
+@RequestMapping("/dataset/{datasetId}/document/{docId}/paragraph/{paragraphId}/problem/{problemId}")
 public class ProblemParagraphMappingController extends BaseController {
 
     private final IProblemParagraphMappingService problemParagraphMappingService;
 
-    /**
-     * 查询列表
-     */
-
-    @GetMapping("/list")
-    public TableDataInfo<ProblemParagraphMappingVo> list(ProblemParagraphMappingBo bo, PageQuery pageQuery) {
-        return problemParagraphMappingService.queryPageList(bo, pageQuery);
-    }
-
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ProblemParagraphMappingBo bo, HttpServletResponse response) {
-        List<ProblemParagraphMappingVo> list = problemParagraphMappingService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ProblemParagraphMappingVo.class, response);
-    }
-
-    /**
-     * 获取详细信息
-     *
-     * @param 主键
-     */
-
-    @GetMapping("/{id}")
-    public R<ProblemParagraphMappingVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(problemParagraphMappingService.queryById(id));
-    }
-
-    /**
-     * 新增
-     */
-
-    @Log(title = "", businessType = BusinessType.INSERT)
-    @RepeatSubmit()
-    @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody ProblemParagraphMappingBo bo) {
-        return toAjax(problemParagraphMappingService.insertByBo(bo));
-    }
 
     /**
      * 修改
@@ -85,21 +44,24 @@ public class ProblemParagraphMappingController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ProblemParagraphMappingBo bo) {
-        return toAjax(problemParagraphMappingService.updateByBo(bo));
+    @PutMapping("/un_association")
+    public R<Void> unAssociation(@PathVariable Long paragraphId,
+                                 @PathVariable Long problemId,
+                                 @RequestBody ProblemParagraphMappingBo bo) {
+        return toAjax(problemParagraphMappingService.unAssociation(paragraphId, problemId,bo));
     }
 
-    /**
-     * 删除
-     *
-     * @param createTimes 主键串
-     */
-
-    @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
-    public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long ids) {
-        return toAjax(problemParagraphMappingService.deleteWithValidByIds(List.of(ids), true));
+    @Log(title = "", businessType = BusinessType.UPDATE)
+    @RepeatSubmit()
+    @PutMapping("/association")
+    public R<Void> association(@PathVariable Long paragraphId,
+                                 @PathVariable Long problemId,
+                               @PathVariable Long datasetId,
+                               @PathVariable Long docId,
+                                 @RequestBody ProblemParagraphMappingBo bo) {
+        bo.setDatasetId(datasetId);
+        bo.setDocumentId(docId);
+        return toAjax(problemParagraphMappingService.association(paragraphId, problemId,bo));
     }
+
 }

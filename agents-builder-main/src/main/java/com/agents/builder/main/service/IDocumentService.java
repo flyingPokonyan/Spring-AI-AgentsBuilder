@@ -51,4 +51,6 @@ public interface IDocumentService {
     List<DocumentVo> split(SplitDto dto);
 
     Boolean insertBatchByBo(List<DocumentBo> boList);
+
+    Boolean deleteByDatasetId(Collection<Long> datasetIds);
 }

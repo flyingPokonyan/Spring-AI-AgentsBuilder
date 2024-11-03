@@ -109,4 +109,45 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public List<ProblemParagraphMappingVo> getByParagraphId(Long paragraphId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ProblemParagraphMapping>()
+                .eq(ProblemParagraphMapping::getParagraphId, paragraphId));
+    }
+
+    @Override
+    public List<ProblemParagraphMappingVo> getByProblemId(Long problemId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ProblemParagraphMapping>()
+                .eq(ProblemParagraphMapping::getProblemId, problemId));
+    }
+
+    @Override
+    public Boolean unAssociation(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo) {
+        return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
+                .eq(ProblemParagraphMapping::getProblemId, problemId)
+                .eq(ProblemParagraphMapping::getParagraphId, paragraphId)) > 0;
+    }
+
+    @Override
+    public Boolean association(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo) {
+        ProblemParagraphMapping paragraphMapping = new ProblemParagraphMapping();
+        paragraphMapping.setParagraphId(paragraphId);
+        paragraphMapping.setProblemId(problemId);
+        paragraphMapping.setDatasetId(bo.getDatasetId());
+        paragraphMapping.setDocumentId(bo.getDocumentId());
+        return baseMapper.insert(paragraphMapping) > 0;
+    }
+
+    @Override
+    public Boolean deleteByParagraphId(Collection<Long> paragraphIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
+                .in(ProblemParagraphMapping::getParagraphId, paragraphIds)) > 0;
+    }
+
+    @Override
+    public Boolean deleteByProblemId(Collection<Long> problemIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
+                .in(ProblemParagraphMapping::getProblemId, problemIds)) > 0;
+    }
 }

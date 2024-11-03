@@ -1,0 +1,24 @@
+package com.agents.builder.common.ai.strategy.impl;
+
+import com.agents.builder.common.ai.enums.LlmProvider;
+import com.agents.builder.common.ai.strategy.common.BaseChatModelBuilder;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.api.OpenAiApi;
+import org.springframework.stereotype.Service;
+
+@Service
+public class OpenaiChatModelBuilder extends BaseChatModelBuilder {
+
+
+    @Override
+    public LlmProvider provider() {
+        return LlmProvider.OPEN_AI;
+    }
+
+
+    @Override
+    public ChatModel getChatModel(String apiKey, String baseUrl) {
+        return new OpenAiChatModel(new OpenAiApi(baseUrl, apiKey));
+    }
+}

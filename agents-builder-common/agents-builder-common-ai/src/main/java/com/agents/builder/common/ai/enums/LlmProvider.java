@@ -21,13 +21,13 @@ public enum LlmProvider {
     OPEN_AI("model_openai_provider","openai");
 
 
-    private String provider;
+    private String key;
 
     private String name;
 
     public static LlmProvider getByProvider(String provider) {
         for (LlmProvider value : LlmProvider.values()) {
-            if (value.getProvider().equals(provider)) {
+            if (value.getKey().equals(provider)) {
                 return value;
             }
         }
@@ -36,7 +36,7 @@ public enum LlmProvider {
 
     public static List<Map<String,String>> getAllProvider() {
         return Arrays.stream(LlmProvider.values())
-                .map(item -> Map.of("provider", item.getProvider(), "name", item.getName()))
+                .map(item -> Map.of("provider", item.getKey(), "name", item.getName()))
                 .collect(Collectors.toList());
     }
 

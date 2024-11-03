@@ -12,7 +12,9 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public enum ModelType {
 
-    LLM("大语言模型", "LLM");
+    LLM("大语言模型", "LLM"),
+
+    EMBEDDING("嵌入模型", "EMBEDDING");
 
     private String name;
 

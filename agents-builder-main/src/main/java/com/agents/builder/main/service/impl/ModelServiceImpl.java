@@ -1,9 +1,11 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ModelFormVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -111,5 +113,22 @@ public class ModelServiceImpl implements IModelService {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public List<ModelFormVo> getModelForms(ModelBo bo) {
+        ModelFormVo formVo1 = ModelFormVo.builder()
+                .inputType("TextInput")
+                .label("API 域名")
+                .required(true)
+                .triggerType("OPTION_LIST")
+                .field("api_base")
+                .build();
+        ModelFormVo formVo2 = BeanUtil.copyProperties(formVo1, ModelFormVo.class);
+
+        formVo2.setField("api_key");
+        formVo2.setInputType("PasswordInput");
+        formVo2.setLabel("API KEY");
+        return List.of(formVo1, formVo2);
     }
 }

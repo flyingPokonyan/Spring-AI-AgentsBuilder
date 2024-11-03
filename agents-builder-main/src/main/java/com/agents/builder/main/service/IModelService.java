@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Model;
+import com.agents.builder.main.domain.vo.ModelFormVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -46,4 +47,6 @@ public interface IModelService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<ModelFormVo> getModelForms(ModelBo bo);
 }

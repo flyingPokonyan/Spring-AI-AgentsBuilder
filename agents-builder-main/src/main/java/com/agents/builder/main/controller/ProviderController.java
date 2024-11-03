@@ -5,11 +5,14 @@ import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.ai.enums.LlmProvider;
 import com.agents.builder.main.domain.bo.ModelBo;
+import com.agents.builder.main.domain.vo.ModelFormVo;
 import com.agents.builder.main.service.IModelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/provider")
@@ -31,5 +34,10 @@ public class ProviderController {
     @GetMapping("/model_list")
     public R<?> getModelList(ModelBo bo) {
         return R.ok(modelService.queryList(bo));
+    }
+
+    @GetMapping("/model_form")
+    public R<List<ModelFormVo>> getModelForms(ModelBo bo) {
+        return R.ok(modelService.getModelForms(bo));
     }
 }

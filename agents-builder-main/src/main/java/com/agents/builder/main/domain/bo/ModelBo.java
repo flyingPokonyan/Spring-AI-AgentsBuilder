@@ -62,7 +62,7 @@ public class ModelBo extends BaseEntity {
     /**
      *
      */
-    private Integer status;
+    private String status;
 
     /**
      *

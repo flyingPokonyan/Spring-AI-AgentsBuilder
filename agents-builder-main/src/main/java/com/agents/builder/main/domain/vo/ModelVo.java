@@ -68,11 +68,6 @@ public class ModelVo extends BaseEntity implements Serializable {
     @ExcelProperty(value = "")
     private Model.Credential credential;
 
-    /**
-     *
-     */
-    @ExcelProperty(value = "")
-    private Long userId;
 
     /**
      *
@@ -84,7 +79,7 @@ public class ModelVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Integer status;
+    private String status;
 
     /**
      *

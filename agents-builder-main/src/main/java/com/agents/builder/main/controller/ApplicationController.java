@@ -14,6 +14,7 @@ import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
+import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.dto.HitTestDto;
 import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
 import com.agents.builder.main.domain.vo.ApplicationVo;
@@ -120,10 +121,8 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{appId}/model")
-    public R<ModelVo> getModel(@PathVariable Long appId) {
-        ApplicationVo applicationVo = applicationService.queryById(appId);
-        Assert.notNull(applicationVo,"应用不存在");
-        return R.ok(modelService.queryById(applicationVo.getModelId()));
+    public R<List<ModelVo>> getModel() {
+        return R.ok(modelService.queryList(new ModelBo()));
     }
 
     /**

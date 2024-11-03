@@ -107,4 +107,10 @@ public class ApplicationWorkFlowVersionServiceImpl implements IApplicationWorkFl
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public Boolean deleteByAppId(Collection<Long> appIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ApplicationWorkFlowVersion>()
+                .in(ApplicationWorkFlowVersion::getApplicationId, appIds)) > 0;
+    }
 }

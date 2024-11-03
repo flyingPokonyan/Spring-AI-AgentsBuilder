@@ -50,4 +50,6 @@ public interface IApplicationAccessTokenService {
     ApplicationAccessToken getByToken(String accessToken);
 
     Boolean insertAppDefault(Long appId);
+
+    Boolean deleteByAppId(Collection<Long> appIds);
 }

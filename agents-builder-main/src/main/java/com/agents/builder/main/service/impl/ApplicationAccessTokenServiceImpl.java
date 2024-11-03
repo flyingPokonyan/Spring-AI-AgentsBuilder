@@ -127,4 +127,10 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
         accessToken.setAccessToken(UUID.fastUUID().toString(true));
         return baseMapper.insert(accessToken) > 0;
     }
+
+    @Override
+    public Boolean deleteByAppId(Collection<Long> appIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ApplicationAccessToken>()
+                .in(ApplicationAccessToken::getApplicationId,appIds)) > 0;
+    }
 }

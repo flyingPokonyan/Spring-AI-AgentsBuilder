@@ -1,10 +1,12 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.bo.ApplicationBo;
+import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -16,10 +18,12 @@ import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.domain.ApplicationChat;
 import com.agents.builder.main.mapper.ApplicationChatMapper;
 import com.agents.builder.main.service.IApplicationChatService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -32,6 +36,8 @@ import java.util.Collection;
 public class ApplicationChatServiceImpl implements IApplicationChatService {
 
     private final ApplicationChatMapper baseMapper;
+
+    private final IApplicationChatRecordService chatRecordService;
 
     /**
      * 查询
@@ -104,10 +110,13 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除对话日志
+        chatRecordService.deleteByChatId(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -129,5 +138,20 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public TableDataInfo<ApplicationChatVo> getVoPage(ApplicationChatBo bo, PageQuery pageQuery) {
         return queryPageList(bo, pageQuery);
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByAppId(Collection<Long> appIds) {
+        List<ApplicationChat> chatList = getByAppIds(appIds);
+        if (CollUtil.isEmpty(chatList)){
+            return true;
+        }
+        return deleteWithValidByIds(chatList.stream().map(ApplicationChat::getId).collect(Collectors.toList()), true);
+    }
+
+    private List<ApplicationChat> getByAppIds(Collection<Long> appIds) {
+        return baseMapper.selectList(new LambdaQueryWrapper<ApplicationChat>()
+                .in(ApplicationChat::getApplicationId, appIds));
     }
 }

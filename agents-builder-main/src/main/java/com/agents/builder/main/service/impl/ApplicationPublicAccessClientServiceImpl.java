@@ -108,4 +108,10 @@ public class ApplicationPublicAccessClientServiceImpl implements IApplicationPub
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public Boolean deleteByAppId(Collection<Long> appIds) {
+        return baseMapper.delete(new LambdaQueryWrapper<ApplicationPublicAccessClient>()
+                .in(ApplicationPublicAccessClient::getApplicationId, appIds)) > 0;
+    }
 }

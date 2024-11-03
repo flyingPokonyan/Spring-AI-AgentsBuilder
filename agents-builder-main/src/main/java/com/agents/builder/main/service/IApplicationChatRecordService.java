@@ -46,4 +46,6 @@ public interface IApplicationChatRecordService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    Boolean deleteByChatId(Collection<Long> chatIds);
 }

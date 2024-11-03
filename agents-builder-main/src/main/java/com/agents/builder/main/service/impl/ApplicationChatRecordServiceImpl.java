@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -14,10 +15,12 @@ import com.agents.builder.main.domain.vo.ApplicationChatRecordVo;
 import com.agents.builder.main.domain.ApplicationChatRecord;
 import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -114,5 +117,20 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByChatId(Collection<Long> chatIds) {
+        List<ApplicationChatRecord> chatRecordList = getByChatId(chatIds);
+        if (CollUtil.isEmpty(chatRecordList)){
+            return true;
+        }
+        return deleteWithValidByIds(chatRecordList.stream().map(ApplicationChatRecord::getId).collect(Collectors.toList()), true);
+    }
+
+    private List<ApplicationChatRecord> getByChatId(Collection<Long> chatIds) {
+        return baseMapper.selectList(new LambdaQueryWrapper<ApplicationChatRecord>()
+                .in(ApplicationChatRecord::getChatId, chatIds));
     }
 }

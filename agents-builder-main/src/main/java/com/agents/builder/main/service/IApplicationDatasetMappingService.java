@@ -49,7 +49,7 @@ public interface IApplicationDatasetMappingService {
 
     Boolean saveBatch(List<ApplicationDatasetMapping> datasetMappings);
 
-    Boolean deleteByAppId(Long appId);
+    Boolean deleteByAppId(Collection<Long> appIds);
 
     Boolean deleteByDatasetId(Collection<Long> datasetIds);
 }

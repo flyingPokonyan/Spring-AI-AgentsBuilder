@@ -52,4 +52,6 @@ public interface IApplicationChatService {
     String clientOpen(Long appId);
 
     TableDataInfo<ApplicationChatVo> getVoPage(ApplicationChatBo bo, PageQuery pageQuery);
+
+    Boolean deleteByAppId(Collection<Long> appIds);
 }

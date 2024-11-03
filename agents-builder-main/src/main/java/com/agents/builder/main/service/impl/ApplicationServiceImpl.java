@@ -19,10 +19,7 @@ import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
 import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.mapper.ApplicationMapper;
-import com.agents.builder.main.service.IApplicationAccessTokenService;
-import com.agents.builder.main.service.IApplicationDatasetMappingService;
-import com.agents.builder.main.service.IApplicationService;
-import com.agents.builder.main.service.IUserService;
+import com.agents.builder.main.service.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -52,7 +49,15 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final IApplicationDatasetMappingService applicationDatasetMappingService;
 
+    private final IApplicationApiKeyService apiKeyService;
+
+    private final IApplicationPublicAccessClientService publicAccessClientService;
+
+    private final IApplicationChatService chatService;
+
     private final IUserService userService;
+
+    private final IApplicationWorkFlowVersionService workFlowVersionService;
     /**
      * 查询
      */
@@ -147,7 +152,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
             // 删除旧数据
-            applicationDatasetMappingService.deleteByAppId(update.getId());
+            applicationDatasetMappingService.deleteByAppId(List.of(update.getId()));
             // 新增
             saveDatasetMapping(bo, update);
         }
@@ -166,10 +171,23 @@ public class ApplicationServiceImpl implements IApplicationService {
      * 批量删除
      */
     @Override
+    @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 删除accessToken
+        accessTokenService.deleteByAppId(ids);
+        // 删除api key
+        apiKeyService.deleteByAppId(ids);
+        // 删除会话
+        chatService.deleteByAppId(ids);
+        // 删除publicAccessClient
+        publicAccessClientService.deleteByAppId(ids);
+        // 删除工作流版本
+        workFlowVersionService.deleteByAppId(ids);
+        // 删除知识库关联
+        applicationDatasetMappingService.deleteByAppId(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 

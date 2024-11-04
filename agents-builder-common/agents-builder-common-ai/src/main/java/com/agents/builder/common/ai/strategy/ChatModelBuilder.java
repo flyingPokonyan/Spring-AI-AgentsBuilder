@@ -9,7 +9,7 @@ import java.util.Set;
 
 public interface ChatModelBuilder {
 
-    ChatModel build(String apiKey, String baseUrl);
+    ChatModel build(String apiKey, String baseUrl,String modelName);
 
     LlmProvider provider();
 

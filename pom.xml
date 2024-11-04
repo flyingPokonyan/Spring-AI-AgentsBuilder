@@ -31,7 +31,7 @@
         <janino.version>3.1.12</janino.version>
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
-        <spring-ai.version>1.0.0-M2</spring-ai.version>
+        <spring-ai.version>1.0.0-M3</spring-ai.version>
         <easy-excel.version>3.3.3</easy-excel.version>
         <qlexpress.version>3.3.2</qlexpress.version>
         <dom4j.version>2.1.4</dom4j.version>

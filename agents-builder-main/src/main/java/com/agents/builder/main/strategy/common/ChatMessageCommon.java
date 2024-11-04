@@ -154,7 +154,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
         if (builder==null){
             throw new StreamException("未找到匹配的模型构建器");
         }
-        return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase());
+        return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(),modelVo.getModelName());
     }
 
     protected EmbeddingModel buildEmbeddingModel(ModelVo modelVo){
@@ -162,7 +162,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
         if (builder==null){
             throw new StreamException("未找到匹配的模型构建器");
         }
-        return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase());
+        return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(),modelVo.getModelName());
     }
 
     protected MilvusVectorStore buildVectorStore(EmbeddingModel embeddingModel,String collectionName,String databaseName){

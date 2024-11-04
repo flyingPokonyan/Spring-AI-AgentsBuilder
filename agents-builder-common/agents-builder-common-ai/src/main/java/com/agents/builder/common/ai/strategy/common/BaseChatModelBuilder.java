@@ -13,16 +13,16 @@ public abstract class BaseChatModelBuilder implements ChatModelBuilder {
     Map<String, ChatModel> CHAT_MODEL_CACHE = new ConcurrentHashMap<>();
 
 
-    public ChatModel build(String apiKey, String baseUrl) {
+    public ChatModel build(String apiKey, String baseUrl,String modelName) {
         ChatModel chatModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey);
         if (chatModel != null) {
             return chatModel;
         }
-        ChatModel newChatModel = getChatModel(apiKey, baseUrl);
+        ChatModel newChatModel = getChatModel(apiKey, baseUrl, modelName);
         CHAT_MODEL_CACHE.put(baseUrl + apiKey, newChatModel);
         return newChatModel;
     }
 
 
-    public abstract ChatModel getChatModel(String apiKey, String baseUrl);
+    public abstract ChatModel getChatModel(String apiKey, String baseUrl,String modelName);
 }

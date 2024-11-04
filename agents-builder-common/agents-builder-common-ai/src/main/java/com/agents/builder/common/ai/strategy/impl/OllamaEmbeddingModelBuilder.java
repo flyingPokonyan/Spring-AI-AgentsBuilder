@@ -5,6 +5,7 @@ import com.agents.builder.common.ai.strategy.common.BaseEmbeddingModelBuilder;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.ollama.api.OllamaApi;
+import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,7 +16,7 @@ public class OllamaEmbeddingModelBuilder extends BaseEmbeddingModelBuilder {
     }
 
     @Override
-    protected EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl) {
-        return new OllamaEmbeddingModel(new OllamaApi(baseUrl));
+    protected EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl,String modelName) {
+        return new OllamaEmbeddingModel(new OllamaApi(baseUrl), OllamaOptions.builder().withModel(modelName).build());
     }
 }

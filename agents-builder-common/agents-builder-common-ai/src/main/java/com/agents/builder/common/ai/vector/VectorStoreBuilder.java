@@ -1,5 +1,7 @@
 package com.agents.builder.common.ai.vector;
 
+import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
+import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
 import com.agents.builder.common.core.exception.ServiceException;
 import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
@@ -38,7 +40,17 @@ public class VectorStoreBuilder {
 
     private final ObjectProvider<VectorStoreObservationConvention> customObservationConvention;
 
+    private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
+
     private Map<EmbeddingModel,MilvusVectorStore> VECTOR_STORE_CACHE = new ConcurrentHashMap<>();
+
+
+    public MilvusVectorStore build(String provider, String modelName, String apiBase, String apiKey,String collectionName,String databaseName,boolean initialize) {
+        EmbeddingModelBuilder embeddingModelBuilder = embeddingModelBuilderContext.getService(provider, () -> new ServiceException("暂不支持该厂商"));
+
+        return build(embeddingModelBuilder.build(apiKey,apiBase,modelName),collectionName,databaseName,initialize);
+
+    }
 
     public synchronized MilvusVectorStore build(EmbeddingModel embeddingModel,String collectionName,String databaseName,boolean initialize) {
         MilvusVectorStore vectorStore = VECTOR_STORE_CACHE.get(embeddingModel);
@@ -101,4 +113,6 @@ public class VectorStoreBuilder {
             throw new ServiceException("删除向量库失败");
         }
     }
+
+
 }

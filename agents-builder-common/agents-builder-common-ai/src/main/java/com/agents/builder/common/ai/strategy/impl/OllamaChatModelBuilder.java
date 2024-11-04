@@ -5,6 +5,7 @@ import com.agents.builder.common.ai.strategy.common.BaseChatModelBuilder;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
+import org.springframework.ai.ollama.api.OllamaOptions;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,7 +19,7 @@ public class OllamaChatModelBuilder extends BaseChatModelBuilder {
 
 
     @Override
-    public ChatModel getChatModel(String apiKey, String baseUrl) {
-        return new OllamaChatModel(new OllamaApi(baseUrl));
+    public ChatModel getChatModel(String apiKey, String baseUrl,String modelName) {
+        return new OllamaChatModel(new OllamaApi(baseUrl), OllamaOptions.builder().withModel(modelName).build());
     }
 }

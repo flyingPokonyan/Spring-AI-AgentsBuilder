@@ -4,6 +4,7 @@ import com.agents.builder.common.ai.enums.LlmProvider;
 import com.agents.builder.common.ai.strategy.common.BaseChatModelBuilder;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +25,7 @@ public class QwenChatModelBuilder extends BaseChatModelBuilder {
 
 
     @Override
-    public ChatModel getChatModel(String apiKey, String baseUrl) {
-        return new OpenAiChatModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey));
+    public ChatModel getChatModel(String apiKey, String baseUrl,String modelName) {
+        return new OpenAiChatModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), OpenAiChatOptions.builder().withModel(modelName).build());
     }
 }

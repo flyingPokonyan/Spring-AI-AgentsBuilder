@@ -100,7 +100,7 @@ public class DatasetServiceImpl implements IDatasetService {
         long id = IdWorker.getId();
         bo.setId(id);
         EmbeddingModelBuilder builder = embeddingModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
-        EmbeddingModel embeddingModel = builder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase());
+        EmbeddingModel embeddingModel = builder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase(), modelVo.getModelName());
         // 创建向量库
         vectorStoreBuilder.initialize(embeddingModel,"text_"+id,null);
 

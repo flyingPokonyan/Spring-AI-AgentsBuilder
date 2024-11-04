@@ -5,7 +5,7 @@ import org.springframework.ai.embedding.EmbeddingModel;
 
 public interface EmbeddingModelBuilder {
 
-    EmbeddingModel build(String apiKey, String baseUrl);
+    EmbeddingModel build(String apiKey, String baseUrl,String modelName);
 
     LlmProvider provider();
 }

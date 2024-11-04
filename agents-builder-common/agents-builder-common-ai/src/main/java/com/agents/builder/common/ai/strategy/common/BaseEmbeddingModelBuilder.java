@@ -11,16 +11,16 @@ public abstract class BaseEmbeddingModelBuilder implements EmbeddingModelBuilder
     Map<String, EmbeddingModel> CHAT_MODEL_CACHE = new ConcurrentHashMap<>();
 
 
-    public EmbeddingModel build(String apiKey, String baseUrl) {
+    public EmbeddingModel build(String apiKey, String baseUrl,String modelName) {
         EmbeddingModel embeddingModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey);
         if (embeddingModel != null) {
             return embeddingModel;
         }
-        EmbeddingModel newModel = getEmbeddingModel(apiKey, baseUrl);
+        EmbeddingModel newModel = getEmbeddingModel(apiKey, baseUrl,modelName);
         CHAT_MODEL_CACHE.put(baseUrl + apiKey, newModel);
         return newModel;
     }
 
-    protected abstract EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl);
+    protected abstract EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl,String modelName);
 
 }

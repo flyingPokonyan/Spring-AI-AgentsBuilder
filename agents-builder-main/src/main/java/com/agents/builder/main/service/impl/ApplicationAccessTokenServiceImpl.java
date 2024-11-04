@@ -80,7 +80,7 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
-            bo.setCreateTime(add.getCreateTime());
+            bo.setId(add.getId());
         }
         return flag;
     }

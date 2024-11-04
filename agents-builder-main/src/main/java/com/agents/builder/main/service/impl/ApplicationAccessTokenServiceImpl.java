@@ -78,11 +78,7 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
     public Boolean insertByBo(ApplicationAccessTokenBo bo) {
         ApplicationAccessToken add = MapstructUtils.convert(bo, ApplicationAccessToken.class);
         validEntityBeforeSave(add);
-        boolean flag = baseMapper.insert(add) > 0;
-        if (flag) {
-            bo.setId(add.getId());
-        }
-        return flag;
+        return baseMapper.insert(add) > 0;
     }
 
     /**

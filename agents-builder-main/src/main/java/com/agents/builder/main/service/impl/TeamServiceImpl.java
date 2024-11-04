@@ -73,11 +73,7 @@ public class TeamServiceImpl implements ITeamService {
     public Boolean insertByBo(TeamBo bo) {
         Team add = MapstructUtils.convert(bo, Team.class);
         validEntityBeforeSave(add);
-        boolean flag = baseMapper.insert(add) > 0;
-        if (flag) {
-            bo.setId(add.getId());
-        }
-        return flag;
+        return baseMapper.insert(add) > 0;
     }
 
     /**

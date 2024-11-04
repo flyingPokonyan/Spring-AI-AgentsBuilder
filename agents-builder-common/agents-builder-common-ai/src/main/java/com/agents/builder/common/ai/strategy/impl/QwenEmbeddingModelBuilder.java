@@ -13,7 +13,7 @@ import java.util.Optional;
 @Service
 public class QwenEmbeddingModelBuilder extends BaseEmbeddingModelBuilder {
 
-    private static final String DEFAULT_BASE_URL = "https://qwen-cn-hongkong-01.qianfan.ai/v1";
+    private static final String DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode";
 
 
     public EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl) {

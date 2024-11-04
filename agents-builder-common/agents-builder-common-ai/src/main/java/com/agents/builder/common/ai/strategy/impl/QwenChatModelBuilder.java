@@ -12,7 +12,7 @@ import java.util.Optional;
 @Service
 public class QwenChatModelBuilder extends BaseChatModelBuilder {
 
-    private static final String DEFAULT_BASE_URL = "https://qwen-cn-hongkong-01.qianfan.ai/v1";
+    private static final String DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode";
 
 
 

@@ -10,7 +10,7 @@ public enum EnableStatus {
     /**
      * 停用
      */
-    DISABLE(-1, "停用"),
+    DISABLE(2, "停用"),
     /**
      * 启用
      */

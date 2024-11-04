@@ -1,6 +1,5 @@
 package com.agents.builder.main.service;
 
-import com.agents.builder.main.domain.Model;
 import com.agents.builder.main.domain.vo.ModelFormVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.bo.ModelBo;
@@ -49,4 +48,6 @@ public interface IModelService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<ModelFormVo> getModelForms(ModelBo bo);
+
+    List<ModelVo> getActivedByIdAndType(List<Long> modelIdList, String type);
 }

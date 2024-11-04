@@ -133,4 +133,9 @@ public class DatasetServiceImpl implements IDatasetService {
     public List<ProblemVo> getProblem(Long id) {
         return problemService.getByDatasetId(List.of(id));
     }
+
+    @Override
+    public List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList) {
+        return baseMapper.selectVoBatchIds(datasetIdList);
+    }
 }

@@ -82,5 +82,7 @@ public class ParagraphVo extends BaseEntity implements Serializable {
     @JsonProperty("document")
     private Long documentId;
 
+    private Double similarity;
+
 
 }

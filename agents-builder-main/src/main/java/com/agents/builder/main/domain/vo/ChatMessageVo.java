@@ -15,7 +15,7 @@ public class ChatMessageVo {
     private String content;
 
     @JsonProperty("chat_id")
-    private String chatId;
+    private Long chatId;
 
     @JsonProperty("is_end")
     private Boolean isEnd;

@@ -1,6 +1,7 @@
 package com.agents.builder.main.domain;
 
 import com.agents.builder.main.domain.vo.ApplicationVo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,5 +30,9 @@ public class ChatMessage {
     private Boolean reChat;
 
     private String optimizedProblem;
+
+    private Long recordId;
+
+    private List<ParagraphVo> documentList;
 
 }

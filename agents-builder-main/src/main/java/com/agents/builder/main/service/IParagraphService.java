@@ -10,6 +10,7 @@ import com.agents.builder.main.domain.vo.ProblemVo;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Service接口
@@ -56,4 +57,6 @@ public interface IParagraphService {
     Boolean insertBatch(List<Paragraph> paragraphs);
 
     Boolean deleteByDocId(Collection<Long> docIds);
+
+    List<ParagraphVo> selectVoBatchIds(Collection<Long> ids);
 }

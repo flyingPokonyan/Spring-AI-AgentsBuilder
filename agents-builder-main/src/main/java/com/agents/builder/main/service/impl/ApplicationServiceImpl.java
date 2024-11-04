@@ -23,6 +23,7 @@ import com.agents.builder.main.service.*;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
@@ -247,6 +248,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .chatId(dto.getChatId())
                 .message(dto.getMessage())
                 .reChat(dto.getReChat())
+                .recordId(IdWorker.getId())
                 .build());
     }
 

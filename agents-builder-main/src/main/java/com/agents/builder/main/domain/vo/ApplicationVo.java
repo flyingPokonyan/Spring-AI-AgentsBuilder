@@ -60,7 +60,7 @@ public class ApplicationVo extends BaseEntity implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("dialogue_number")
-    private Long dialogueNumber;
+    private Integer dialogueNumber;
 
     /**
      *

@@ -51,7 +51,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @JsonProperty("dialogue_number")
-    private Long dialogueNumber;
+    private Integer dialogueNumber;
 
     /**
      *

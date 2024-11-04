@@ -47,7 +47,7 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private Long dialogueNumber;
+    private Integer dialogueNumber;
 
     /**
      *

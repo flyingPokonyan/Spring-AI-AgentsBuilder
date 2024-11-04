@@ -167,6 +167,11 @@ public class ParagraphServiceImpl implements IParagraphService {
         return deleteWithValidByIds(paragraphs.stream().map(Paragraph::getId).collect(Collectors.toList()), true);
     }
 
+    @Override
+    public List<ParagraphVo> selectVoBatchIds(Collection<Long> ids) {
+        return baseMapper.selectVoBatchIds(ids);
+    }
+
     private List<Paragraph> getByDocIds(Collection<Long> docIds) {
         return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()
                 .in(Paragraph::getDocumentId, docIds));

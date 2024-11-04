@@ -49,4 +49,6 @@ public interface IDatasetService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     List<ProblemVo> getProblem(Long id);
+
+    List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList);
 }

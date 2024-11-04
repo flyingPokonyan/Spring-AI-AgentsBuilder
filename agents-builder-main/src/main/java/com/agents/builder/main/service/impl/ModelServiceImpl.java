@@ -1,6 +1,7 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.agents.builder.common.core.enums.StrStatus;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -130,5 +131,13 @@ public class ModelServiceImpl implements IModelService {
         formVo2.setInputType("PasswordInput");
         formVo2.setLabel("API KEY");
         return List.of(formVo1, formVo2);
+    }
+
+    @Override
+    public List<ModelVo> getActivedByIdAndType(List<Long> modelIdList, String type) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<Model>()
+                .in(Model::getId, modelIdList)
+                .eq(StringUtils.isNotBlank(type),Model::getModelType, type)
+                .eq(Model::getStatus, StrStatus.SUCCESS.getKey()));
     }
 }

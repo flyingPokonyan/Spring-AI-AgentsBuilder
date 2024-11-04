@@ -1,23 +1,28 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
+import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
+import com.agents.builder.common.ai.vector.VectorStoreBuilder;
+import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
-import com.agents.builder.main.service.IApplicationDatasetMappingService;
-import com.agents.builder.main.service.IDocumentService;
-import com.agents.builder.main.service.IProblemService;
+import com.agents.builder.main.service.*;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.Dataset;
 import com.agents.builder.main.mapper.DatasetMapper;
-import com.agents.builder.main.service.IDatasetService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -42,6 +47,11 @@ public class DatasetServiceImpl implements IDatasetService {
 
     private final IApplicationDatasetMappingService applicationDatasetMappingService;
 
+    private final VectorStoreBuilder vectorStoreBuilder;
+
+    private final IModelService modelService;
+
+    private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
     /**
      * 查询
      */
@@ -85,13 +95,19 @@ public class DatasetServiceImpl implements IDatasetService {
      */
     @Override
     public Boolean insertByBo(DatasetBo bo) {
+        ModelVo modelVo = modelService.queryById(bo.getEmbeddingModeId());
+        Assert.notNull(modelVo, "embedding model not found");
+        long id = IdWorker.getId();
+        bo.setId(id);
+        EmbeddingModelBuilder builder = embeddingModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
+        EmbeddingModel embeddingModel = builder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase());
+        // 创建向量库
+        vectorStoreBuilder.initialize(embeddingModel,"text_"+id,null);
+
         Dataset add = MapstructUtils.convert(bo, Dataset.class);
         validEntityBeforeSave(add);
-        boolean flag = baseMapper.insert(add) > 0;
-        if (flag) {
-            bo.setCreateTime(add.getCreateTime());
-        }
-        return flag;
+
+        return baseMapper.insert(add) > 0;
     }
 
     /**
@@ -126,6 +142,7 @@ public class DatasetServiceImpl implements IDatasetService {
         documentService.deleteByDatasetId(ids);
         // 删除所有问题
         problemService.deleteByDatasetId(ids);
+        ids.forEach(id->vectorStoreBuilder.deleteCollection("text_"+id));
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 

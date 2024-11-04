@@ -92,7 +92,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
         datasetVoList.forEach(datasetVo ->{
             ModelVo modelVo = modelVoMap.get(datasetVo.getEmbeddingModeId());
-            MilvusVectorStore milvusVectorStore = buildVectorStore(buildEmbeddingModel(modelVo), null, "text_" + datasetVo.getId());
+            MilvusVectorStore milvusVectorStore = buildVectorStore(buildEmbeddingModel(modelVo), "text_" + datasetVo.getId(),null);
 
             futureList.add(CompletableFuture.supplyAsync(()->similaritySearch(question, datasetSetting, milvusVectorStore),taskExecutor));
         });

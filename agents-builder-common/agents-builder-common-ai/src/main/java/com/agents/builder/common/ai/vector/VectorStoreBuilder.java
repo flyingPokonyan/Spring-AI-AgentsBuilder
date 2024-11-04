@@ -5,6 +5,10 @@ import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
 import io.milvus.param.IndexType;
 import io.milvus.param.MetricType;
+import io.milvus.param.R;
+import io.milvus.param.RpcStatus;
+import io.milvus.param.collection.DropCollectionParam;
+import io.milvus.param.collection.HasCollectionParam;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.autoconfigure.vectorstore.milvus.MilvusVectorStoreProperties;
@@ -75,6 +79,26 @@ public class VectorStoreBuilder {
         } catch (Exception e) {
             log.error("初始化向量库失败",e);
             throw new ServiceException("初始化向量库失败");
+        }
+    }
+
+    public void deleteCollection(String collectionName) {
+        Boolean exist = this.milvusClient
+                .hasCollection(HasCollectionParam.newBuilder()
+                        .withDatabaseName(properties.getDatabaseName())
+                        .withCollectionName(collectionName)
+                        .build())
+                .getData();
+        if (!exist) {
+            return;
+        }
+        R<RpcStatus> rpcStatusR = this.milvusClient.dropCollection(DropCollectionParam.newBuilder()
+                .withCollectionName(collectionName)
+                .withDatabaseName(properties.getDatabaseName()).build());
+
+        if (rpcStatusR.getException()!= null){
+            log.error("删除向量库失败",rpcStatusR.getException());
+            throw new ServiceException("删除向量库失败");
         }
     }
 }

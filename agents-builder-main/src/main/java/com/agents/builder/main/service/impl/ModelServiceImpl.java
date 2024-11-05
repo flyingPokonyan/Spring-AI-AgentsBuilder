@@ -125,6 +125,7 @@ public class ModelServiceImpl implements IModelService {
                 log.error("模型可用性校验失败",e);
                 throw new ServiceException("模型可用性校验失败: "+e.getMessage());
             }
+            return;
         }
 
         ChatModelBuilder service = chatModelBuilderContext.getService(entity.getProvider(), () -> new ServiceException("未找到对应的模型构建器"));

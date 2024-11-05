@@ -41,7 +41,7 @@ public class Dataset extends BaseEntity {
     /**
      *
      */
-    private Integer type;
+    private String type;
 
     /**
      *

@@ -8,6 +8,7 @@ import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.mapper.ParagraphMapper;
 import com.agents.builder.main.service.IParagraphService;
@@ -27,10 +28,7 @@ import com.agents.builder.main.mapper.DocumentMapper;
 import com.agents.builder.main.service.IDocumentService;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -63,7 +61,7 @@ public class DocumentServiceImpl implements IDocumentService {
     @Override
     public TableDataInfo<DocumentVo> queryPageList(DocumentBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Document> lqw = buildQueryWrapper(bo);
-        Page<DocumentVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<DocumentVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -155,7 +153,7 @@ public class DocumentServiceImpl implements IDocumentService {
     public Boolean insertBatchByBo(List<DocumentBo> boList) {
         List<Document> documents = new ArrayList<>();
 
-        List<Paragraph> paragraphs = new ArrayList<>();
+        List<ParagraphBo> paragraphs = new ArrayList<>();
 
         boList.forEach(bo -> {
             long docId = IdWorker.getId();
@@ -163,18 +161,16 @@ public class DocumentServiceImpl implements IDocumentService {
             document.setId(docId);
             documents.add(document);
             if (CollUtil.isNotEmpty(bo.getParagraphs())){
-                paragraphs.addAll(bo.getParagraphs()
-                        .stream().map(paragraph -> {
-                            Paragraph convert = MapstructUtils.convert(paragraph, Paragraph.class);
-                            convert.setDocumentId(document.getId());
-                            return convert;
-                        })
-                        .collect(Collectors.toList()));
+                bo.getParagraphs().forEach(paragraphBo -> {
+                    paragraphBo.setDocumentId(document.getId());
+                    paragraphBo.setDatasetId(document.getDatasetId());
+                    paragraphs.add(paragraphBo);
+                });
             }
         });
 
         if (CollUtil.isNotEmpty(paragraphs)){
-            paragraphService.insertBatch(paragraphs);
+            paragraphService.insertBatchByBo(paragraphs);
         }
         return baseMapper.insertBatch(documents);
     }
@@ -190,6 +186,9 @@ public class DocumentServiceImpl implements IDocumentService {
     }
 
     private List<Document> getByByDatasetId(Collection<Long> datasetIds) {
+        if (CollUtil.isEmpty(datasetIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectList(new LambdaQueryWrapper<Document>()
                 .in(Document::getDatasetId,datasetIds));
     }

@@ -95,8 +95,9 @@ public class DocumentVo extends BaseEntity implements Serializable {
     @JsonProperty("directly_return_similarity")
     private Double directlyReturnSimilarity;
 
-
+    @JsonProperty("paragraph_count")
     private Integer paragraphCount;
+
 
     private List<ParagraphVo> content;
 

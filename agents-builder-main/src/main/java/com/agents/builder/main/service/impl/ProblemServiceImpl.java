@@ -5,6 +5,10 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
+import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.vo.ProblemParagraphMappingVo;
 import com.agents.builder.main.mapper.ParagraphMapper;
@@ -21,9 +25,7 @@ import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IProblemService;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -41,6 +43,8 @@ public class ProblemServiceImpl implements IProblemService {
     private final IProblemParagraphMappingService paragraphMappingService;
 
     private final ParagraphMapper paragraphMapper;
+
+    private final MQProducer mqProducer;
 
     /**
      * 查询
@@ -118,8 +122,23 @@ public class ProblemServiceImpl implements IProblemService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+
+        // 删除问题向量
+
+        List<EmbedDocument> embedDocumentList = ids.stream().map(id -> {
+            EmbedDocument embedDocument = new EmbedDocument();
+            embedDocument.setEmbedId(id.toString());
+            embedDocument.setOptType(BusinessType.DELETE);
+            return embedDocument;
+        }).collect(Collectors.toList());
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+
+
         // 删除分段关联
         paragraphMappingService.deleteByProblemId(ids);
+
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -137,6 +156,9 @@ public class ProblemServiceImpl implements IProblemService {
 
     @Override
     public List<ProblemVo> getByDatasetId(Collection<Long> datasetIds) {
+        if (CollUtil.isEmpty(datasetIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoList(new LambdaQueryWrapper<Problem>()
                 .in(Problem::getDatasetId,datasetIds));
     }
@@ -146,6 +168,9 @@ public class ProblemServiceImpl implements IProblemService {
         List<Long> paragraphIds = paragraphMappingService.getByProblemId(id)
                 .stream().map(ProblemParagraphMappingVo::getParagraphId)
                 .collect(Collectors.toList());
+        if (CollUtil.isEmpty(paragraphIds)){
+            return Collections.emptyList();
+        }
         return paragraphMapper.selectVoBatchIds(paragraphIds);
     }
 

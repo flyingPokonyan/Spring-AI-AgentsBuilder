@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
 import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
@@ -9,8 +10,8 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.agents.builder.main.domain.vo.ModelVo;
-import com.agents.builder.main.domain.vo.ProblemVo;
+import com.agents.builder.main.domain.vo.*;
+import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -20,14 +21,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.DatasetBo;
-import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.Dataset;
 import com.agents.builder.main.mapper.DatasetMapper;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -52,12 +54,19 @@ public class DatasetServiceImpl implements IDatasetService {
     private final IModelService modelService;
 
     private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
+
+    private final ApplicationMapper applicationMapper;
     /**
      * 查询
      */
     @Override
     public DatasetVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        DatasetVo datasetVo = baseMapper.selectVoById(id);
+        List<Long> appIdList = applicationDatasetMappingService.getByDatasetId(id).stream().map(ApplicationDatasetMappingVo::getApplicationId).collect(Collectors.toList());
+        datasetVo.setApplicationIdList(appIdList);
+        datasetVo.setApplicationMappingCount(appIdList.size());
+        return datasetVo;
+
     }
 
     /**
@@ -66,7 +75,7 @@ public class DatasetServiceImpl implements IDatasetService {
     @Override
     public TableDataInfo<DatasetVo> queryPageList(DatasetBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Dataset> lqw = buildQueryWrapper(bo);
-        Page<DatasetVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<DatasetVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -153,6 +162,18 @@ public class DatasetServiceImpl implements IDatasetService {
 
     @Override
     public List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList) {
+        if (CollUtil.isEmpty(datasetIdList)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoBatchIds(datasetIdList);
+    }
+
+    @Override
+    public List<ApplicationVo> getApplication(Long datasetId) {
+        List<Long> appIds = applicationDatasetMappingService.getByDatasetId(datasetId).stream().map(ApplicationDatasetMappingVo::getApplicationId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(appIds)){
+            return Collections.emptyList();
+        }
+        return applicationMapper.selectVoBatchIds(appIds);
     }
 }

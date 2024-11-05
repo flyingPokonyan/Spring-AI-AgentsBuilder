@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 /**
  * 业务对象 paragraph
  *
@@ -65,6 +67,9 @@ public class ParagraphBo extends BaseEntity {
      */
     @JsonProperty("document")
     private Long documentId;
+
+    @JsonProperty("problem_list")
+    List<ProblemBo> problemList;
 
 
 }

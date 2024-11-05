@@ -99,7 +99,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @JsonProperty("model_params_setting")
-    private String modelParamsSetting;
+    private Application.ModelParamsSetting modelParamsSetting;
 
     /**
      *

@@ -10,12 +10,12 @@ public class EmbedDocument {
     /**
      * 文档片段id
      */
-    private Long id;
+    private Long paragraphId;
 
     /**
      * 向量库文档id
      */
-    private String documentId;
+    private String embedId;
 
     /**
      * 标题
@@ -30,21 +30,16 @@ public class EmbedDocument {
     /**
      * 文档id
      */
-    private Long docId;
+    private Long documentId;
 
     /**
      * 是否启用
      */
-    private Boolean active;
-
+    private Boolean isActive;
 
     private Long datasetId;
-
-    private Boolean insert;
 
     private BusinessType optType;
 
     private Long problemId;
-
-    private String problem;
 }

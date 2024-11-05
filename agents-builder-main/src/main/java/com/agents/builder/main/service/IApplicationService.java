@@ -62,4 +62,6 @@ public interface IApplicationService {
     ApplicationVo getProfile();
 
     Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
+
+    List<ApplicationVo> getVoByIds(List<Long> appIds);
 }

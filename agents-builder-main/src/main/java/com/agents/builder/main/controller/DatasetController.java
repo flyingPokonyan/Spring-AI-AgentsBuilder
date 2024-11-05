@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -40,7 +41,6 @@ public class DatasetController extends BaseController {
     /**
      * 查询列表
      */
-
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<DatasetVo> list(@PathVariable Integer pageNum,
                                          @PathVariable Integer pageSize,
@@ -50,6 +50,16 @@ public class DatasetController extends BaseController {
         return datasetService.queryPageList(bo, pageQuery);
     }
 
+    @GetMapping
+    public R<List<DatasetVo>> getAll(DatasetBo bo) {
+        return R.ok(datasetService.queryList(bo));
+    }
+
+
+    @GetMapping("/{id}/application")
+    public R<List<ApplicationVo>> getApplication(@PathVariable Long id) {
+        return R.ok(datasetService.getApplication(id));
+    }
 
 
     /**

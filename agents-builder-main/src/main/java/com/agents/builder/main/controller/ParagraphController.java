@@ -80,7 +80,9 @@ public class ParagraphController extends BaseController {
                                          @PathVariable Long docId,
                                          @RequestBody ProblemBo bo) {
         bo.setDatasetId(datasetId);
-        return toAjax(paragraphService.addProblem(id,docId,bo));
+        bo.setDocumentId(docId);
+        bo.setParagraphId(id);
+        return toAjax(paragraphService.addProblem(bo));
     }
 
     /**
@@ -105,8 +107,13 @@ public class ParagraphController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
-    public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ParagraphBo bo) {
+    public R<Void> edit(@PathVariable Long id,
+                        @PathVariable Long datasetId,
+                        @PathVariable Long docId,
+                        @Validated(EditGroup.class) @RequestBody ParagraphBo bo) {
         bo.setId(id);
+        bo.setDocumentId(docId);
+        bo.setDatasetId(datasetId);
         return toAjax(paragraphService.updateByBo(bo));
     }
 

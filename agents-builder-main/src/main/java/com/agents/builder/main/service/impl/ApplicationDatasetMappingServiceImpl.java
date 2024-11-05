@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -115,13 +116,25 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
 
     @Override
     public Boolean deleteByAppId(Collection<Long> appIds) {
+        if (CollUtil.isEmpty(appIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .in(ApplicationDatasetMapping::getApplicationId, appIds)) > 0;
     }
 
     @Override
     public Boolean deleteByDatasetId(Collection<Long> datasetIds) {
+        if (CollUtil.isEmpty(datasetIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .in(ApplicationDatasetMapping::getDatasetId, datasetIds)) > 0;
+    }
+
+    @Override
+    public List<ApplicationDatasetMappingVo> getByDatasetId(Long datasetId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ApplicationDatasetMapping>()
+                .eq(ApplicationDatasetMapping::getDatasetId,datasetId));
     }
 }

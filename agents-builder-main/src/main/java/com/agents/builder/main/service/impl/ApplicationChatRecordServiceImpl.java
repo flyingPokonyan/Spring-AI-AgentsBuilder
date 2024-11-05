@@ -17,6 +17,7 @@ import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -130,6 +131,9 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
     }
 
     private List<ApplicationChatRecord> getByChatId(Collection<Long> chatIds) {
+        if (CollUtil.isEmpty(chatIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectList(new LambdaQueryWrapper<ApplicationChatRecord>()
                 .in(ApplicationChatRecord::getChatId, chatIds));
     }

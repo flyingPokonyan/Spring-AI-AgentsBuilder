@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.ai.strategy.ChatModelBuilder;
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
-import com.agents.builder.common.ai.strategy.context.ChatClientBuilderContext;
+import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
 import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
 import com.agents.builder.common.ai.vector.VectorStoreBuilder;
 import com.agents.builder.common.core.exception.StreamException;
@@ -46,7 +46,7 @@ import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.*;
 public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
     @Autowired
-    protected ChatClientBuilderContext chatClientBuilderContext;
+    protected ChatModelBuilderContext chatModelBuilderContext;
 
     @Autowired
     protected EmbeddingModelBuilderContext embeddingModelBuilderContext;
@@ -150,7 +150,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     }
 
     protected ChatModel buildChatModel(ModelVo modelVo){
-        ChatModelBuilder builder = chatClientBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
+        ChatModelBuilder builder = chatModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
         if (builder==null){
             throw new StreamException("未找到匹配的模型构建器");
         }

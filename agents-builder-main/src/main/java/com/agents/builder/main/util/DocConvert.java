@@ -1,9 +1,11 @@
 package com.agents.builder.main.util;
 
-import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.main.constants.DocMetaData;
 import com.agents.builder.main.domain.EmbedDocument;
+import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.bo.ProblemBo;
 import org.springframework.ai.document.Document;
 
 import java.nio.charset.StandardCharsets;
@@ -15,53 +17,22 @@ import static org.springframework.ai.reader.TextReader.CHARSET_METADATA;
 
 public class DocConvert {
 
+    public static List<Document> convertDocuments(List<EmbedDocument> paragraphList) {
+        return paragraphList.stream().map(bizDocument -> {
 
-    public static List<Document> convertDocuments(List<EmbedDocument> bizDocuments) {
-
-        List<Document> documents = new ArrayList<>();
-
-        Assert.notEmpty(bizDocuments,  "文档段不能为空");
-
-        List<EmbedDocument> paragraphList = bizDocuments.stream().filter(item -> item.getProblemId() == null).collect(Collectors.toList());
-
-        List<EmbedDocument> problemList = bizDocuments.stream().filter(item -> item.getProblemId() != null).collect(Collectors.toList());
-
-        if (CollUtil.isNotEmpty(paragraphList)){
-            documents.addAll(convertParagraphDocuments(paragraphList));
-        }
-
-        if (CollUtil.isNotEmpty(problemList)){
-            documents.addAll(convertProblemDocuments(problemList));
-        }
-        return documents;
-    }
-
-    private static Collection<? extends Document> convertProblemDocuments(List<EmbedDocument> problemList) {
-        return problemList.stream().map(bizDocument -> {
-
-            Assert.notNull(bizDocument.getDocumentId(),  "文档id不能为空");
+            Assert.notNull(bizDocument.getParagraphId(),  "文档id不能为空");
 
             Map<String, Object> metaData = buildMetaData(bizDocument);
 
             metaData.put(DocMetaData.METADATA_PROBLEM_ID, bizDocument.getProblemId());
 
-            return new Document(bizDocument.getDocumentId(), Optional.ofNullable(bizDocument.getProblem()).orElse(bizDocument.getTitle()), metaData);
-
-        }).collect(Collectors.toList());
-    }
-
-    private static Collection<? extends Document> convertParagraphDocuments(List<EmbedDocument> paragraphList) {
-        return paragraphList.stream().map(bizDocument -> {
-
-            Assert.notNull(bizDocument.getId(),  "文档id不能为空");
-
-            Map<String, Object> metaData = buildMetaData(bizDocument);
-
             String content = bizDocument.getContent();
 
-            return new Document(bizDocument.getId().toString(), content, metaData);
+            return new Document(bizDocument.getEmbedId(), Optional.ofNullable(content).orElse(bizDocument.getTitle()), metaData);
         }).collect(Collectors.toList());
     }
+
+
 
     private static Map<String, Object> buildMetaData(EmbedDocument bizDocument) {
 
@@ -69,17 +40,17 @@ public class DocConvert {
 
         customMetadata.put(METADATA_TITLE, bizDocument.getTitle());
 
-        if (bizDocument.getDocId()!=null) {
-            customMetadata.put(METADATA_PARENT_DOC_ID, bizDocument.getDocId().toString());
+        if (bizDocument.getDocumentId()!=null) {
+            customMetadata.put(METADATA_PARENT_DOC_ID, bizDocument.getDocumentId().toString());
         }
 
-        customMetadata.put(METADATA_PARAGRAPH_ID, bizDocument.getId().toString());
+        customMetadata.put(METADATA_PARAGRAPH_ID, bizDocument.getParagraphId().toString());
 
         customMetadata.put(METADATA_DATASET_ID, bizDocument.getDatasetId().toString());
 
         customMetadata.put(METADATA_DOC_NAME, bizDocument.getTitle());
 
-        customMetadata.put(METADATA_ACTIVE, Optional.ofNullable(bizDocument.getActive()).orElse(true));
+        customMetadata.put(METADATA_ACTIVE, Optional.ofNullable(bizDocument.getIsActive()).orElse(true));
 
         return customMetadata;
     }
@@ -92,5 +63,26 @@ public class DocConvert {
         customMetadata.put(METADATA_TIME, new Date());
 
         return customMetadata;
+    }
+
+    public static List<EmbedDocument> paragraph2EmbedDoc(List<Paragraph> paragraphList) {
+        return paragraphList.stream().map(paragraph -> {
+            EmbedDocument embedDocument = BeanUtil.toBean(paragraph, EmbedDocument.class);
+            embedDocument.setParagraphId(paragraph.getId());
+            embedDocument.setEmbedId(paragraph.getId().toString());
+            return embedDocument;
+        }).collect(Collectors.toList());
+    }
+
+
+    public static List<EmbedDocument> problem2EmbedDoc(List<ProblemBo> problemList) {
+        return problemList.stream().map(problem->{
+            EmbedDocument embedDocument = BeanUtil.toBean(problem, EmbedDocument.class);
+            embedDocument.setEmbedId(problem.getId().toString());
+            embedDocument.setTitle(problem.getContent());
+            embedDocument.setIsActive(true);
+            embedDocument.setProblemId(problem.getId());
+            return embedDocument;
+        }).collect(Collectors.toList());
     }
 }

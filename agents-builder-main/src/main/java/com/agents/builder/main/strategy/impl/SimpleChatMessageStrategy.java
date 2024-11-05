@@ -12,6 +12,7 @@ import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -24,8 +25,6 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessage chatMessage) {
         ApplicationVo app = chatMessage.getApp();
-
-
 
         if (app.getModelId()==null){
             return Flux.just(ChatMessageVo.builder()
@@ -47,7 +46,8 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
 
         ChatModel chatModel = buildChatModel(modelVo);
 
-        this.chatClient = ChatClient.builder(chatModel).build();
+        this.chatClient = ChatClient.builder(chatModel)
+                .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
 
 
         if (app.getProblemOptimization()){

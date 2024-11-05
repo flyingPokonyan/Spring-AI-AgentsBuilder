@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.ai.chat.prompt.ChatOptions;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 对象 application
@@ -91,7 +93,9 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private String modelParamsSetting;
+    @TableField(value = "model_params_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private ModelParamsSetting modelParamsSetting;
 
     /**
      *
@@ -164,12 +168,66 @@ public class Application extends BaseEntity {
     }
 
     @Data
-    public static class modelParamsSetting{
+    public static class ModelParamsSetting {
 
         @JsonProperty("max_tokens")
         private Integer maxTokens;
 
-        private Integer temperature;
+        private Double temperature;
+
+        @JsonProperty("top_k")
+        private Integer topK;
+
+        @JsonProperty("top_p")
+        private Double topP;
+        public ChatOptions getChatOptions() {
+            return new ChatOptions() {
+                @Override
+                public String getModel() {
+                    return null;
+                }
+
+                @Override
+                public Double getFrequencyPenalty() {
+                    return null;
+                }
+
+                @Override
+                public Integer getMaxTokens() {
+                    return maxTokens;
+                }
+
+                @Override
+                public Double getPresencePenalty() {
+                    return null;
+                }
+
+                @Override
+                public List<String> getStopSequences() {
+                    return null;
+                }
+
+                @Override
+                public Double getTemperature() {
+                    return temperature;
+                }
+
+                @Override
+                public Integer getTopK() {
+                    return topK;
+                }
+
+                @Override
+                public Double getTopP() {
+                    return topP;
+                }
+
+                @Override
+                public ChatOptions copy() {
+                    return null;
+                }
+            };
+        }
     }
 
 }

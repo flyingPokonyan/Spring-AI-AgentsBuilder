@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -106,7 +107,6 @@ public class ApplicationServiceImpl implements IApplicationService {
         lqw.eq(StringUtils.isNotBlank(bo.getIcon()), Application::getIcon, bo.getIcon());
         lqw.eq(StringUtils.isNotBlank(bo.getType()), Application::getType, bo.getType());
         lqw.eq(StringUtils.isNotBlank(bo.getWorkFlow()), Application::getWorkFlow, bo.getWorkFlow());
-        lqw.eq(StringUtils.isNotBlank(bo.getModelParamsSetting()), Application::getModelParamsSetting, bo.getModelParamsSetting());
         lqw.eq(bo.getSttModelId() != null, Application::getSttModelId, bo.getSttModelId());
         lqw.eq(bo.getSttModelEnable() != null, Application::getSttModelEnable, bo.getSttModelEnable());
         lqw.eq(bo.getTtsModelId() != null, Application::getTtsModelId, bo.getTtsModelId());
@@ -250,6 +250,14 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .reChat(dto.getReChat())
                 .recordId(IdWorker.getId())
                 .build());
+    }
+
+    @Override
+    public List<ApplicationVo> getVoByIds(List<Long> appIds) {
+        if (CollUtil.isEmpty(appIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectVoBatchIds(appIds);
     }
 
     private ApplicationVo getByChatId(Long chatId) {

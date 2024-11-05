@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
@@ -126,6 +127,9 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
 
     @Override
     public Boolean deleteByAppId(Collection<Long> appIds) {
+        if (CollUtil.isEmpty(appIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationAccessToken>()
                 .in(ApplicationAccessToken::getApplicationId,appIds)) > 0;
     }

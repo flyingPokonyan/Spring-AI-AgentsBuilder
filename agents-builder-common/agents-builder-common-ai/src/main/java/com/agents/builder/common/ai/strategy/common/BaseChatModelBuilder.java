@@ -14,12 +14,12 @@ public abstract class BaseChatModelBuilder implements ChatModelBuilder {
 
 
     public ChatModel build(String apiKey, String baseUrl,String modelName) {
-        ChatModel chatModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey);
+        ChatModel chatModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey + modelName);
         if (chatModel != null) {
             return chatModel;
         }
         ChatModel newChatModel = getChatModel(apiKey, baseUrl, modelName);
-        CHAT_MODEL_CACHE.put(baseUrl + apiKey, newChatModel);
+        CHAT_MODEL_CACHE.put(baseUrl + apiKey + modelName, newChatModel);
         return newChatModel;
     }
 

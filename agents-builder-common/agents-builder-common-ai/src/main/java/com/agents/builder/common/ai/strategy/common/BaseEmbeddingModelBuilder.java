@@ -12,12 +12,12 @@ public abstract class BaseEmbeddingModelBuilder implements EmbeddingModelBuilder
 
 
     public EmbeddingModel build(String apiKey, String baseUrl,String modelName) {
-        EmbeddingModel embeddingModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey);
+        EmbeddingModel embeddingModel = CHAT_MODEL_CACHE.get(baseUrl + apiKey + modelName);
         if (embeddingModel != null) {
             return embeddingModel;
         }
         EmbeddingModel newModel = getEmbeddingModel(apiKey, baseUrl,modelName);
-        CHAT_MODEL_CACHE.put(baseUrl + apiKey, newModel);
+        CHAT_MODEL_CACHE.put(baseUrl + apiKey + modelName, newModel);
         return newModel;
     }
 

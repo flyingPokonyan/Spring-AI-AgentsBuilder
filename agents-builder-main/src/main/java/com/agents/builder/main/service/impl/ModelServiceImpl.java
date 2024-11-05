@@ -1,7 +1,13 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.agents.builder.common.ai.enums.ModelType;
+import com.agents.builder.common.ai.strategy.ChatModelBuilder;
+import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
+import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
+import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
 import com.agents.builder.common.core.enums.StrStatus;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -11,6 +17,9 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.vo.ModelVo;
@@ -30,9 +39,14 @@ import java.util.Collection;
  */
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class ModelServiceImpl implements IModelService {
 
     private final ModelMapper baseMapper;
+
+    private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
+
+    private final ChatModelBuilderContext chatModelBuilderContext;
 
     /**
      * 查询
@@ -102,7 +116,26 @@ public class ModelServiceImpl implements IModelService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(Model entity){
-        //TODO 做一些数据校验,如唯一约束
+        if (ModelType.EMBEDDING.getKey().equals(entity.getModelType())){
+            EmbeddingModelBuilder service = embeddingModelBuilderContext.getService(entity.getProvider(), () -> new ServiceException("未找到对应的模型构建器"));
+            EmbeddingModel embeddingModel = service.build(entity.getCredential().getApiKey(), entity.getCredential().getApiBase(), entity.getModelName());
+            try {
+                embeddingModel.embed("hello");
+            } catch (Exception e) {
+                log.error("模型可用性校验失败",e);
+                throw new ServiceException("模型可用性校验失败: "+e.getMessage());
+            }
+        }
+
+        ChatModelBuilder service = chatModelBuilderContext.getService(entity.getProvider(), () -> new ServiceException("未找到对应的模型构建器"));
+        ChatModel chatModel = service.build(entity.getCredential().getApiKey(), entity.getCredential().getApiBase(), entity.getModelName());
+        try {
+            chatModel.call("hello");
+        } catch (Exception e) {
+            log.error("模型可用性校验失败",e);
+            throw new ServiceException("模型可用性校验失败: "+e.getMessage());
+        }
+
     }
 
     /**

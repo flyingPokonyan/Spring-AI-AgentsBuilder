@@ -52,11 +52,13 @@ public interface IParagraphService {
 
     List<ProblemVo> getProblem(Long id);
 
-    Boolean addProblem(Long id,Long docId, ProblemBo bo);
+    Boolean addProblem(ProblemBo bo);
 
     Boolean insertBatch(List<Paragraph> paragraphs);
 
     Boolean deleteByDocId(Collection<Long> docIds);
 
     List<ParagraphVo> selectVoBatchIds(Collection<Long> ids);
+
+    Boolean insertBatchByBo(List<ParagraphBo> paragraphBos);
 }

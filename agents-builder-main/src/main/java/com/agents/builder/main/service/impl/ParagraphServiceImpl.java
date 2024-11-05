@@ -5,8 +5,13 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
+import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.Problem;
+import com.agents.builder.main.domain.ProblemParagraphMapping;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.bo.ProblemParagraphMappingBo;
@@ -17,16 +22,16 @@ import com.agents.builder.main.mapper.ParagraphMapper;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
+import com.agents.builder.main.util.DocConvert;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +49,8 @@ public class ParagraphServiceImpl implements IParagraphService {
     private final IProblemParagraphMappingService problemParagraphMappingService;
 
     private final ProblemMapper problemMapper;
+
+    private final MQProducer mqProducer;
     /**
      * 查询
      */
@@ -90,10 +97,40 @@ public class ParagraphServiceImpl implements IParagraphService {
      */
     @Override
     public Boolean insertByBo(ParagraphBo bo) {
+        bo.setId(IdWorker.getId());
         Paragraph add = MapstructUtils.convert(bo, Paragraph.class);
         validEntityBeforeSave(add);
 
         add.setIsActive(true);
+
+        List<EmbedDocument> embedDocumentList =  DocConvert.paragraph2EmbedDoc(List.of(add));
+
+        List<Problem> problemList = new ArrayList<>();
+        List<ProblemParagraphMapping> mappingList = new ArrayList<>();
+
+        if (CollUtil.isNotEmpty(bo.getProblemList())){
+            bo.getProblemList().forEach(problemBo -> {
+                problemBo.setDatasetId(add.getDatasetId());
+                problemBo.setDocumentId(add.getDocumentId());
+                problemBo.setParagraphId(add.getId());
+            });
+
+            embedDocumentList.addAll(DocConvert.problem2EmbedDoc(bo.getProblemList()));
+
+            buildProblemAndMappings(problemList, mappingList, bo.getProblemList());
+        }
+
+        // 向量化
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+
+        // 向量化
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+
+
+        if (CollUtil.isNotEmpty(bo.getProblemList())){
+            problemMapper.insertBatch(problemList);
+            problemParagraphMappingService.insertBatch(mappingList);
+        }
 
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -102,6 +139,64 @@ public class ParagraphServiceImpl implements IParagraphService {
         return flag;
     }
 
+    @Override
+    @Transactional
+    public Boolean insertBatchByBo(List<ParagraphBo> paragraphBos) {
+        List<Paragraph> paragraphList = new ArrayList<>();
+
+        List<Problem> problemList = new ArrayList<>();
+
+        List<ProblemBo> problemBoList = new ArrayList<>();
+
+        List<ProblemParagraphMapping> mappingList = new ArrayList<>();
+        paragraphBos.forEach(bo->{
+            bo.setId(IdWorker.getId());
+            Paragraph paragraph = MapstructUtils.convert(bo, Paragraph.class);
+            paragraphList.add(paragraph);
+
+            if (CollUtil.isNotEmpty(bo.getProblemList())){
+                bo.getProblemList().forEach(problemBo -> {
+                    problemBo.setDatasetId(paragraph.getDatasetId());
+                    problemBo.setDocumentId(paragraph.getDocumentId());
+                    problemBo.setParagraphId(paragraph.getId());
+                });
+
+                problemBoList.addAll(bo.getProblemList());
+                buildProblemAndMappings(problemList, mappingList, bo.getProblemList());
+            }
+        });
+
+        List<EmbedDocument> embedDocumentList =  DocConvert.paragraph2EmbedDoc(paragraphList);
+
+        embedDocumentList.addAll(DocConvert.problem2EmbedDoc(problemBoList));
+
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+
+        // 向量化
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+
+        problemMapper.insertBatch(problemList);
+
+        problemParagraphMappingService.insertBatch(mappingList);
+
+        return baseMapper.insertBatch(paragraphList);
+
+    }
+
+    private void buildProblemAndMappings(List<Problem> problemList, List<ProblemParagraphMapping> mappingList, List<ProblemBo> problemBoList) {
+        problemBoList.forEach(problemBo->{
+            problemList.add(MapstructUtils.convert(problemBo, Problem.class));
+
+            ProblemParagraphMapping mapping = new ProblemParagraphMapping();
+            mapping.setParagraphId(problemBo.getParagraphId());
+            mapping.setDatasetId(problemBo.getDatasetId());
+            mapping.setDocumentId(problemBo.getDocumentId());
+            mapping.setProblemId(problemBo.getId());
+            mappingList.add(mapping);
+        });
+    }
+
+
     /**
      * 修改
      */
@@ -109,6 +204,19 @@ public class ParagraphServiceImpl implements IParagraphService {
     public Boolean updateByBo(ParagraphBo bo) {
         Paragraph update = MapstructUtils.convert(bo, Paragraph.class);
         validEntityBeforeSave(update);
+
+        Paragraph paragraph = baseMapper.selectById(update.getId());
+
+        if ((paragraph.getContent()!=null&&!paragraph.getContent().equals(update.getContent()))
+                || bo.getIsActive()!=null){
+            paragraph.setContent(bo.getContent());
+            paragraph.setIsActive(bo.getIsActive());
+
+            List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(List.of(paragraph));
+            embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.UPDATE));
+            mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+        }
+
         return baseMapper.updateById(update) > 0;
     }
 
@@ -128,16 +236,32 @@ public class ParagraphServiceImpl implements IParagraphService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+
+        // 删除段落向量与问题向量
+
+        List<Long> problemIds = problemParagraphMappingService.getByParagraphId(ids).stream().map(ProblemParagraphMappingVo::getProblemId).collect(Collectors.toList());
+
+        ids.addAll(problemIds);
+
+        List<EmbedDocument> embedDocumentList = ids.stream().map(id -> {
+            EmbedDocument embedDocument = new EmbedDocument();
+            embedDocument.setEmbedId(id.toString());
+            embedDocument.setOptType(BusinessType.DELETE);
+            return embedDocument;
+        }).collect(Collectors.toList());
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+
+
         // 删除问题关联
         problemParagraphMappingService.deleteByParagraphId(ids);
 
-        // todo 删除向量
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
     @Override
     public List<ProblemVo> getProblem(Long id) {
-        List<Long> problemIds = problemParagraphMappingService.getByParagraphId(id)
+        List<Long> problemIds = problemParagraphMappingService.getByParagraphId(List.of(id))
                 .stream().map(ProblemParagraphMappingVo::getProblemId)
                 .collect(Collectors.toList());
         return problemMapper.selectVoBatchIds(problemIds);
@@ -145,13 +269,19 @@ public class ParagraphServiceImpl implements IParagraphService {
 
     @Override
     @Transactional
-    public Boolean addProblem(Long id, Long docId,ProblemBo bo) {
+    public Boolean addProblem(ProblemBo bo) {
         ProblemParagraphMappingBo problemParagraphMappingBo = new ProblemParagraphMappingBo();
-        problemParagraphMappingBo.setParagraphId(id);
+        problemParagraphMappingBo.setParagraphId(bo.getParagraphId());
         problemParagraphMappingBo.setProblemId(bo.getId());
         problemParagraphMappingBo.setDatasetId(bo.getDatasetId());
-        problemParagraphMappingBo.setDocumentId(docId);
+        problemParagraphMappingBo.setDocumentId(bo.getDocumentId());
         problemParagraphMappingService.insertByBo(problemParagraphMappingBo);
+
+        List<EmbedDocument> embedDocumentList = DocConvert.problem2EmbedDoc(List.of(bo));
+
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
 
         return problemMapper.insert(MapstructUtils.convert(bo, Problem.class)) > 0;
     }
@@ -175,6 +305,8 @@ public class ParagraphServiceImpl implements IParagraphService {
     public List<ParagraphVo> selectVoBatchIds(Collection<Long> ids) {
         return baseMapper.selectVoBatchIds(ids);
     }
+
+
 
     private List<Paragraph> getByDocIds(Collection<Long> docIds) {
         return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()

@@ -2,7 +2,6 @@ package com.agents.builder.main.consumer;
 
 
 import cn.hutool.core.collection.CollUtil;
-import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
 import com.agents.builder.common.ai.vector.VectorStoreBuilder;
 import com.agents.builder.common.core.enums.EnableStatus;
 import com.agents.builder.common.core.exception.ServiceException;
@@ -71,7 +70,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     private void updateDocStatus(List<EmbedDocument> bizDocuments,Integer status) {
         List<com.agents.builder.main.domain.Document> docList = bizDocuments.stream().map(item -> {
             com.agents.builder.main.domain.Document doc = new com.agents.builder.main.domain.Document();
-            doc.setId(item.getDocId());
+            doc.setId(item.getDocumentId());
             doc.setStatus(status);
             return doc;
         }).collect(Collectors.toList());
@@ -79,7 +78,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     }
 
     private void consume(List<EmbedDocument> bizDocuments) {
-        log.info("监听到文档向量化消息: COUNT:{} DETAILS: {} =================》", bizDocuments.size(), bizDocuments.stream().map(EmbedDocument::getDocumentId).collect(Collectors.toList()));
+        log.info("监听到文档向量化消息: COUNT:{} DETAILS: {} =================》", bizDocuments.size(), bizDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
         BusinessType optType = bizDocuments.get(0).getOptType();
         Long datasetId = bizDocuments.get(0).getDatasetId();
         DatasetVo datasetVo = datasetMapper.selectVoById(datasetId);
@@ -95,13 +94,13 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
                 break;
             case UPDATE:
                 log.info("更新文档");
-                List<String> documentIds = bizDocuments.stream().map(item->item.getDocumentId()).collect(Collectors.toList());
+                List<String> documentIds = bizDocuments.stream().map(item->item.getEmbedId()).collect(Collectors.toList());
                 vectorStore.delete(documentIds).orElseThrow(()->new ServiceException("向量库文档删除失败"));
                 vectorStore.add(documents);
                 break;
             case DELETE:
                 log.info("删除文档");
-                List<String> documentIds1 = bizDocuments.stream().map(item->item.getDocumentId()).collect(Collectors.toList());
+                List<String> documentIds1 = bizDocuments.stream().map(item->item.getEmbedId()).collect(Collectors.toList());
                 vectorStore.delete(documentIds1).orElseThrow(()->new ServiceException("向量库文档删除失败"));
                 break;
             default:

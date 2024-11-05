@@ -47,7 +47,7 @@ public interface IProblemParagraphMappingService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    List<ProblemParagraphMappingVo> getByParagraphId(Long paragraphId);
+    List<ProblemParagraphMappingVo> getByParagraphId(Collection<Long> paragraphId);
 
     List<ProblemParagraphMappingVo> getByProblemId(Long problemId);
 
@@ -58,4 +58,6 @@ public interface IProblemParagraphMappingService {
     Boolean deleteByParagraphId(Collection<Long> paragraphIds);
 
     Boolean deleteByProblemId(Collection<Long> problemIds);
+
+    Boolean insertBatch(List<ProblemParagraphMapping> mappingList);
 }

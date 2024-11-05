@@ -46,5 +46,9 @@ public class ProblemBo extends BaseEntity {
 
 
 
+    private Long documentId;
+
+
+    private Long paragraphId;
 
 }

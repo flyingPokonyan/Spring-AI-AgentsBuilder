@@ -1,9 +1,18 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
+import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.EmbedDocument;
+import com.agents.builder.main.domain.Problem;
+import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.mapper.ProblemMapper;
+import com.agents.builder.main.util.DocConvert;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -18,6 +27,7 @@ import com.agents.builder.main.service.IProblemParagraphMappingService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.UUID;
 
 /**
  * Service业务层处理
@@ -30,6 +40,10 @@ import java.util.Collection;
 public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMappingService {
 
     private final ProblemParagraphMappingMapper baseMapper;
+
+    private final MQProducer mqProducer;
+
+    private final ProblemMapper problemMapper;
 
     /**
      * 查询
@@ -111,9 +125,9 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
     }
 
     @Override
-    public List<ProblemParagraphMappingVo> getByParagraphId(Long paragraphId) {
+    public List<ProblemParagraphMappingVo> getByParagraphId(Collection<Long> paragraphId) {
         return baseMapper.selectVoList(new LambdaQueryWrapper<ProblemParagraphMapping>()
-                .eq(ProblemParagraphMapping::getParagraphId, paragraphId));
+                .in(ProblemParagraphMapping::getParagraphId, paragraphId));
     }
 
     @Override
@@ -124,9 +138,28 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
 
     @Override
     public Boolean unAssociation(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo) {
+
+        Problem problem = problemMapper.selectById(problemId);
+
+        if (problem == null) return true;
+
+        deleteProblemVector(problem, paragraphId, BusinessType.DELETE);
+
         return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .eq(ProblemParagraphMapping::getProblemId, problemId)
                 .eq(ProblemParagraphMapping::getParagraphId, paragraphId)) > 0;
+    }
+
+    private void deleteProblemVector(Problem problem, Long paragraphId, BusinessType delete) {
+        ProblemBo problemBo = BeanUtil.toBean(problem, ProblemBo.class);
+
+        problemBo.setParagraphId(paragraphId);
+
+        List<EmbedDocument> embedDocumentList = DocConvert.problem2EmbedDoc(List.of(problemBo));
+
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(delete));
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
     }
 
     @Override
@@ -136,6 +169,12 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
         paragraphMapping.setProblemId(problemId);
         paragraphMapping.setDatasetId(bo.getDatasetId());
         paragraphMapping.setDocumentId(bo.getDocumentId());
+
+        Problem problem = problemMapper.selectById(problemId);
+
+        if (problem == null) return true;
+
+        deleteProblemVector(problem, paragraphId, BusinessType.INSERT);
         return baseMapper.insert(paragraphMapping) > 0;
     }
 
@@ -149,5 +188,10 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
     public Boolean deleteByProblemId(Collection<Long> problemIds) {
         return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .in(ProblemParagraphMapping::getProblemId, problemIds)) > 0;
+    }
+
+    @Override
+    public Boolean insertBatch(List<ProblemParagraphMapping> mappingList) {
+        return baseMapper.insertBatch(mappingList);
     }
 }

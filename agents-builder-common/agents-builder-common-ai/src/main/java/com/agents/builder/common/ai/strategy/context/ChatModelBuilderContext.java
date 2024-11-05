@@ -10,9 +10,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 @Component
-public class ChatClientBuilderContext extends StrategyServiceContext<ChatModelBuilder> {
+public class ChatModelBuilderContext extends StrategyServiceContext<ChatModelBuilder> {
     @Autowired
-    public ChatClientBuilderContext(List<ChatModelBuilder> chatModelBuilders) {
+    public ChatModelBuilderContext(List<ChatModelBuilder> chatModelBuilders) {
         super(chatModelBuilders);
     }
 

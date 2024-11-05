@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import org.springframework.ai.chat.prompt.ChatOptions;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 对象 application
@@ -91,7 +93,9 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private String modelParamsSetting;
+    @TableField(value = "model_params_setting",
+            typeHandler = FastjsonTypeHandler.class)
+    private modelParamsSetting modelParamsSetting;
 
     /**
      *
@@ -169,7 +173,61 @@ public class Application extends BaseEntity {
         @JsonProperty("max_tokens")
         private Integer maxTokens;
 
-        private Integer temperature;
+        private Float temperature;
+
+        @JsonProperty("top_k")
+        private Integer topK;
+
+        @JsonProperty("top_p")
+        private Float topP;
+        public ChatOptions getChatOptions() {
+            return new ChatOptions() {
+                @Override
+                public String getModel() {
+                    return null;
+                }
+
+                @Override
+                public Float getFrequencyPenalty() {
+                    return null;
+                }
+
+                @Override
+                public Integer getMaxTokens() {
+                    return maxTokens;
+                }
+
+                @Override
+                public Float getPresencePenalty() {
+                    return null;
+                }
+
+                @Override
+                public List<String> getStopSequences() {
+                    return null;
+                }
+
+                @Override
+                public Float getTemperature() {
+                    return temperature;
+                }
+
+                @Override
+                public Integer getTopK() {
+                    return topK;
+                }
+
+                @Override
+                public Float getTopP() {
+                    return topP;
+                }
+
+                @Override
+                public ChatOptions copy() {
+                    return null;
+                }
+            };
+        }
     }
 
 }

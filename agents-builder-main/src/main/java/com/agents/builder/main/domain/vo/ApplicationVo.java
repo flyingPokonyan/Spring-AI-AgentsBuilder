@@ -114,7 +114,7 @@ public class ApplicationVo extends BaseEntity implements Serializable {
      */
     @ExcelProperty(value = "")
     @JsonProperty("model_params_setting")
-    private String modelParamsSetting;
+    private Application.modelParamsSetting modelParamsSetting;
 
     /**
      *

@@ -95,7 +95,7 @@ public class Application extends BaseEntity {
      */
     @TableField(value = "model_params_setting",
             typeHandler = FastjsonTypeHandler.class)
-    private modelParamsSetting modelParamsSetting;
+    private ModelParamsSetting modelParamsSetting;
 
     /**
      *
@@ -168,7 +168,7 @@ public class Application extends BaseEntity {
     }
 
     @Data
-    public static class modelParamsSetting{
+    public static class ModelParamsSetting {
 
         @JsonProperty("max_tokens")
         private Integer maxTokens;

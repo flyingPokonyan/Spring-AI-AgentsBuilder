@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -249,6 +250,14 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .reChat(dto.getReChat())
                 .recordId(IdWorker.getId())
                 .build());
+    }
+
+    @Override
+    public List<ApplicationVo> getVoByIds(List<Long> appIds) {
+        if (CollUtil.isEmpty(appIds)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectVoBatchIds(appIds);
     }
 
     private ApplicationVo getByChatId(Long chatId) {

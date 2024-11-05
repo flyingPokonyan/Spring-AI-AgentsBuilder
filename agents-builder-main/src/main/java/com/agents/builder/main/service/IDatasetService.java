@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Dataset;
+import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -51,4 +52,6 @@ public interface IDatasetService {
     List<ProblemVo> getProblem(Long id);
 
     List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList);
+
+    List<ApplicationVo> getApplication(Long datasetId);
 }

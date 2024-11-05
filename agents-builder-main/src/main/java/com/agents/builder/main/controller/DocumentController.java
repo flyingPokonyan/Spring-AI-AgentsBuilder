@@ -52,6 +52,13 @@ public class DocumentController extends BaseController {
         return documentService.queryPageList(bo, pageQuery);
     }
 
+
+    @GetMapping
+    public R<List<DocumentVo>> getAll(@PathVariable Long datasetId, DocumentBo bo) {
+        bo.setDatasetId(datasetId);
+        return R.ok(documentService.queryList(bo));
+    }
+
     @PostMapping("/split")
     public R<List<DocumentVo>> split(SplitDto dto) {
         return R.ok(documentService.split(dto));

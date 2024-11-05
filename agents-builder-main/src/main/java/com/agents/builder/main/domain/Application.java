@@ -173,13 +173,13 @@ public class Application extends BaseEntity {
         @JsonProperty("max_tokens")
         private Integer maxTokens;
 
-        private Float temperature;
+        private Double temperature;
 
         @JsonProperty("top_k")
         private Integer topK;
 
         @JsonProperty("top_p")
-        private Float topP;
+        private Double topP;
         public ChatOptions getChatOptions() {
             return new ChatOptions() {
                 @Override
@@ -188,7 +188,7 @@ public class Application extends BaseEntity {
                 }
 
                 @Override
-                public Float getFrequencyPenalty() {
+                public Double getFrequencyPenalty() {
                     return null;
                 }
 
@@ -198,7 +198,7 @@ public class Application extends BaseEntity {
                 }
 
                 @Override
-                public Float getPresencePenalty() {
+                public Double getPresencePenalty() {
                     return null;
                 }
 
@@ -208,7 +208,7 @@ public class Application extends BaseEntity {
                 }
 
                 @Override
-                public Float getTemperature() {
+                public Double getTemperature() {
                     return temperature;
                 }
 
@@ -218,7 +218,7 @@ public class Application extends BaseEntity {
                 }
 
                 @Override
-                public Float getTopP() {
+                public Double getTopP() {
                     return topP;
                 }
 

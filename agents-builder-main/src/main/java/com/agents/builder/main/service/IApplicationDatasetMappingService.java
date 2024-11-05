@@ -52,4 +52,6 @@ public interface IApplicationDatasetMappingService {
     Boolean deleteByAppId(Collection<Long> appIds);
 
     Boolean deleteByDatasetId(Collection<Long> datasetIds);
+
+    List<ApplicationDatasetMappingVo> getByDatasetId(Long datasetId);
 }

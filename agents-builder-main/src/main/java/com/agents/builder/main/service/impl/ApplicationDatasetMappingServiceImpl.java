@@ -124,4 +124,10 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .in(ApplicationDatasetMapping::getDatasetId, datasetIds)) > 0;
     }
+
+    @Override
+    public List<ApplicationDatasetMappingVo> getByDatasetId(Long datasetId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ApplicationDatasetMapping>()
+                .eq(ApplicationDatasetMapping::getDatasetId,datasetId));
+    }
 }

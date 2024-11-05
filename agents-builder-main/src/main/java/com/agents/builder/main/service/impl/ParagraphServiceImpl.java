@@ -59,6 +59,7 @@ public class ParagraphServiceImpl implements IParagraphService {
     public TableDataInfo<ParagraphVo> queryPageList(ParagraphBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Paragraph> lqw = buildQueryWrapper(bo);
         Page<ParagraphVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        result.getRecords().forEach(item->item.setCharLength(item.getContent().length()));
         return TableDataInfo.build(result);
     }
 
@@ -91,6 +92,9 @@ public class ParagraphServiceImpl implements IParagraphService {
     public Boolean insertByBo(ParagraphBo bo) {
         Paragraph add = MapstructUtils.convert(bo, Paragraph.class);
         validEntityBeforeSave(add);
+
+        add.setIsActive(true);
+
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());

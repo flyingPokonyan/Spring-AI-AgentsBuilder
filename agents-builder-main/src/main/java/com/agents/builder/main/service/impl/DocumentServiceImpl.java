@@ -63,7 +63,7 @@ public class DocumentServiceImpl implements IDocumentService {
     @Override
     public TableDataInfo<DocumentVo> queryPageList(DocumentBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Document> lqw = buildQueryWrapper(bo);
-        Page<DocumentVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<DocumentVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

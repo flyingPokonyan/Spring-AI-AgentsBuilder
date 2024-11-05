@@ -9,6 +9,7 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ApplicationDatasetMappingVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.service.*;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -57,7 +59,12 @@ public class DatasetServiceImpl implements IDatasetService {
      */
     @Override
     public DatasetVo queryById(Long id){
-        return baseMapper.selectVoById(id);
+        DatasetVo datasetVo = baseMapper.selectVoById(id);
+        List<Long> appIdList = applicationDatasetMappingService.getByDatasetId(id).stream().map(ApplicationDatasetMappingVo::getApplicationId).collect(Collectors.toList());
+        datasetVo.setApplicationIdList(appIdList);
+        datasetVo.setApplicationMappingCount(appIdList.size());
+        return datasetVo;
+
     }
 
     /**
@@ -66,7 +73,7 @@ public class DatasetServiceImpl implements IDatasetService {
     @Override
     public TableDataInfo<DatasetVo> queryPageList(DatasetBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Dataset> lqw = buildQueryWrapper(bo);
-        Page<DatasetVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<DatasetVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -111,6 +112,9 @@ public class ApplicationPublicAccessClientServiceImpl implements IApplicationPub
 
     @Override
     public Boolean deleteByAppId(Collection<Long> appIds) {
+        if (CollUtil.isEmpty(appIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationPublicAccessClient>()
                 .in(ApplicationPublicAccessClient::getApplicationId, appIds)) > 0;
     }

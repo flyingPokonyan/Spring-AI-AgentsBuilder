@@ -53,7 +53,7 @@ public class DatasetVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Integer type;
+    private String type;
 
     /**
      *

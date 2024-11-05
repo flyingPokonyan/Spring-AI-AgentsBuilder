@@ -25,10 +25,7 @@ import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IProblemService;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -159,6 +156,9 @@ public class ProblemServiceImpl implements IProblemService {
 
     @Override
     public List<ProblemVo> getByDatasetId(Collection<Long> datasetIds) {
+        if (CollUtil.isEmpty(datasetIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoList(new LambdaQueryWrapper<Problem>()
                 .in(Problem::getDatasetId,datasetIds));
     }
@@ -168,6 +168,9 @@ public class ProblemServiceImpl implements IProblemService {
         List<Long> paragraphIds = paragraphMappingService.getByProblemId(id)
                 .stream().map(ProblemParagraphMappingVo::getParagraphId)
                 .collect(Collectors.toList());
+        if (CollUtil.isEmpty(paragraphIds)){
+            return Collections.emptyList();
+        }
         return paragraphMapper.selectVoBatchIds(paragraphIds);
     }
 

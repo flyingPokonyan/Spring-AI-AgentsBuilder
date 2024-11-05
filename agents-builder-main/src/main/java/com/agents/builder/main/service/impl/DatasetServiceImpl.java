@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
 import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
@@ -26,6 +27,7 @@ import com.agents.builder.main.domain.Dataset;
 import com.agents.builder.main.mapper.DatasetMapper;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -160,6 +162,9 @@ public class DatasetServiceImpl implements IDatasetService {
 
     @Override
     public List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList) {
+        if (CollUtil.isEmpty(datasetIdList)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoBatchIds(datasetIdList);
     }
 }

@@ -40,7 +40,6 @@ public class DatasetController extends BaseController {
     /**
      * 查询列表
      */
-
     @GetMapping("/{pageNum}/{pageSize}")
     public TableDataInfo<DatasetVo> list(@PathVariable Integer pageNum,
                                          @PathVariable Integer pageSize,
@@ -50,6 +49,10 @@ public class DatasetController extends BaseController {
         return datasetService.queryPageList(bo, pageQuery);
     }
 
+    @GetMapping
+    public R<List<DatasetVo>> getAll(DatasetBo bo) {
+        return R.ok(datasetService.queryList(bo));
+    }
 
 
     /**

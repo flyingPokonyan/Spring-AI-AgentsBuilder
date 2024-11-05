@@ -264,6 +264,9 @@ public class ParagraphServiceImpl implements IParagraphService {
         List<Long> problemIds = problemParagraphMappingService.getByParagraphId(List.of(id))
                 .stream().map(ProblemParagraphMappingVo::getProblemId)
                 .collect(Collectors.toList());
+        if (CollUtil.isEmpty(problemIds)){
+            return Collections.emptyList();
+        }
         return problemMapper.selectVoBatchIds(problemIds);
     }
 
@@ -303,12 +306,18 @@ public class ParagraphServiceImpl implements IParagraphService {
 
     @Override
     public List<ParagraphVo> selectVoBatchIds(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoBatchIds(ids);
     }
 
 
 
     private List<Paragraph> getByDocIds(Collection<Long> docIds) {
+        if (CollUtil.isEmpty(docIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()
                 .in(Paragraph::getDocumentId, docIds));
     }

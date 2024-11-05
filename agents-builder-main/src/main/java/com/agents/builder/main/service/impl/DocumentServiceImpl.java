@@ -28,10 +28,7 @@ import com.agents.builder.main.mapper.DocumentMapper;
 import com.agents.builder.main.service.IDocumentService;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -189,6 +186,9 @@ public class DocumentServiceImpl implements IDocumentService {
     }
 
     private List<Document> getByByDatasetId(Collection<Long> datasetIds) {
+        if (CollUtil.isEmpty(datasetIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectList(new LambdaQueryWrapper<Document>()
                 .in(Document::getDatasetId,datasetIds));
     }

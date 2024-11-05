@@ -42,8 +42,7 @@ public class DatasetBo extends BaseEntity {
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Integer type;
+    private String type;
 
     /**
      *

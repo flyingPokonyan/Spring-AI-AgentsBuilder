@@ -1,6 +1,7 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -24,10 +25,7 @@ import com.agents.builder.main.domain.ProblemParagraphMapping;
 import com.agents.builder.main.mapper.ProblemParagraphMappingMapper;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Service业务层处理
@@ -126,6 +124,9 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
 
     @Override
     public List<ProblemParagraphMappingVo> getByParagraphId(Collection<Long> paragraphId) {
+        if (CollUtil.isEmpty(paragraphId)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoList(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .in(ProblemParagraphMapping::getParagraphId, paragraphId));
     }
@@ -180,12 +181,18 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
 
     @Override
     public Boolean deleteByParagraphId(Collection<Long> paragraphIds) {
+        if (CollUtil.isEmpty(paragraphIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .in(ProblemParagraphMapping::getParagraphId, paragraphIds)) > 0;
     }
 
     @Override
     public Boolean deleteByProblemId(Collection<Long> problemIds) {
+        if (CollUtil.isEmpty(problemIds)){
+            return true;
+        }
         return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .in(ProblemParagraphMapping::getProblemId, problemIds)) > 0;
     }

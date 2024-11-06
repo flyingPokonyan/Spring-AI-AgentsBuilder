@@ -7,5 +7,7 @@ public interface EmbeddingModelBuilder {
 
     EmbeddingModel build(String apiKey, String baseUrl,String modelName);
 
+    void invalidCache(String apiKey, String baseUrl,String modelName);
+
     LlmProvider provider();
 }

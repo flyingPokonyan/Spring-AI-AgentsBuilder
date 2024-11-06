@@ -11,6 +11,8 @@ public interface ChatModelBuilder {
 
     ChatModel build(String apiKey, String baseUrl,String modelName);
 
+    void invalidCache(String apiKey, String baseUrl,String modelName);
+
     LlmProvider provider();
 
 }

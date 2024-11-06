@@ -17,13 +17,13 @@ public class ModelFormVo {
     private String inputType;
 
     @JsonProperty("label")
-    private String label;
+    private Object label;
 
     @JsonProperty("required")
     private boolean required;
 
     @JsonProperty("default_value")
-    private Object defaultValue; // 使用Object类型，因为默认值可能是任何类型
+    private Object defaultValue;
 
     @JsonProperty("relation_show_field_dict")
     private java.util.Map<String, Object> relationShowFieldDict;

@@ -155,7 +155,7 @@ public class ModelServiceImpl implements IModelService {
         ModelFormVo formVo1 = ModelFormVo.builder()
                 .inputType("TextInput")
                 .label("API 域名")
-                .required(true)
+                .required(false)
                 .triggerType("OPTION_LIST")
                 .field("api_base")
                 .build();
@@ -173,5 +173,25 @@ public class ModelServiceImpl implements IModelService {
                 .in(Model::getId, modelIdList)
                 .eq(StringUtils.isNotBlank(type),Model::getModelType, type)
                 .eq(Model::getStatus, StrStatus.SUCCESS.getKey()));
+    }
+
+    @Override
+    public List<ModelFormVo> getModelParamsForm(Long modelId) {
+        ModelFormVo formVo1 = ModelFormVo.builder()
+                .inputType("Slider")
+                .label("温度")
+                .defaultValue(1.0)
+                .required(true)
+                .triggerType("OPTION_LIST")
+                .field("temperature")
+                .attrs(Map.of("min",0.1,"max",1.9,"step",0.01,"precision",2,"show-input-controls",false,"show-input",true))
+                .build();
+        ModelFormVo formVo2 = BeanUtil.copyProperties(formVo1, ModelFormVo.class);
+
+        formVo2.setField("max_tokens");
+        formVo2.setLabel("最大Token数");
+        formVo2.setDefaultValue(800);
+        formVo2.setAttrs(Map.of("min",1,"max",100000,"step",1,"precision",0,"show-input-controls",false,"show-input",true));
+        return List.of(formVo1, formVo2);
     }
 }

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
@@ -134,7 +135,15 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{appId}/model")
     public R<List<ModelVo>> getModel() {
-        return R.ok(modelService.queryList(new ModelBo()));
+        ModelBo modelBo = new ModelBo();
+        modelBo.setModelType(ModelType.LLM.getKey());
+        return R.ok(modelService.queryList(modelBo));
+    }
+
+
+    @GetMapping("/{appId}/model_params_form/{modelId}")
+    public R<List<ModelFormVo>> getModelParamsForm(@PathVariable Long modelId) {
+        return R.ok(modelService.getModelParamsForm(modelId));
     }
 
     /**

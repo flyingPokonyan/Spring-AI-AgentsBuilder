@@ -147,8 +147,8 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
                 START_TIME, System.currentTimeMillis(),
                 APP_ID,chatMessage.getApp().getId(),
                 QUESTION,chatMessage.getMessage(),
-                OPTIMIZED_QUESTION, Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(""),
-                MEMORY_HISTORY, chatMessage.getApp().getDialogueNumber());
+                OPTIMIZED_QUESTION, Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(chatMessage.getMessage()),
+                MEMORY_HISTORY, Optional.ofNullable(chatMessage.getApp().getDialogueNumber()).orElse(0));
     }
 
     protected ChatModel buildChatModel(ModelVo modelVo){

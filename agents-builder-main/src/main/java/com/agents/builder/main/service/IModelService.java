@@ -50,4 +50,6 @@ public interface IModelService {
     List<ModelFormVo> getModelForms(ModelBo bo);
 
     List<ModelVo> getActivedByIdAndType(List<Long> modelIdList, String type);
+
+    List<ModelFormVo> getModelParamsForm(Long modelId);
 }

@@ -1,7 +1,6 @@
 package com.agents.builder.main.controller;
 
 import cn.dev33.satoken.annotation.SaIgnore;
-import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
@@ -17,7 +16,7 @@ import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
-import com.agents.builder.main.domain.dto.HitTestDto;
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.service.IApplicationDatasetMappingService;
 import com.agents.builder.main.service.IApplicationService;
@@ -121,7 +120,7 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{id}/hit_test")
-    public R<ParagraphVo> hitTest(HitTestDto dto) {
+    public R<ParagraphVo> hitTest(SearchDto dto) {
         return R.ok(applicationService.hitTest(dto));
     }
 

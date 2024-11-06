@@ -1,8 +1,7 @@
 package com.agents.builder.main.service;
 
-import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
-import com.agents.builder.main.domain.dto.HitTestDto;
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -55,7 +54,7 @@ public interface IApplicationService {
 
     void embed(Long id, HttpServletRequest request);
 
-    ParagraphVo hitTest(HitTestDto dto);
+    ParagraphVo hitTest(SearchDto dto);
 
     String auth(String accessToken);
 

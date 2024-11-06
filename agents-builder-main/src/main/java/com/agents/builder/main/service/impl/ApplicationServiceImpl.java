@@ -16,7 +16,7 @@ import com.agents.builder.main.domain.ChatMessage;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
-import com.agents.builder.main.domain.dto.HitTestDto;
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
@@ -203,7 +203,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     }
 
     @Override
-    public ParagraphVo hitTest(HitTestDto dto) {
+    public ParagraphVo hitTest(SearchDto dto) {
         // todo
         return null;
     }

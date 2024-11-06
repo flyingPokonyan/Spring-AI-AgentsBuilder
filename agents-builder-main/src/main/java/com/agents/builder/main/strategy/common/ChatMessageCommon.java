@@ -70,7 +70,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     protected IParagraphService paragraphService;
 
     @Autowired
-    protected ThreadPoolTaskExecutor taskExecutor;
+    protected ThreadPoolTaskExecutor threadPoolTaskExecutor;
 
     @Autowired
     protected IDatasetService datasetService;
@@ -100,7 +100,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
             ModelVo modelVo = modelVoMap.get(datasetVo.getEmbeddingModeId());
             MilvusVectorStore milvusVectorStore = buildVectorStore(buildEmbeddingModel(modelVo), "text_" + datasetVo.getId(),null);
 
-            futureList.add(CompletableFuture.supplyAsync(()->similaritySearch(question, datasetSetting, milvusVectorStore),taskExecutor));
+            futureList.add(CompletableFuture.supplyAsync(()->similaritySearch(question, datasetSetting, milvusVectorStore), threadPoolTaskExecutor));
         });
 
         return futureList.stream().flatMap(future-> {

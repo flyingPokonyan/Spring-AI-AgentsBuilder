@@ -11,16 +11,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class BaseChatModelBuilder implements ChatModelBuilder {
 
+    private static long expiredTime = 24*60*60;
 
     public ChatModel build(String apiKey, String baseUrl,String modelName) {
         String key = baseUrl + apiKey + modelName;
 
         ChatModel chatModel = (ChatModel) RedisUtils.get(key);
         if (chatModel != null) {
+            RedisUtils.expire(key,expiredTime);
             return chatModel;
         }
         ChatModel newChatModel = getChatModel(apiKey, baseUrl, modelName);
-        RedisUtils.set(key,newChatModel);
+        RedisUtils.set(key,newChatModel,expiredTime);
         return newChatModel;
     }
 

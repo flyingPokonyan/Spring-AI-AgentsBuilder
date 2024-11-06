@@ -116,6 +116,7 @@ public class ModelServiceImpl implements IModelService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(Model entity){
+        ModelVo modelVo = queryById(entity.getId());
         if (ModelType.EMBEDDING.getKey().equals(entity.getModelType())){
             EmbeddingModelBuilder service = embeddingModelBuilderContext.getService(entity.getProvider(), () -> new ServiceException("未找到对应的模型构建器"));
             EmbeddingModel embeddingModel = service.build(entity.getCredential().getApiKey(), entity.getCredential().getApiBase(), entity.getModelName());
@@ -125,6 +126,7 @@ public class ModelServiceImpl implements IModelService {
                 log.error("模型可用性校验失败",e);
                 throw new ServiceException("模型可用性校验失败: "+e.getMessage());
             }
+            service.invalidCache(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(), modelVo.getModelName());
             return;
         }
 
@@ -136,7 +138,7 @@ public class ModelServiceImpl implements IModelService {
             log.error("模型可用性校验失败",e);
             throw new ServiceException("模型可用性校验失败: "+e.getMessage());
         }
-
+        service.invalidCache(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(), modelVo.getModelName());
     }
 
     /**

@@ -20,7 +20,7 @@ public class ChatMessageVo {
     @JsonProperty("is_end")
     private Boolean isEnd;
 
-    private String id;
+    private Long id;
 
     private Boolean operate;
 

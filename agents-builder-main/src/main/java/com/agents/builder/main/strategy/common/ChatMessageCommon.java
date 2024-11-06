@@ -11,6 +11,7 @@ import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.main.constants.DocMetaData;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.ChatMessage;
+import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
@@ -29,6 +30,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import reactor.core.publisher.Flux;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -175,5 +177,15 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
     protected String setPromptParams(String prompt,String question,String data) {
         return prompt.replace("{question}", question).replace("{data}",data);
+    }
+
+    protected Flux<ChatMessageVo> buildStreamReply(String content,ChatMessage chatMessage,boolean isEnd){
+        return Flux.just(ChatMessageVo.builder()
+                .id(chatMessage.getRecordId())
+                .chatId(chatMessage.getChatId())
+                .content(content)
+                .operate(true)
+                .isEnd(isEnd)
+                .build());
     }
 }

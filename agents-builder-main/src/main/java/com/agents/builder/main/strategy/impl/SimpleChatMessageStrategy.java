@@ -27,21 +27,13 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
         ApplicationVo app = chatMessage.getApp();
 
         if (app.getModelId()==null){
-            return Flux.just(ChatMessageVo.builder()
-                            .chatId(chatMessage.getChatId())
-                            .content("请先配置模型")
-                            .isEnd(true)
-                    .build());
+            return buildStreamReply("请先配置模型",chatMessage,true);
         }
 
         ModelVo modelVo = modelService.queryById(app.getModelId());
 
         if (modelVo==null || !StrStatus.SUCCESS.getKey().equals(modelVo.getStatus())){
-            return Flux.just(ChatMessageVo.builder()
-                    .chatId(chatMessage.getChatId())
-                    .content("模型不可用或不存在")
-                    .isEnd(true)
-                    .build());
+            return buildStreamReply("模型不可用或不存在",chatMessage,true);
         }
 
         ChatModel chatModel = buildChatModel(modelVo);
@@ -70,24 +62,20 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
             // 没有相关知识库文档
             if (ChatConstants.DESGINATED_ANSWER.equals(app.getDatasetSetting().getNoReferencesSetting().getStatus())){
                 // 指定回复
-                return Flux.just(ChatMessageVo.builder()
-                        .chatId(chatMessage.getChatId())
-                        .content(app.getDatasetSetting().getNoReferencesSetting().getValue())
-                        .isEnd(true)
-                        .build());
+                return buildStreamReply(app.getDatasetSetting().getNoReferencesSetting().getValue(),chatMessage,true);
             }
             // 继续向AI提问
+
+
             return chatClientRequest
                     .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(),chatMessage.getMessage(),""))
                     .stream().content()
                     .map(answer -> ChatMessageVo.builder()
+                            .id(chatMessage.getRecordId())
                             .chatId(chatMessage.getChatId())
                             .content(answer)
                             .isEnd(false).build())
-                    .concatWith(Flux.just(ChatMessageVo.builder()
-                            .content("")
-                            .chatId(chatMessage.getChatId())
-                            .isEnd(true).build()));
+                    .concatWith(buildStreamReply("",chatMessage,true));
         }
 
         String data = similarityDocList.stream().map(ParagraphVo::getContent).collect(Collectors.joining(System.lineSeparator()));
@@ -96,13 +84,11 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
                 .user(setPromptParams(app.getModelSetting().getPrompt(),chatMessage.getMessage(),data))
                 .stream().content()
                 .map(answer -> ChatMessageVo.builder()
+                        .id(chatMessage.getRecordId())
                         .chatId(chatMessage.getChatId())
                         .content(answer)
                         .isEnd(false).build())
-                .concatWith(Flux.just(ChatMessageVo.builder()
-                        .content("")
-                        .chatId(chatMessage.getChatId())
-                        .isEnd(true).build()));
+                .concatWith(buildStreamReply("",chatMessage,true));
     }
 
 

@@ -101,7 +101,7 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      *
      */
     @ExcelProperty(value = "")
-    private Long index;
+    private Long recordIndex;
 
     /**
      *

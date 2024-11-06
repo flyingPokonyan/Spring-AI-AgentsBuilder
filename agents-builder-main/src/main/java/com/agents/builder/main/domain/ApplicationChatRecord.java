@@ -75,7 +75,7 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
-    private Long index;
+    private Long recordIndex;
 
     /**
      *

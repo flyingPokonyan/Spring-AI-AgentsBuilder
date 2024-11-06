@@ -71,7 +71,6 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
         lqw.eq(bo.getMessageTokens() != null, ApplicationChatRecord::getMessageTokens, bo.getMessageTokens());
         lqw.eq(bo.getAnswerTokens() != null, ApplicationChatRecord::getAnswerTokens, bo.getAnswerTokens());
         lqw.eq(StringUtils.isNotBlank(bo.getDetails()), ApplicationChatRecord::getDetails, bo.getDetails());
-        lqw.eq(StringUtils.isNotBlank(bo.getImproveParagraphIdList()), ApplicationChatRecord::getImproveParagraphIdList, bo.getImproveParagraphIdList());
         lqw.eq(bo.getRunTime() != null, ApplicationChatRecord::getRunTime, bo.getRunTime());
         lqw.eq(bo.getChatId() != null, ApplicationChatRecord::getChatId, bo.getChatId());
         return lqw;
@@ -127,6 +126,19 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
             return true;
         }
         return deleteWithValidByIds(chatRecordList.stream().map(ApplicationChatRecord::getId).collect(Collectors.toList()), true);
+    }
+
+    @Override
+    public Boolean insert(ApplicationChatRecord chatRecords) {
+        return baseMapper.insert(chatRecords) > 0;
+    }
+
+    @Override
+    public List<ApplicationChatRecord> getLastByChatId(Long chatId, int lastN) {
+        return baseMapper.selectList(new LambdaQueryWrapper<ApplicationChatRecord>()
+                .eq(ApplicationChatRecord::getChatId,chatId)
+                .orderByDesc(ApplicationChatRecord::getCreateTime)
+                .last("limit " + lastN));
     }
 
     private List<ApplicationChatRecord> getByChatId(Collection<Long> chatIds) {

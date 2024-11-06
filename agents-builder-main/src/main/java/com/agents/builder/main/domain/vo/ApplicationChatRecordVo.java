@@ -13,7 +13,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
 
 
 /**
@@ -88,14 +88,14 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      */
     @ExcelProperty(value = "")
     @JsonProperty("improve_paragraph_id_list")
-    private String improveParagraphIdList;
+    private List<Long> improveParagraphIdList;
 
     /**
      *
      */
     @ExcelProperty(value = "")
     @JsonProperty("run_time")
-    private Long runTime;
+    private Double runTime;
 
     /**
      *

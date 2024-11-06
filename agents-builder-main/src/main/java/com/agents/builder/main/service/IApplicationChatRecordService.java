@@ -48,4 +48,8 @@ public interface IApplicationChatRecordService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean deleteByChatId(Collection<Long> chatIds);
+
+    Boolean insert(ApplicationChatRecord chatRecords);
+
+    List<ApplicationChatRecord> getLastByChatId(Long chatId, int lastN);
 }

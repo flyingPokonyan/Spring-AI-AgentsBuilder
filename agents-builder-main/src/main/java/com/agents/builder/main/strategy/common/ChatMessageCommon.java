@@ -15,6 +15,7 @@ import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.main.service.IModelService;
 import com.agents.builder.main.service.IParagraphService;
@@ -73,6 +74,9 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
     @Autowired
     protected IDatasetService datasetService;
+
+    @Autowired
+    protected AiMessageChatMemory chatMemory;
 
 
 
@@ -144,7 +148,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     protected Map<String, Object> getBaseParams(ChatMessage chatMessage) {
         return Map.of(
                 CHAT_RECORD_ID, chatMessage.getRecordId(),
-                START_TIME, System.currentTimeMillis(),
+                START_TIME, chatMessage.getStartTime(),
                 APP_ID,chatMessage.getApp().getId(),
                 QUESTION,chatMessage.getMessage(),
                 OPTIMIZED_QUESTION, Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(chatMessage.getMessage()),

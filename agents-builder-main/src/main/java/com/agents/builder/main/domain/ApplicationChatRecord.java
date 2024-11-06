@@ -2,10 +2,10 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.*;
 
 import java.io.Serial;
+import java.util.List;
 
 /**
  * 对象 application_chat_record
@@ -16,6 +16,9 @@ import java.io.Serial;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("application_chat_record")
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ApplicationChatRecord extends BaseEntity {
 
     @Serial
@@ -65,12 +68,12 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
-    private String improveParagraphIdList;
+    private List<Long> improveParagraphIdList;
 
     /**
      *
      */
-    private Long runTime;
+    private Double runTime;
 
     /**
      *

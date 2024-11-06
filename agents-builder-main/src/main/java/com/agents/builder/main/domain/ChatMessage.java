@@ -35,4 +35,6 @@ public class ChatMessage {
 
     private List<ParagraphVo> documentList;
 
+    private Long startTime;
+
 }

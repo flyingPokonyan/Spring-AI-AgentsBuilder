@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+
 /**
  * 业务对象 application_chat_record
  *
@@ -79,14 +81,14 @@ public class ApplicationChatRecordBo extends BaseEntity {
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("improve_paragraph_id_list")
-    private String improveParagraphIdList;
+    private List<Long> improveParagraphIdList;
 
     /**
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("run_time")
-    private Long runTime;
+    private Double runTime;
 
     /**
      *

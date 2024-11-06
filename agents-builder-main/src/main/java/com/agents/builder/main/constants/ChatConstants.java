@@ -33,4 +33,12 @@ public class ChatConstants {
      * 继续向ai提问
      */
     public static final String AI_QUESTIONING = "ai_questioning";
+
+
+    public static final String MESSAGE_TOKENS = "message_tokens";
+
+
+    public static final String ANSWER_TOKENS = "answer_tokens";
+
+    public static final String TOTAL_TOKENS = "total_tokens";
 }

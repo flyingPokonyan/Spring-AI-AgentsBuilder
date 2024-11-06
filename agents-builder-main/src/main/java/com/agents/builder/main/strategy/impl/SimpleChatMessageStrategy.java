@@ -2,6 +2,7 @@ package com.agents.builder.main.strategy.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.enums.StrStatus;
+import com.agents.builder.main.advisor.ServiceChatMemoryAdvisor;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ChatMessage;
 import com.agents.builder.main.domain.vo.ApplicationVo;
@@ -9,16 +10,21 @@ import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.enums.AppType;
+import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
 
 @Service
 public class SimpleChatMessageStrategy extends ChatMessageCommon {
@@ -52,10 +58,16 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
             chatMessage.setDocumentList(similarityDocList);
         }
 
+        List<ParagraphVo> finalSimilarityDocList = similarityDocList;
         ChatClient.ChatClientRequestSpec chatClientRequest = chatClient.prompt()
                 .system(app.getModelSetting().getSystem())
                 .advisors(advisorSpec->{
                     advisorSpec.params(getBaseParams(chatMessage));
+                    if (CollUtil.isNotEmpty(finalSimilarityDocList)){
+                        advisorSpec.params(Map.of(RETRIEVED_DOCUMENTS, finalSimilarityDocList));
+                    }
+
+                    advisorSpec.advisors(new ServiceChatMemoryAdvisor(chatMemory, chatMessage.getChatId().toString(), Optional.ofNullable(app.getDialogueNumber()).orElse(AiMessageChatMemory.DEFAULT_HIS_WINDOW_SIZE)));
                 });
 
         if (CollUtil.isEmpty(app.getDatasetIdList()) ||  similarityDocList== null){

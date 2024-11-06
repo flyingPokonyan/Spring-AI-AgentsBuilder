@@ -249,6 +249,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .message(dto.getMessage())
                 .reChat(dto.getReChat())
                 .recordId(IdWorker.getId())
+                .startTime(System.currentTimeMillis())
                 .build());
     }
 

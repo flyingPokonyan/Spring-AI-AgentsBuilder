@@ -1,11 +1,13 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Dataset;
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 
 import java.util.Collection;
@@ -54,4 +56,6 @@ public interface IDatasetService {
     List<DatasetVo> selectVoBatchIds(List<Long> datasetIdList);
 
     List<ApplicationVo> getApplication(Long datasetId);
+
+    List<ParagraphVo> hitTest(SearchDto dto);
 }

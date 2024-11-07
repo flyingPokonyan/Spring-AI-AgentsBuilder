@@ -5,14 +5,17 @@ import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
 import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
 import com.agents.builder.common.ai.vector.VectorStoreBuilder;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
+import com.agents.builder.main.strategy.context.SearchContext;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -56,6 +59,8 @@ public class DatasetServiceImpl implements IDatasetService {
     private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
 
     private final ApplicationMapper applicationMapper;
+
+    private final SearchContext searchContext;
     /**
      * 查询
      */
@@ -175,5 +180,10 @@ public class DatasetServiceImpl implements IDatasetService {
             return Collections.emptyList();
         }
         return applicationMapper.selectVoBatchIds(appIds);
+    }
+
+    @Override
+    public List<ParagraphVo> hitTest(SearchDto dto) {
+        return searchContext.getService(dto.getSearchMode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
     }
 }

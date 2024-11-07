@@ -5,8 +5,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="com.agents.builder.main.mapper.ParagraphMapper">
 
     <select id="selectVoByIds" resultType="com.agents.builder.main.domain.vo.ParagraphVo">
-        select p.*,ds.dataset_name from paragraph p
+        select p.*,ds.name as dataset_name,doc.name as document_name from paragraph p
         left join dataset ds on p.dataset_id = ds.id
+        left join document doc on p.document_id = doc.id
         where p.id in
         <foreach collection="ids" item="id" index="index" open="(" close=")" separator=",">
             #{id}

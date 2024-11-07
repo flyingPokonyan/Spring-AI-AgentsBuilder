@@ -90,4 +90,7 @@ public class ParagraphVo extends BaseEntity implements Serializable {
 
     @JsonProperty("dataset_name")
     private String datasetName;
+
+    @JsonProperty("document_name")
+    private String documentName;
 }

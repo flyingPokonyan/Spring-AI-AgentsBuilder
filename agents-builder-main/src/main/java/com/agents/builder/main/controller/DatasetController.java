@@ -2,7 +2,9 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -72,6 +74,13 @@ public class DatasetController extends BaseController {
     public R<DatasetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(datasetService.queryById(id));
+    }
+
+    @GetMapping("/{id}/hit_test")
+    public R<List<ParagraphVo>> hitTest(@NotNull(message = "主键不能为空")
+                                @PathVariable Long id, SearchDto dto) {
+        dto.setDatasetIdList(List.of(id));
+        return R.ok(datasetService.hitTest(dto));
     }
 
     @GetMapping("/{id}/problem")

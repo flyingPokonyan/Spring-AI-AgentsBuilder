@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
@@ -63,4 +64,6 @@ public interface IApplicationService {
     Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
 
     List<ApplicationVo> getVoByIds(List<Long> appIds);
+
+    Boolean publish(Long id, LogicFlow workFlow);
 }

@@ -6,6 +6,7 @@ import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
@@ -269,6 +270,11 @@ public class ApplicationServiceImpl implements IApplicationService {
             return Collections.emptyList();
         }
         return baseMapper.selectVoBatchIds(appIds);
+    }
+
+    @Override
+    public Boolean publish(Long id, LogicFlow workFlow) {
+        return null;
     }
 
     private ApplicationVo getByChatId(Long chatId) {

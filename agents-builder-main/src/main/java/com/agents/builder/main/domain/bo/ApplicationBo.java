@@ -32,20 +32,20 @@ public class ApplicationBo extends BaseEntity {
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class })
     private String name;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class })
     @JsonProperty("desc")
     private String description;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class })
     private String prologue;
 
     /**
@@ -57,14 +57,14 @@ public class ApplicationBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "不能为空", groups = { AddGroup.class })
     @JsonProperty("dataset_setting")
     private Application.DatasetSetting datasetSetting;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "不能为空", groups = { AddGroup.class })
     @JsonProperty("model_setting")
     private Application.ModelSetting modelSetting;
 

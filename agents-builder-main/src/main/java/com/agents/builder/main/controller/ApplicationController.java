@@ -170,10 +170,16 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
+    public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
+        bo.setId(id);
         return toAjax(applicationService.updateByBo(bo));
     }
 
+    @RepeatSubmit()
+    @PutMapping("/{id}/publish")
+    public R<Void> publish(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
+        return toAjax(applicationService.publish(id,bo.getWorkFlow()));
+    }
 
 
     @Log(title = "", businessType = BusinessType.UPDATE)

@@ -32,14 +32,14 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
     public Flux<ChatMessageVo> streamChat(ChatMessage chatMessage) {
         ApplicationVo app = chatMessage.getApp();
 
-        if (app.getModelId()==null){
-            return buildStreamReply("请先配置模型",chatMessage,true);
+        if (app.getModelId() == null) {
+            return buildStreamReply("请先配置模型", chatMessage, true);
         }
 
         ModelVo modelVo = modelService.queryById(app.getModelId());
 
-        if (modelVo==null || !StrStatus.SUCCESS.getKey().equals(modelVo.getStatus())){
-            return buildStreamReply("模型不可用或不存在",chatMessage,true);
+        if (modelVo == null || !StrStatus.SUCCESS.getKey().equals(modelVo.getStatus())) {
+            return buildStreamReply("模型不可用或不存在", chatMessage, true);
         }
 
         ChatModel chatModel = buildChatModel(modelVo);
@@ -48,50 +48,48 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
                 .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
 
 
-        if (app.getProblemOptimization()){
+        if (app.getProblemOptimization()) {
             // 问题优化
-            chatMessage.setOptimizedProblem(problemOptimize(chatMessage.getMessage(),app.getProblemOptimizationPrompt()));
+            chatMessage.setOptimizedProblem(problemOptimize(chatMessage.getMessage(), app.getProblemOptimizationPrompt()));
         }
         List<ParagraphVo> similarityDocList = null;
-        if (CollUtil.isNotEmpty(app.getDatasetIdList())){
-            similarityDocList = getSimilarityDoc(Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(chatMessage.getMessage()),app.getDatasetIdList(),app.getDatasetSetting());
+        if (CollUtil.isNotEmpty(app.getDatasetIdList())) {
+            similarityDocList = getSimilarityDoc(Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(chatMessage.getMessage()), app.getDatasetIdList(), app.getDatasetSetting());
             chatMessage.setDocumentList(similarityDocList);
         }
 
         List<ParagraphVo> finalSimilarityDocList = similarityDocList;
         ChatClient.ChatClientRequestSpec chatClientRequest = chatClient.prompt()
                 .system(app.getModelSetting().getSystem())
-                .advisors(advisorSpec->{
+                .advisors(advisorSpec -> {
                     advisorSpec.params(getBaseParams(chatMessage));
-                    if (CollUtil.isNotEmpty(finalSimilarityDocList)){
+                    if (CollUtil.isNotEmpty(finalSimilarityDocList)) {
                         advisorSpec.params(Map.of(RETRIEVED_DOCUMENTS, finalSimilarityDocList));
                     }
 
-                    advisorSpec.advisors(new ServiceChatMemoryAdvisor(chatMemory, chatMessage.getChatId().toString(), Optional.ofNullable(app.getDialogueNumber()).orElse(AiMessageChatMemory.DEFAULT_HIS_WINDOW_SIZE)));
+                    advisorSpec.advisors(new ServiceChatMemoryAdvisor(chatMessage.getIsTempChat() ? tempChatMemory : chatMemory, chatMessage.getChatId().toString(), Optional.ofNullable(app.getDialogueNumber()).orElse(AiMessageChatMemory.DEFAULT_HIS_WINDOW_SIZE)));
                 });
 
-        if (CollUtil.isEmpty(app.getDatasetIdList()) ||  similarityDocList== null){
+        if (CollUtil.isEmpty(app.getDatasetIdList()) || similarityDocList == null) {
             // 没有相关知识库文档
-            if (ChatConstants.DESGINATED_ANSWER.equals(app.getDatasetSetting().getNoReferencesSetting().getStatus())){
+            if (ChatConstants.DESGINATED_ANSWER.equals(app.getDatasetSetting().getNoReferencesSetting().getStatus())) {
                 // 指定回复
-                return buildStreamReply(app.getDatasetSetting().getNoReferencesSetting().getValue(),chatMessage,true);
+                return buildStreamReply(app.getDatasetSetting().getNoReferencesSetting().getValue(), chatMessage, true);
             }
             // 继续向AI提问
             return chatClientRequest
-                    .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(),chatMessage.getMessage(),""))
-                    .stream().content().map(answer -> buildChatMessageVo(answer,chatMessage,false))
-                    .concatWith(buildStreamReply("",chatMessage,true));
+                    .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(), chatMessage.getMessage(), ""))
+                    .stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false))
+                    .concatWith(buildStreamReply("", chatMessage, true));
         }
 
         String data = similarityDocList.stream().map(ParagraphVo::getContent).collect(Collectors.joining(System.lineSeparator()));
 
         return chatClientRequest
-                .user(setPromptParams(app.getModelSetting().getPrompt(),chatMessage.getMessage(),data))
-                .stream().content().map(answer -> buildChatMessageVo(answer,chatMessage,false))
-                .concatWith(buildStreamReply("",chatMessage,true));
+                .user(setPromptParams(app.getModelSetting().getPrompt(), chatMessage.getMessage(), data))
+                .stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false))
+                .concatWith(buildStreamReply("", chatMessage, true));
     }
-
-
 
 
     @Override

@@ -8,7 +8,9 @@ import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.domain.ApplicationDatasetMapping;
@@ -232,14 +234,22 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
-        ApplicationVo appVO = getByChatId(dto.getChatId());
+        ApplicationChatVo chatVo = chatService.queryById(dto.getChatId());
 
-        if (appVO == null){
+        Long appId = (Long) RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
+
+        if (chatVo==null && appId==null){
             return Flux.just(ChatMessageVo.builder()
+                    .content("会话已过期或不存在")
+                    .chatId(dto.getChatId())
+                    .operate(true)
                     .isEnd(true)
-                    .content("应用不存在")
                     .build());
         }
+        boolean isTempChat = chatVo==null && appId!=null;
+
+        ApplicationVo appVO = queryById(isTempChat ? appId : chatVo.getApplicationId());
+
         ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
 
         return service.streamChat(ChatMessage.builder()
@@ -248,6 +258,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .message(dto.getMessage())
                 .reChat(dto.getReChat())
                 .recordId(IdWorker.getId())
+                .isTempChat(isTempChat)
                 .startTime(System.currentTimeMillis())
                 .build());
     }

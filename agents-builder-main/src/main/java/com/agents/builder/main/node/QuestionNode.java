@@ -23,8 +23,6 @@ public class QuestionNode extends ChainNode {
 
     private static ChatClient chatClient = SpringUtils.getBean(ChatClient.class);
 
-    protected static AiMessageChatMemory chatMemory = SpringUtils.getBean(AiMessageChatMemory.class);
-
     public QuestionNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
         super(id, type, name, nodeData, context, properties, config);
     }
@@ -93,13 +91,5 @@ public class QuestionNode extends ChainNode {
         };
         map.putAll(commonDetails());
         return map;
-    }
-
-    protected List<Message> getHistoryMessage(Integer maxHisWindow){
-        if (maxHisWindow<=0){
-            return new ArrayList<Message>();
-        }
-        String sessionId = (String) thisChain.getGlobalData().get("session_id");
-        return chatMemory.get(sessionId,maxHisWindow);
     }
 }

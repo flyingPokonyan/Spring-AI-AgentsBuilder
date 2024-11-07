@@ -37,4 +37,6 @@ public class ChatMessage {
 
     private Long startTime;
 
+    private Boolean isTempChat;
+
 }

@@ -2,9 +2,12 @@ package com.agents.builder.common.core.workflow.node;
 
 import cn.hutool.core.collection.CollUtil;
 
+import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.common.core.workflow.chain.Chain;
 import com.agents.builder.common.core.workflow.enums.ChainNodeStatus;
 import lombok.Data;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.Message;
 
 
 import java.util.ArrayList;
@@ -36,6 +39,10 @@ public abstract class ChainNode {
     protected Boolean stream = false;
 
     protected Chain thisChain;
+
+    protected static ChatMemory chatMemory = SpringUtils.getBean("aiMessageChatMemory");
+
+    protected static ChatMemory tempChatMemory = SpringUtils.getBean("tempChatMemory");
 
 
 
@@ -135,6 +142,13 @@ public abstract class ChainNode {
         return text.replace("{{", "").replace("}}", "");
     }
 
-
+    protected List<Message> getHistoryMessage(Integer maxHisWindow){
+        if (maxHisWindow<=0){
+            return new ArrayList<Message>();
+        }
+        String sessionId = (String) thisChain.getGlobalData().get("session_id");
+        boolean isTempChat = (Boolean) thisChain.getGlobalData().get("isTempChat");
+        return (isTempChat?tempChatMemory:chatMemory).get(sessionId,maxHisWindow);
+    }
 
 }

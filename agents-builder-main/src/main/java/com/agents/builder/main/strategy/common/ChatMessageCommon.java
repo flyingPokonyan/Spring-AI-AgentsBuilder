@@ -12,6 +12,7 @@ import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.memory.AiMessageChatMemory;
+import com.agents.builder.main.memory.TempChatMemory;
 import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.main.service.IModelService;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
@@ -47,6 +48,9 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
     @Autowired
     protected AiMessageChatMemory chatMemory;
+
+    @Autowired
+    protected TempChatMemory tempChatMemory;
 
     @Autowired
     protected SeatchContext seatchContext;

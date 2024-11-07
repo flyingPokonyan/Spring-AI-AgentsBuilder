@@ -4,6 +4,12 @@ public class ChatConstants {
 
 
 
+    public static final long TEMP_CHAT_RECORD_EXPIRED_TIME = 30*60;
+
+    public static final String TEMP_CHAT_RECORD_CACHE_KEY = "temp_chat_records";
+
+    public static final String TEMP_CHAT_APP_MAPPING_KEY = "temp_chat_app_mapping:";
+
     public static final String START_TIME = "start_time";
 
     public static final String APP_ID = "app_id";

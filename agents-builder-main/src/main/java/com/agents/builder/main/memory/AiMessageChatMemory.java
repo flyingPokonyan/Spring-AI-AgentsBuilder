@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 import static com.agents.builder.main.constants.ChatConstants.*;
 import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS;
 
-@Component
+@Component("aiMessageChatMemory")
 @RequiredArgsConstructor
 @Slf4j
 public class AiMessageChatMemory implements ChatMemory {

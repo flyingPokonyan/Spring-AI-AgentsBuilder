@@ -5,6 +5,8 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -20,6 +22,7 @@ import com.agents.builder.main.mapper.ApplicationChatMapper;
 import com.agents.builder.main.service.IApplicationChatService;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -122,8 +125,10 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
 
     @Override
     public String tempOpen(ApplicationBo bo) {
-        // todo 缓存临时会话
-        return clientOpen(bo.getId());
+        String chatId = String.valueOf(IdWorker.getId());
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getApplicationId(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        return chatId;
     }
 
     @Override

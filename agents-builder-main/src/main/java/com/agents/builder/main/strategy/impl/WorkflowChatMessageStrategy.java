@@ -38,6 +38,7 @@ public class WorkflowChatMessageStrategy extends ChatMessageCommon {
         try {
             chainResult = workflowExecutor.execute(Map.of("question", chatMessage.getMessage(),
                     "session_id", chatMessage.getChatId().toString(),
+                    "isTempChat",chatMessage.getIsTempChat(),
                     "record_id", chatMessage.getChatId()), chatMessage.getApp().getWorkFlow());
         } catch (Exception e) {
             return Flux.just(buildChatMessageVo(e.getMessage(), chatMessage,false))
@@ -50,15 +51,22 @@ public class WorkflowChatMessageStrategy extends ChatMessageCommon {
                     .stream()
                     .map(g -> g.getOutput().getContent())
                     .toList();
-            // 保存对话记录
-            chatRecordService.insert(ApplicationChatRecord.builder()
+
+            ApplicationChatRecord chatRecord = ApplicationChatRecord.builder()
                     .id(chatMessage.getRecordId())
                     .problemText(chatMessage.getMessage())
                     .answerText(answer.get(0))
                     .applicationId(chatMessage.getApp().getId())
                     .details(finalChainResult.getNodeDetails())
                     .chatId(chatMessage.getChatId())
-                    .build());
+                    .build();
+            // 保存对话记录
+            if (chatMessage.getIsTempChat()) {
+                tempChatMemory.saveToCache(chatRecord);
+            }else {
+                chatRecordService.insert(chatRecord);
+            }
+
         }).map(response -> buildChatMessageVo(response.getResult().getOutput().getContent(),chatMessage,false)).concatWith(buildStreamReply("",chatMessage,true));
     }
 

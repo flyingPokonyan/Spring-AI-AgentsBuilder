@@ -11,9 +11,9 @@ import java.util.Set;
 import java.util.function.Function;
 
 @Component
-public class SeatchContext extends StrategyServiceContext<SearchStrategy> {
+public class SearchContext extends StrategyServiceContext<SearchStrategy> {
     @Autowired
-    public SeatchContext(List<SearchStrategy> searchStrategies) {
+    public SearchContext(List<SearchStrategy> searchStrategies) {
         super(searchStrategies);
     }
 

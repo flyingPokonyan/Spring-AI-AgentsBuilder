@@ -11,7 +11,7 @@ import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.strategy.SearchStrategy;
-import com.agents.builder.main.strategy.context.SeatchContext;
+import com.agents.builder.main.strategy.context.SearchContext;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DatasetSearchNode extends ChainNode {
 
-    private static SeatchContext seatchContext = SpringUtils.getBean(SeatchContext.class);
+    private static SearchContext searchContext = SpringUtils.getBean(SearchContext.class);
 
     public DatasetSearchNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
         super(id, type, name, nodeData, context, properties, config);
@@ -46,7 +46,7 @@ public class DatasetSearchNode extends ChainNode {
         Application.DatasetSetting datasetSetting = ((JSONObject)nodeData.get("dataset_setting")).toJavaObject(Application.DatasetSetting.class);
 
 
-        SearchStrategy searchStrategy = seatchContext.getService(datasetSetting.getSearchMode(), () -> new ServiceException("暂不支持该检索模式"));
+        SearchStrategy searchStrategy = searchContext.getService(datasetSetting.getSearchMode(), () -> new ServiceException("暂不支持该检索模式"));
 
         List<ParagraphVo> paragraphVoList = searchStrategy.search(SearchDto.builder()
                 .datasetIdList(datasetIdList)

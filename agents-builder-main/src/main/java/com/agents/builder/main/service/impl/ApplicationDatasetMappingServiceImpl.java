@@ -137,4 +137,10 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
         return baseMapper.selectVoList(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .eq(ApplicationDatasetMapping::getDatasetId,datasetId));
     }
+
+    @Override
+    public List<ApplicationDatasetMappingVo> getByAppId(String appId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<ApplicationDatasetMapping>()
+                .eq(ApplicationDatasetMapping::getApplicationId,appId));
+    }
 }

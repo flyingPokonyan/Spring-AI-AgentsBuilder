@@ -55,7 +55,7 @@ public interface IApplicationService {
 
     void embed(Long id, HttpServletRequest request);
 
-    ParagraphVo hitTest(SearchDto dto);
+    List<ParagraphVo> hitTest(SearchDto dto);
 
     String auth(String accessToken);
 

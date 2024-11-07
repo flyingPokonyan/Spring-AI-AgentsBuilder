@@ -3,6 +3,10 @@ package com.agents.builder.main.mapper;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.common.mybatis.core.mapper.BaseMapperPlus;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Mapper接口
@@ -12,4 +16,5 @@ import com.agents.builder.common.mybatis.core.mapper.BaseMapperPlus;
  */
 public interface ParagraphMapper extends BaseMapperPlus<Paragraph, ParagraphVo> {
 
+    List<ParagraphVo> selectVoByIds(@Param("ids") Collection<Long> ids);
 }

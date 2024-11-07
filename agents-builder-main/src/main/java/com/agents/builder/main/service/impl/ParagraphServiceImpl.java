@@ -309,7 +309,7 @@ public class ParagraphServiceImpl implements IParagraphService {
         if (CollUtil.isEmpty(ids)){
             return Collections.emptyList();
         }
-        return baseMapper.selectVoBatchIds(ids);
+        return baseMapper.selectVoByIds(ids);
     }
 
 

@@ -23,6 +23,7 @@ import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
+import com.agents.builder.main.strategy.context.SearchContext;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -66,6 +67,8 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final IApplicationWorkFlowVersionService workFlowVersionService;
 
     private final ChatMessageContext chatMessageContext;
+
+    private final SearchContext searchContext;
     /**
      * 查询
      */
@@ -203,9 +206,10 @@ public class ApplicationServiceImpl implements IApplicationService {
     }
 
     @Override
-    public ParagraphVo hitTest(SearchDto dto) {
-        // todo
-        return null;
+    public List<ParagraphVo> hitTest(SearchDto dto) {
+        List<Long> datasetIdList = applicationDatasetMappingService.getByAppId(dto.getAppId()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
+        dto.setDatasetIdList(datasetIdList);
+        return searchContext.getService(dto.getSearchMode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
     }
 
     @Override

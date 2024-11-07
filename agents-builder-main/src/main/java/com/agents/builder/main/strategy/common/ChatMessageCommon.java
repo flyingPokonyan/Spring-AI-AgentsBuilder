@@ -2,8 +2,6 @@ package com.agents.builder.main.strategy.common;
 
 import com.agents.builder.common.ai.strategy.ChatModelBuilder;
 import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
-import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContext;
-import com.agents.builder.common.ai.vector.VectorStoreBuilder;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.ChatMessage;
@@ -17,11 +15,10 @@ import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.main.service.IModelService;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.SearchStrategy;
-import com.agents.builder.main.strategy.context.SeatchContext;
+import com.agents.builder.main.strategy.context.SearchContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import reactor.core.publisher.Flux;
 
@@ -53,7 +50,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     protected TempChatMemory tempChatMemory;
 
     @Autowired
-    protected SeatchContext seatchContext;
+    protected SearchContext searchContext;
 
 
     protected String problemOptimize(String message,String prompt) {
@@ -62,7 +59,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
 
     protected List<ParagraphVo> getSimilarityDoc(String question, List<Long> datasetIdList, Application.DatasetSetting datasetSetting) {
 
-        SearchStrategy searchStrategy = seatchContext.getService(datasetSetting.getSearchMode(), () -> new StreamException("暂不支持此检索模式" + datasetSetting.getSearchMode()));
+        SearchStrategy searchStrategy = searchContext.getService(datasetSetting.getSearchMode(), () -> new StreamException("暂不支持此检索模式" + datasetSetting.getSearchMode()));
 
         return searchStrategy.search(SearchDto.builder()
                 .similarity(datasetSetting.getSimilarity())

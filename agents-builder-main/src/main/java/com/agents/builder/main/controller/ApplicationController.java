@@ -120,7 +120,7 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{id}/hit_test")
-    public R<ParagraphVo> hitTest(SearchDto dto) {
+    public R<List<ParagraphVo>> hitTest(SearchDto dto) {
         return R.ok(applicationService.hitTest(dto));
     }
 

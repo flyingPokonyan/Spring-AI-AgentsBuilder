@@ -62,7 +62,6 @@ public class ApplicationWorkFlowVersionServiceImpl implements IApplicationWorkFl
     private LambdaQueryWrapper<ApplicationWorkFlowVersion> buildQueryWrapper(ApplicationWorkFlowVersionBo bo) {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ApplicationWorkFlowVersion> lqw = Wrappers.lambdaQuery();
-        lqw.eq(StringUtils.isNotBlank(bo.getWorkFlow()), ApplicationWorkFlowVersion::getWorkFlow, bo.getWorkFlow());
         lqw.eq(bo.getApplicationId() != null, ApplicationWorkFlowVersion::getApplicationId, bo.getApplicationId());
         return lqw;
     }
@@ -116,5 +115,10 @@ public class ApplicationWorkFlowVersionServiceImpl implements IApplicationWorkFl
         }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationWorkFlowVersion>()
                 .in(ApplicationWorkFlowVersion::getApplicationId, appIds)) > 0;
+    }
+
+    @Override
+    public Boolean insert(ApplicationWorkFlowVersion workFlowVersion) {
+        return baseMapper.insert(workFlowVersion) > 0;
     }
 }

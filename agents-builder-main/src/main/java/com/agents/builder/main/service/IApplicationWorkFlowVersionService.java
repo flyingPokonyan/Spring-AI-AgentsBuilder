@@ -48,4 +48,6 @@ public interface IApplicationWorkFlowVersionService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean deleteByAppId(Collection<Long> appIds);
+
+    Boolean insert(ApplicationWorkFlowVersion workFlowVersion);
 }

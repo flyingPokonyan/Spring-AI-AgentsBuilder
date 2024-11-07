@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain.vo;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.main.domain.ApplicationWorkFlowVersion;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
@@ -41,7 +42,7 @@ public class ApplicationWorkFlowVersionVo extends BaseEntity implements Serializ
      */
     @ExcelProperty(value = "")
     @JsonProperty("work_flow")
-    private String workFlow;
+    private LogicFlow workFlow;
 
     /**
      *

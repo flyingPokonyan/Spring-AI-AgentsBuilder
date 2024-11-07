@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain.bo;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.main.domain.ApplicationWorkFlowVersion;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.common.core.validate.AddGroup;
@@ -32,7 +33,7 @@ public class ApplicationWorkFlowVersionBo extends BaseEntity {
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("work_flow")
-    private String workFlow;
+    private LogicFlow workFlow;
 
     /**
      *

@@ -12,10 +12,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
-import com.agents.builder.main.domain.Application;
-import com.agents.builder.main.domain.ApplicationAccessToken;
-import com.agents.builder.main.domain.ApplicationDatasetMapping;
-import com.agents.builder.main.domain.ChatMessage;
+import com.agents.builder.main.domain.*;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
@@ -274,7 +271,10 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     public Boolean publish(Long id, LogicFlow workFlow) {
-        return null;
+        ApplicationWorkFlowVersion flowVersion = new ApplicationWorkFlowVersion();
+        flowVersion.setWorkFlow(workFlow);
+        flowVersion.setApplicationId(id);
+        return workFlowVersionService.insert(flowVersion);
     }
 
     private ApplicationVo getByChatId(Long chatId) {

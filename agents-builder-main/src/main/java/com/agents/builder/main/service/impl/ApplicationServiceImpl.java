@@ -14,6 +14,7 @@ import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.*;
 import com.agents.builder.main.domain.bo.ApplicationBo;
+import com.agents.builder.main.domain.bo.ApplicationChatBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
@@ -245,6 +246,14 @@ public class ApplicationServiceImpl implements IApplicationService {
                     .build());
         }
         boolean isTempChat = chatVo==null && appId!=null;
+
+        if (!isTempChat){
+            // 更新会话名称
+            ApplicationChatBo bo = new ApplicationChatBo();
+            bo.setId(chatVo.getId());
+            bo.setAbstractName(dto.getMessage());
+            chatService.updateByBo(bo);
+        }
 
         ApplicationVo appVO = queryById(isTempChat ? appId : chatVo.getApplicationId());
 

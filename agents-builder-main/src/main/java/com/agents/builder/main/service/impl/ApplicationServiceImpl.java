@@ -1,6 +1,7 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -29,15 +30,17 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -69,11 +72,15 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final ChatMessageContext chatMessageContext;
 
     private final SearchContext searchContext;
+
+    @Value("${ai.agent.app.embedJsPath}")
+    private String embedJsPath;
+
     /**
      * 查询
      */
     @Override
-    public ApplicationVo queryById(Long id){
+    public ApplicationVo queryById(Long id) {
         List<Long> datasetIds = applicationDatasetMappingService.queryList(ApplicationDatasetMappingBo.builder().applicationId(id).build()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
         ApplicationVo applicationVo = baseMapper.selectVoById(id);
         applicationVo.setDatasetIdList(datasetIds);
@@ -129,7 +136,7 @@ public class ApplicationServiceImpl implements IApplicationService {
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         // 添加应用与数据集映射关系
-        if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
+        if (CollUtil.isNotEmpty(bo.getDatasetIdList())) {
             saveDatasetMapping(bo, add);
         }
         // 添加默认accessToken
@@ -159,7 +166,7 @@ public class ApplicationServiceImpl implements IApplicationService {
         Application update = MapstructUtils.convert(bo, Application.class);
         validEntityBeforeSave(update);
 
-        if (CollUtil.isNotEmpty(bo.getDatasetIdList())){
+        if (CollUtil.isNotEmpty(bo.getDatasetIdList())) {
             // 删除旧数据
             applicationDatasetMappingService.deleteByAppId(List.of(update.getId()));
             // 新增
@@ -172,7 +179,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(Application entity){
+    private void validEntityBeforeSave(Application entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -182,7 +189,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     @Transactional
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         // 删除accessToken
@@ -201,15 +208,50 @@ public class ApplicationServiceImpl implements IApplicationService {
     }
 
     @Override
-    public void embed(Long id, HttpServletRequest request) {
-        // todo
+    @SneakyThrows
+    public void embed(EmbedDto dto, HttpServletResponse response) {
+        File file = FileUtil.file(embedJsPath);
+        if (!file.exists()) {
+            throw new ServiceException("获取应用嵌入js脚本文件失败");
+        }
+        ApplicationAccessToken token = accessTokenService.getByToken(dto.getToken());
+        if (token == null || !token.getIsActive()) {
+            throw new ServiceException("token无效或未被启用");
+        }
+        Set<String> whiteList = token.getWhiteList();
+        if (token.getWhiteActive() && !whiteList.contains(ServletUtils.getClientIP())) {
+            throw new ServiceException("非法访问，请联系管理员添加白名单");
+        }
+        String floatIcon = dto.getProtocol() + "://" + dto.getHost() + "/ui/favicon.ico";
+
+        String content = FileUtil.readString(file, StandardCharsets.UTF_8);
+
+        String template = render(content, Map.of("is_auth", "true",
+                "protocol", dto.getProtocol(),
+                "host", dto.getHost(),
+                "token", dto.getToken(),
+                "white_list_str", whiteList == null ? "" : whiteList.stream().collect(Collectors.joining(System.lineSeparator())),
+                "white_active", token.getWhiteActive().toString(),
+                "float_icon", floatIcon,
+                "is_draggable", "false",
+                "show_guide", "false"));
+
+        response.setContentType("text/javascript;charset=UTF-8");
+        response.getWriter().write(template);
+    }
+
+    private String render(String content, Map<String, String> variables) {
+        for (Map.Entry<String, String> entry : variables.entrySet()) {
+            content = content.replace("{{" + entry.getKey() + "}}", entry.getValue());
+        }
+        return content;
     }
 
     @Override
     public List<ParagraphVo> hitTest(SearchDto dto) {
         List<Long> datasetIdList = applicationDatasetMappingService.getByAppId(dto.getAppId()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
         dto.setDatasetIdList(datasetIdList);
-        return searchContext.getService(dto.getSearchMode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
+        return searchContext.getService(dto.getSearchMode(), () -> new ServiceException("暂不支持此检索模式")).search(dto);
     }
 
     @Override
@@ -218,16 +260,16 @@ public class ApplicationServiceImpl implements IApplicationService {
         if (token == null) {
             throw new ServiceException("认证失败");
         }
-        if (!token.getIsActive()){
+        if (!token.getIsActive()) {
             throw new ServiceException("token被禁用");
         }
-        if (token.getWhiteActive() && CollUtil.isNotEmpty(token.getWhiteList())){
+        if (token.getWhiteActive() && CollUtil.isNotEmpty(token.getWhiteList())) {
             String clientIP = ServletUtils.getClientIP();
-            if (!token.getWhiteList().contains(clientIP)){
+            if (!token.getWhiteList().contains(clientIP)) {
                 throw new ServiceException("无权访问，不在白名单范围内");
             }
         }
-        return userService.loginApplication(token.getCreateBy(),token.getApplicationId());
+        return userService.loginApplication(token.getCreateBy(), token.getApplicationId());
     }
 
     @Override
@@ -241,7 +283,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         Long appId = (Long) RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
 
-        if (chatVo==null && appId==null){
+        if (chatVo == null && appId == null) {
             return Flux.just(ChatMessageVo.builder()
                     .content("会话已过期或不存在")
                     .chatId(dto.getChatId())
@@ -249,9 +291,9 @@ public class ApplicationServiceImpl implements IApplicationService {
                     .isEnd(true)
                     .build());
         }
-        boolean isTempChat = chatVo==null && appId!=null;
+        boolean isTempChat = chatVo == null && appId != null;
 
-        if (!isTempChat){
+        if (!isTempChat) {
             // 更新会话名称
             ApplicationChatBo bo = new ApplicationChatBo();
             bo.setId(chatVo.getId());
@@ -276,7 +318,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     public List<ApplicationVo> getVoByIds(List<Long> appIds) {
-        if (CollUtil.isEmpty(appIds)){
+        if (CollUtil.isEmpty(appIds)) {
             return Collections.emptyList();
         }
         return baseMapper.selectVoBatchIds(appIds);
@@ -292,7 +334,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private ApplicationVo getByChatId(Long chatId) {
         ApplicationChatVo chatVo = chatService.queryById(chatId);
-        if (chatVo==null)return null;
+        if (chatVo == null) return null;
         return queryById(chatVo.getApplicationId());
     }
 }

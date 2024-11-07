@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.common.core.workflow.LogicFlow;
+import com.agents.builder.main.domain.EmbedDto;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ApplicationVo;
@@ -10,6 +11,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import reactor.core.publisher.Flux;
 
 import java.util.Collection;
@@ -53,7 +55,7 @@ public interface IApplicationService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    void embed(Long id, HttpServletRequest request);
+    void embed(EmbedDto dto, HttpServletResponse response);
 
     List<ParagraphVo> hitTest(SearchDto dto);
 

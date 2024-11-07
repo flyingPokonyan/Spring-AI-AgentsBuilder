@@ -11,6 +11,7 @@ import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.EmbedDto;
 import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
@@ -22,6 +23,7 @@ import com.agents.builder.main.service.IApplicationDatasetMappingService;
 import com.agents.builder.main.service.IApplicationService;
 import com.agents.builder.main.service.IModelService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -112,9 +114,9 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/embed")
-    public void embed(@NotNull(message = "主键不能为空")
-                                    @RequestParam(name = "application_id") Long id, HttpServletRequest request) {
-        applicationService.embed(id,request);
+    @SaIgnore
+    public void embed(EmbedDto dto, HttpServletResponse response) {
+        applicationService.embed(dto,response);
     }
 
 

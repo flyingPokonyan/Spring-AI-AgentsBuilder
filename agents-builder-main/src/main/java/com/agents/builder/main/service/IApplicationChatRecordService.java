@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.ApplicationChatRecord;
+import com.agents.builder.main.domain.dto.DocImproveDto;
 import com.agents.builder.main.domain.vo.ApplicationChatRecordVo;
 import com.agents.builder.main.domain.bo.ApplicationChatRecordBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -52,4 +53,6 @@ public interface IApplicationChatRecordService {
     Boolean insert(ApplicationChatRecord chatRecords);
 
     List<ApplicationChatRecord> getLastByChatId(Long chatId, int lastN);
+
+    ApplicationChatRecordVo improveDoc(DocImproveDto dto);
 }

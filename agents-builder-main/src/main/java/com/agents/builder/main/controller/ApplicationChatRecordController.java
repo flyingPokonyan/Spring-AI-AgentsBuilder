@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.dto.DocImproveDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -81,8 +82,21 @@ public class ApplicationChatRecordController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/chat_record/{recordId}")
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationChatRecordBo bo) {
+    public R<Void> edit(@PathVariable Long recordId, @Validated(EditGroup.class) @RequestBody ApplicationChatRecordBo bo) {
+        bo.setId(recordId);
         return toAjax(applicationChatRecordService.updateByBo(bo));
+    }
+
+    @RepeatSubmit()
+    @PutMapping("/chat_record/{recordId}/dataset/{datasetId}/document_id/{docId}/improve")
+    public R<ApplicationChatRecordVo> improveDoc(@PathVariable Long recordId,
+                              @PathVariable Long docId,
+                              @PathVariable Long datasetId,
+                              @RequestBody DocImproveDto dto) {
+        dto.setRecordId(recordId);
+        dto.setDatasetId(datasetId);
+        dto.setDocumentId(docId);
+        return R.ok(applicationChatRecordService.improveDoc(dto));
     }
 
 

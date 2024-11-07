@@ -5,6 +5,11 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.bo.ParagraphBo;
+import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.dto.DocImproveDto;
+import com.agents.builder.main.service.IParagraphService;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -34,6 +39,8 @@ import java.util.stream.Collectors;
 public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordService {
 
     private final ApplicationChatRecordMapper baseMapper;
+
+    private final IParagraphService paragraphService;
 
     /**
      * 查询
@@ -138,6 +145,30 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
                 .eq(ApplicationChatRecord::getChatId,chatId)
                 .orderByDesc(ApplicationChatRecord::getCreateTime)
                 .last("limit " + lastN));
+    }
+
+    @Override
+    @Transactional
+    public ApplicationChatRecordVo improveDoc(DocImproveDto dto) {
+        long paragraphId = IdWorker.getId();
+
+        // 添加段落与问题
+        ParagraphBo paragraphBo = new ParagraphBo();
+        paragraphBo.setId(paragraphId);
+        paragraphBo.setDocumentId(dto.getDocumentId());
+        paragraphBo.setContent(dto.getContent());
+        paragraphBo.setTitle(dto.getTitle());
+        paragraphBo.setDatasetId(dto.getDatasetId());
+        paragraphBo.setProblemList(List.of(ProblemBo.builder().content(dto.getProblemText()).build()));
+        paragraphService.insertByBo(paragraphBo);
+
+        // 更新分段关联
+        ApplicationChatRecord chatRecord = new ApplicationChatRecord();
+        chatRecord.setId(dto.getRecordId());
+        chatRecord.setImproveParagraphIdList(List.of(paragraphId));
+        baseMapper.updateById(chatRecord);
+
+        return queryById(dto.getRecordId());
     }
 
     private List<ApplicationChatRecord> getByChatId(Collection<Long> chatIds) {

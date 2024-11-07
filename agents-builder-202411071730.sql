@@ -31,7 +31,7 @@ CREATE TABLE `application` (
   `name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `prologue` varchar(4096) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `dialogue_number` int(11) DEFAULT NULL,
+  `dialogue_number` int(11) DEFAULT '0',
   `dataset_setting` json DEFAULT NULL,
   `model_setting` json DEFAULT NULL,
   `problem_optimization` tinyint(1) DEFAULT NULL,
@@ -56,7 +56,7 @@ CREATE TABLE `application` (
 
 LOCK TABLES `application` WRITE;
 /*!40000 ALTER TABLE `application` DISABLE KEYS */;
-INSERT INTO `application` VALUES ('2024-11-02 17:20:35','2024-11-02 17:20:35',1,1,1852641946750160897,'111','111','您好，我是 MaxKB 小助手，您可以向我提出 MaxKB 使用问题。\n- MaxKB 主要功能有什么？\n- MaxKB 支持哪些大语言模型？\n- MaxKB 支持哪些文档类型？',NULL,'{\"topN\": 3, \"searchMode\": \"embedding\", \"similarity\": 0.6, \"noReferencesSetting\": {\"value\": \"{question}\", \"status\": \"ai_questioning\"}, \"maxParagraphCharNumber\": 5000}','{\"prompt\": \"已知信息：\\n{data}\\n回答要求：\\n- 请使用简洁且专业的语言来回答用户的问题。\\n- 如果你不知道答案，请回答“没有在知识库中查找到相关信息，建议咨询相关技术支持或参考官方文档进行操作”。\\n- 避免提及你是从已知信息中获得的知识。\\n- 请保证答案与已知信息中描述的一致。\\n- 请使用 Markdown 语法优化答案的格式。\\n- 已知信息中的图片、链接地址和脚本语言请直接返回。\\n- 请使用与问题相同的语言来回答。\\n问题：\\n{question}\", \"system\": \"\", \"noReferencesPrompt\": \"\"}',-1,NULL,NULL,'SIMPLE',NULL,NULL,NULL,-1,NULL,-1,'BROWSER',NULL);
+INSERT INTO `application` VALUES ('2024-11-02 17:20:35','2024-11-06 11:41:58',1,1,1852641946750160897,'111','111','您好，我是 MaxKB 小助手，您可以向我提出 MaxKB 使用问题。\n- MaxKB 主要功能有什么？\n- MaxKB 支持哪些大语言模型？\n- MaxKB 支持哪些文档类型？',NULL,'{\"topN\": 3, \"searchMode\": \"embedding\", \"similarity\": 0.6, \"noReferencesSetting\": {\"value\": \"{question}\", \"status\": \"ai_questioning\"}, \"maxParagraphCharNumber\": 5000}','{\"prompt\": \"已知信息：\\n{data}\\n回答要求：\\n- 请使用简洁且专业的语言来回答用户的问题。\\n- 如果你不知道答案，请回答“没有在知识库中查找到相关信息，建议咨询相关技术支持或参考官方文档进行操作”。\\n- 避免提及你是从已知信息中获得的知识。\\n- 请保证答案与已知信息中描述的一致。\\n- 请使用 Markdown 语法优化答案的格式。\\n- 已知信息中的图片、链接地址和脚本语言请直接返回。\\n- 请使用与问题相同的语言来回答。\\n问题：\\n{question}\", \"system\": \"\", \"noReferencesPrompt\": \"{question}\"}',-1,1853725263570526210,NULL,'SIMPLE',NULL,'{\"topK\": null, \"topP\": null, \"maxTokens\": 800, \"chatOptions\": {\"topK\": null, \"topP\": null, \"model\": \"\", \"maxTokens\": 800, \"temperature\": 1.0, \"stopSequences\": [], \"presencePenalty\": null, \"frequencyPenalty\": null}, \"temperature\": 1.0}',NULL,-1,NULL,-1,'BROWSER',NULL);
 /*!40000 ALTER TABLE `application` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -151,7 +151,7 @@ CREATE TABLE `application_chat` (
 
 LOCK TABLES `application_chat` WRITE;
 /*!40000 ALTER TABLE `application_chat` DISABLE KEYS */;
-INSERT INTO `application_chat` VALUES ('2024-11-02 19:40:55','2024-11-02 19:40:55',1,1,1852677260298428419,NULL,1852641946750160897,1852677260298428418);
+INSERT INTO `application_chat` VALUES ('2024-11-02 19:40:55','2024-11-02 19:40:55',1,1,1852677260298428419,NULL,1852641946750160897,1852677260298428418),('2024-11-06 11:04:12','2024-11-06 11:04:12',1,1,1853996778383736834,NULL,1852641946750160897,1853996778383736833),('2024-11-06 11:16:49','2024-11-06 11:16:49',1,1,1853999953455202306,NULL,1852641946750160897,1853999953455202305),('2024-11-06 11:42:02','2024-11-06 11:42:02',1,1,1854006296933146627,NULL,1852641946750160897,1854006296933146626),('2024-11-06 12:24:59','2024-11-06 12:24:59',1,1,1854017108099833857,NULL,1852641946750160897,1854017108095639554),('2024-11-06 15:03:02','2024-11-06 15:03:02',1,1,1854056879765446659,NULL,1852641946750160897,1854056879765446658);
 /*!40000 ALTER TABLE `application_chat` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -174,11 +174,12 @@ CREATE TABLE `application_chat_record` (
   `message_tokens` int(11) DEFAULT '0',
   `answer_tokens` int(11) DEFAULT '0',
   `cost` int(11) DEFAULT '0',
-  `details` json NOT NULL,
-  `improve_paragraph_id_list` json NOT NULL,
+  `details` json DEFAULT NULL,
+  `improve_paragraph_id_list` json DEFAULT NULL,
   `run_time` double DEFAULT '0',
-  `index` int(11) DEFAULT NULL,
+  `record_index` int(11) DEFAULT NULL,
   `chat_id` bigint(20) DEFAULT NULL,
+  `application_id` bigint(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -189,6 +190,7 @@ CREATE TABLE `application_chat_record` (
 
 LOCK TABLES `application_chat_record` WRITE;
 /*!40000 ALTER TABLE `application_chat_record` DISABLE KEYS */;
+INSERT INTO `application_chat_record` VALUES ('2024-11-06 17:07:18','2024-11-06 17:07:18',NULL,NULL,1854088152017805314,-1,'你好','你好！有什么可以帮助你的吗？',0,0,0,NULL,NULL,-0.685,NULL,1854056879765446659,NULL),('2024-11-06 17:16:33','2024-11-06 17:16:33',NULL,NULL,1854090325351051265,-1,'hello','Hello! How can I assist you today?',0,0,0,NULL,NULL,-37.448,NULL,1854056879765446659,NULL),('2024-11-06 17:19:32','2024-11-06 17:19:32',NULL,NULL,1854091061120053250,-1,'hello','Hello! How can I help you today?',0,0,0,NULL,NULL,-41.311,NULL,1854056879765446659,NULL),('2024-11-06 17:21:33','2024-11-06 17:21:33',NULL,NULL,1854091736704901121,-1,'hello','Hello! How can I assist you today?',0,0,0,NULL,NULL,-1.135,NULL,1854056879765446659,NULL),('2024-11-06 17:22:35','2024-11-06 17:22:35',NULL,NULL,1854091994470031361,-1,'Hello','Hello! How can I help you today?',0,0,0,NULL,NULL,1.093,NULL,1854056879765446659,NULL),('2024-11-06 17:35:20','2024-11-06 17:35:20',NULL,NULL,1854092203187056642,-1,'Hello','Hello again! Is there something specific you would like to talk about or ask about?',0,0,0,NULL,NULL,716.346,NULL,1854056879765446659,NULL),('2024-11-06 17:36:04','2024-11-06 17:36:04',NULL,NULL,1854095390602178562,-1,'hello','Hello! How can I assist you today?',0,0,0,NULL,NULL,1.112,NULL,1854056879765446659,NULL),('2024-11-06 17:53:37','2024-11-06 17:53:37',NULL,NULL,1854099803278516226,-1,'今天天气怎么样','我目前无法获取实时天气信息。你可以查看当地的天气预报或者访问气象网站来获取最新的天气情况。如果你告诉我你所在的城市，我可以提供一些一般性的气候信息或者帮助你找到获取天气信息的方法。',0,0,0,NULL,NULL,2.024,NULL,1854056879765446659,NULL);
 /*!40000 ALTER TABLE `application_chat_record` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -327,7 +329,7 @@ CREATE TABLE `document` (
   `status` int(11) DEFAULT '0',
   `is_active` tinyint(1) DEFAULT '1',
   `type` int(11) DEFAULT '0',
-  `meta` json NOT NULL,
+  `meta` json DEFAULT NULL,
   `dataset_id` bigint(20) DEFAULT NULL,
   `hit_handling_method` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'optimization',
   `directly_return_similarity` double DEFAULT '0.9',
@@ -341,6 +343,7 @@ CREATE TABLE `document` (
 
 LOCK TABLES `document` WRITE;
 /*!40000 ALTER TABLE `document` DISABLE KEYS */;
+INSERT INTO `document` VALUES ('2024-11-05 17:34:22','2024-11-05 17:56:22',1,1,1853732576851132417,'123',0,0,1,0,NULL,1853730708406161410,'optimization',0.9);
 /*!40000 ALTER TABLE `document` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -555,7 +558,7 @@ CREATE TABLE `problem` (
 
 LOCK TABLES `problem` WRITE;
 /*!40000 ALTER TABLE `problem` DISABLE KEYS */;
-INSERT INTO `problem` VALUES ('2024-11-05 17:30:18','2024-11-05 17:30:18',1,1,1853731556192423938,'111',0,1853730708406161410);
+INSERT INTO `problem` VALUES ('2024-11-05 17:30:18','2024-11-05 17:54:56',1,1,1853731556192423938,'1112',0,1853730708406161410);
 /*!40000 ALTER TABLE `problem` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -773,4 +776,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-11-05 17:32:40
+-- Dump completed on 2024-11-07 17:30:43

@@ -70,7 +70,6 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
         lqw.eq(StringUtils.isNotBlank(bo.getAnswerText()), ApplicationChatRecord::getAnswerText, bo.getAnswerText());
         lqw.eq(bo.getMessageTokens() != null, ApplicationChatRecord::getMessageTokens, bo.getMessageTokens());
         lqw.eq(bo.getAnswerTokens() != null, ApplicationChatRecord::getAnswerTokens, bo.getAnswerTokens());
-        lqw.eq(StringUtils.isNotBlank(bo.getDetails()), ApplicationChatRecord::getDetails, bo.getDetails());
         lqw.eq(bo.getRunTime() != null, ApplicationChatRecord::getRunTime, bo.getRunTime());
         lqw.eq(bo.getChatId() != null, ApplicationChatRecord::getChatId, bo.getChatId());
         return lqw;

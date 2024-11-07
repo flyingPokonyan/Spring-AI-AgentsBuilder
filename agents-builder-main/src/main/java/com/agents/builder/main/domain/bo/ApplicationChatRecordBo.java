@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 业务对象 application_chat_record
@@ -74,7 +75,7 @@ public class ApplicationChatRecordBo extends BaseEntity {
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String details;
+    private List<Map<String, Object>> details;
 
     /**
      *

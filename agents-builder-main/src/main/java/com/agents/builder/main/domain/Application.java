@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
@@ -88,7 +89,9 @@ public class Application extends BaseEntity {
     /**
      *
      */
-    private String workFlow;
+    @TableField(value = "work_flow",
+            typeHandler = FastjsonTypeHandler.class)
+    private LogicFlow workFlow;
 
     /**
      *

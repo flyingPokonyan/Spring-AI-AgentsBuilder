@@ -98,12 +98,16 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     }
 
     protected Flux<ChatMessageVo> buildStreamReply(String content,ChatMessage chatMessage,boolean isEnd){
-        return Flux.just(ChatMessageVo.builder()
+        return Flux.just(buildChatMessageVo(content,chatMessage,isEnd));
+    }
+
+    protected ChatMessageVo buildChatMessageVo(String content,ChatMessage chatMessage,boolean isEnd){
+        return ChatMessageVo.builder()
                 .id(chatMessage.getRecordId())
                 .chatId(chatMessage.getChatId())
                 .content(content)
                 .operate(true)
                 .isEnd(isEnd)
-                .build());
+                .build();
     }
 }

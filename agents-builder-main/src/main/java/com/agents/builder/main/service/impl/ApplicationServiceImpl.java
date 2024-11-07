@@ -106,7 +106,6 @@ public class ApplicationServiceImpl implements IApplicationService {
         lqw.eq(bo.getModelId() != null, Application::getModelId, bo.getModelId());
         lqw.eq(StringUtils.isNotBlank(bo.getIcon()), Application::getIcon, bo.getIcon());
         lqw.eq(StringUtils.isNotBlank(bo.getType()), Application::getType, bo.getType());
-        lqw.eq(StringUtils.isNotBlank(bo.getWorkFlow()), Application::getWorkFlow, bo.getWorkFlow());
         lqw.eq(bo.getSttModelId() != null, Application::getSttModelId, bo.getSttModelId());
         lqw.eq(bo.getSttModelEnable() != null, Application::getSttModelEnable, bo.getSttModelEnable());
         lqw.eq(bo.getTtsModelId() != null, Application::getTtsModelId, bo.getTtsModelId());

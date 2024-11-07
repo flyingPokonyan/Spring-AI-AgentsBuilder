@@ -1,5 +1,6 @@
 package com.agents.builder.main.domain.bo;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.common.core.validate.AddGroup;
@@ -93,7 +94,7 @@ public class ApplicationBo extends BaseEntity {
      *
      */
     @JsonProperty("work_flow")
-    private String workFlow;
+    private LogicFlow workFlow;
 
     /**
      *
@@ -140,7 +141,6 @@ public class ApplicationBo extends BaseEntity {
     @JsonProperty("dataset_id_list")
     private List<Long> datasetIdList;
 
-
-
+    private Long applicationId;
 
 }

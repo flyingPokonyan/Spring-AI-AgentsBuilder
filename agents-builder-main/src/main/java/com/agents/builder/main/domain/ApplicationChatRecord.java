@@ -2,10 +2,12 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import lombok.*;
 
 import java.io.Serial;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 对象 application_chat_record
@@ -63,7 +65,9 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
-    private String details;
+    @TableField(value = "details",
+            typeHandler = FastjsonTypeHandler.class)
+    private List<Map<String, Object>> details;
 
     /**
      *
@@ -85,5 +89,5 @@ public class ApplicationChatRecord extends BaseEntity {
      */
     private Long chatId;
 
-
+    private Long applicationId;
 }

@@ -14,6 +14,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -81,7 +82,7 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      *
      */
     @ExcelProperty(value = "")
-    private String details;
+    private List<Map<String, Object>> details;
 
     /**
      *
@@ -109,6 +110,8 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
     @ExcelProperty(value = "")
     @JsonProperty("chat")
     private Long chatId;
+
+    private Long applicationId;
 
 
 }

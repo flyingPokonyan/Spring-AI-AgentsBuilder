@@ -77,16 +77,9 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
                 return buildStreamReply(app.getDatasetSetting().getNoReferencesSetting().getValue(),chatMessage,true);
             }
             // 继续向AI提问
-
-
             return chatClientRequest
                     .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(),chatMessage.getMessage(),""))
-                    .stream().content()
-                    .map(answer -> ChatMessageVo.builder()
-                            .id(chatMessage.getRecordId())
-                            .chatId(chatMessage.getChatId())
-                            .content(answer)
-                            .isEnd(false).build())
+                    .stream().content().map(answer -> buildChatMessageVo(answer,chatMessage,false))
                     .concatWith(buildStreamReply("",chatMessage,true));
         }
 
@@ -94,12 +87,7 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
 
         return chatClientRequest
                 .user(setPromptParams(app.getModelSetting().getPrompt(),chatMessage.getMessage(),data))
-                .stream().content()
-                .map(answer -> ChatMessageVo.builder()
-                        .id(chatMessage.getRecordId())
-                        .chatId(chatMessage.getChatId())
-                        .content(answer)
-                        .isEnd(false).build())
+                .stream().content().map(answer -> buildChatMessageVo(answer,chatMessage,false))
                 .concatWith(buildStreamReply("",chatMessage,true));
     }
 

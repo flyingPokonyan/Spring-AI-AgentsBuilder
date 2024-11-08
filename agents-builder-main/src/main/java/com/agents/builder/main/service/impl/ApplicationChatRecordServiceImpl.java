@@ -5,9 +5,14 @@ import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.dto.DocImproveDto;
+import com.agents.builder.main.domain.vo.DatasetVo;
+import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.mapper.DatasetMapper;
 import com.agents.builder.main.service.IParagraphService;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -22,11 +27,9 @@ import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Service业务层处理
@@ -42,12 +45,29 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
 
     private final IParagraphService paragraphService;
 
+    private final DatasetMapper datesetMapper;
+
     /**
      * 查询
      */
     @Override
     public ApplicationChatRecordVo queryById(Long id){
         return baseMapper.selectVoById(id);
+    }
+
+    @Override
+    public ApplicationChatRecordVo getDetail(Long id, Long chatId) {
+        ApplicationChatRecordVo chatRecordVo = baseMapper.selectVoById(id);
+        if (chatRecordVo==null){
+            List<ApplicationChatRecord> chatRecords = (List<ApplicationChatRecord>) RedisUtils.hGet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY, chatId.toString());
+            if (chatRecords!=null){
+                chatRecordVo = MapstructUtils.convert(chatRecords.stream().filter(item->item.getId().equals(id)).findFirst().orElse(new ApplicationChatRecord()),ApplicationChatRecordVo.class);
+            }
+        }
+        List<ParagraphVo> paragraphVoList = paragraphService.selectVoBatchIds(chatRecordVo.getImproveParagraphIdList());
+        chatRecordVo.setParagraphList(paragraphVoList);
+        chatRecordVo.setDatasetList(datesetMapper.selectVoBatchIds(paragraphVoList.stream().map(ParagraphVo::getDatasetId).collect(Collectors.toList())));
+        return chatRecordVo;
     }
 
     /**
@@ -57,6 +77,31 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
     public TableDataInfo<ApplicationChatRecordVo> queryPageList(ApplicationChatRecordBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<ApplicationChatRecord> lqw = buildQueryWrapper(bo);
         Page<ApplicationChatRecordVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+
+        List<Long> paragraphIdList = result.getRecords().stream().flatMap(item -> item.getImproveParagraphIdList().stream()).distinct().collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(paragraphIdList)){
+
+            HashMap<Long, DatasetVo> paragraphDatesetMap = new HashMap<>();
+
+            List<ParagraphVo> paragraphVoList = paragraphService.selectVoBatchIds(paragraphIdList);
+
+            Map<Long, DatasetVo> datasetVoMap = datesetMapper.selectVoBatchIds(paragraphVoList.stream().map(ParagraphVo::getDatasetId).collect(Collectors.toList()))
+                    .stream().distinct().collect(Collectors.toMap(DatasetVo::getId, item -> item));
+
+            paragraphVoList.forEach(item -> paragraphDatesetMap.put(item.getId(), datasetVoMap.get(item.getDatasetId())));
+
+            Map<Long, ParagraphVo> paragraphVoMap = paragraphVoList.stream().collect(Collectors.toMap(ParagraphVo::getId, item -> item));
+
+            // 组装关联的知识库与分段数据
+            result.getRecords().forEach(item -> {
+                List<ParagraphVo> improveParagraphList = item.getImproveParagraphIdList().stream().map(paragraphVoMap::get).collect(Collectors.toList());
+                List<DatasetVo> datasetList = CollUtil.distinct(improveParagraphList.stream().map(p->paragraphDatesetMap.get(p.getId())).filter(Objects::nonNull).collect(Collectors.toList()),DatasetVo::getId,false);
+                item.setDatasetList(datasetList);
+                item.setParagraphList(improveParagraphList);
+            });
+        }
+
         return TableDataInfo.build(result);
     }
 
@@ -170,6 +215,8 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
 
         return queryById(dto.getRecordId());
     }
+
+
 
     private List<ApplicationChatRecord> getByChatId(Collection<Long> chatIds) {
         if (CollUtil.isEmpty(chatIds)){

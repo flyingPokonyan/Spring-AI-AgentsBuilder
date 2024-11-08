@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("system_setting")
+@TableName(value = "system_setting",autoResultMap = true)
 public class SystemSetting extends BaseEntity {
 
     @Serial

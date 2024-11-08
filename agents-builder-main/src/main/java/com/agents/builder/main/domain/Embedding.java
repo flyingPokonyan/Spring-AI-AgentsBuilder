@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("embedding")
+@TableName(value = "embedding",autoResultMap = true)
 public class Embedding extends BaseEntity {
 
     @Serial

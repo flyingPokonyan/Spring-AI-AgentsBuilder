@@ -82,6 +82,7 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("execution_details")
     private List<Map<String, Object>> details;
 
     /**
@@ -89,7 +90,7 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      */
     @ExcelProperty(value = "")
     @JsonProperty("improve_paragraph_id_list")
-    private List<Long> improveParagraphIdList;
+    private List<Long> improveParagraphIdList = List.of();
 
     /**
      *
@@ -102,16 +103,21 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("index")
     private Long recordIndex;
 
     /**
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("chat")
+    @JsonProperty("chat_id")
     private Long chatId;
 
     private Long applicationId;
 
+    @JsonProperty("dataset_list")
+    private List<DatasetVo> datasetList;
 
+    @JsonProperty("paragraph_list")
+    private List<ParagraphVo> paragraphList;
 }

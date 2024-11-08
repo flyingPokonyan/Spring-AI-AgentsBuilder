@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("document")
+@TableName(value = "document",autoResultMap = true)
 public class Document extends BaseEntity {
 
     @Serial

@@ -17,7 +17,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("application_chat_record")
+@TableName(value = "application_chat_record",autoResultMap = true)
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
@@ -72,6 +72,8 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
+    @TableField(value = "improve_paragraph_id_list",
+            typeHandler = FastjsonTypeHandler.class)
     private List<Long> improveParagraphIdList;
 
     /**

@@ -65,4 +65,5 @@ public interface IParagraphService {
     Boolean updateIsActiveByDocId(Long docId, Boolean isActive);
 
     List<EmbedDocument> getEmbedDocuments(List<Long> documentIds);
+
 }

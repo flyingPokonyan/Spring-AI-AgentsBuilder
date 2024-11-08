@@ -18,7 +18,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("dataset")
+@TableName(value = "dataset",autoResultMap = true)
 public class Dataset extends BaseEntity {
 
     @Serial

@@ -203,6 +203,7 @@ public class ParagraphServiceImpl implements IParagraphService {
         return embedDocumentList;
     }
 
+
     private void buildProblemAndMappings(List<Problem> problemList, List<ProblemParagraphMapping> mappingList, List<ProblemBo> problemBoList) {
         problemBoList.forEach(problemBo->{
             problemList.add(MapstructUtils.convert(problemBo, Problem.class));

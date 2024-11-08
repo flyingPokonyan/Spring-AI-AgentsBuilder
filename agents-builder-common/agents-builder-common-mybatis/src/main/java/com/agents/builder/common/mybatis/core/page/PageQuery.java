@@ -46,7 +46,7 @@ public class PageQuery implements Serializable {
      */
     private String isAsc;
 
-    private Boolean orderAsc = false;
+    private Boolean order_asc = false;
 
     /**
      * 当前记录起始索引 默认值
@@ -88,7 +88,7 @@ public class PageQuery implements Serializable {
         if (StringUtils.isBlank(isAsc)){
             isAsc = "desc";
         }
-        if (orderAsc){
+        if (order_asc){
             isAsc = "asc";
         }
         String orderBy = SqlUtil.escapeOrderBySql(orderByColumn);

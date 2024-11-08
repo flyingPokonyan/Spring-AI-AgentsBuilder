@@ -55,4 +55,6 @@ public interface IApplicationChatRecordService {
     List<ApplicationChatRecord> getLastByChatId(Long chatId, int lastN);
 
     ApplicationChatRecordVo improveDoc(DocImproveDto dto);
+
+    ApplicationChatRecordVo getDetail(Long id, Long chatId);
 }

@@ -59,9 +59,9 @@ public class ApplicationChatRecordController extends BaseController {
      */
 
     @GetMapping("/chat_record/{id}")
-    public R<ApplicationChatRecordVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(applicationChatRecordService.queryById(id));
+    public R<ApplicationChatRecordVo> getInfo(@NotNull(message = "主键不能为空") @PathVariable Long id,
+                                              @PathVariable Long chatId) {
+        return R.ok(applicationChatRecordService.getDetail(id,chatId));
     }
 
     /**

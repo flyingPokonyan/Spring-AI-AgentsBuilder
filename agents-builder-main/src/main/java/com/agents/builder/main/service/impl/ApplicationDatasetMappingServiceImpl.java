@@ -139,7 +139,7 @@ public class ApplicationDatasetMappingServiceImpl implements IApplicationDataset
     }
 
     @Override
-    public List<ApplicationDatasetMappingVo> getByAppId(String appId) {
+    public List<ApplicationDatasetMappingVo> getByAppId(Long appId) {
         return baseMapper.selectVoList(new LambdaQueryWrapper<ApplicationDatasetMapping>()
                 .eq(ApplicationDatasetMapping::getApplicationId,appId));
     }

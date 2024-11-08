@@ -118,7 +118,8 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{id}/hit_test")
-    public R<List<ParagraphVo>> hitTest(SearchDto dto) {
+    public R<List<ParagraphVo>> hitTest(@PathVariable Long id, SearchDto dto) {
+        dto.setApplication_id(id);
         return R.ok(applicationService.hitTest(dto));
     }
 

@@ -55,5 +55,5 @@ public interface IApplicationDatasetMappingService {
 
     List<ApplicationDatasetMappingVo> getByDatasetId(Long datasetId);
 
-    List<ApplicationDatasetMappingVo> getByAppId(String appId);
+    List<ApplicationDatasetMappingVo> getByAppId(Long appId);
 }

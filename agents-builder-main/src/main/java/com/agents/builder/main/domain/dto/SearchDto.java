@@ -27,7 +27,7 @@ public class SearchDto {
     private String search_mode;
 
     @JsonProperty("application_id")
-    private String application_id;
+    private Long application_id;
 
     private List<Long> datasetIdList;
 

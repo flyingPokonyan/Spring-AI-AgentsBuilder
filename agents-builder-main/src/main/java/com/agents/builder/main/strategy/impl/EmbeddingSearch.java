@@ -45,6 +45,10 @@ public class EmbeddingSearch extends SearchCommon {
 
         List<DatasetVo> datasetVoList = datasetService.selectVoBatchIds(dto.getDatasetIdList());
 
+        if (CollUtil.isEmpty(datasetVoList)){
+            return Collections.emptyList();
+        }
+
         List<Long> modelIdList = datasetVoList
                 .stream().map(DatasetVo::getEmbeddingModeId)
                 .collect(Collectors.toList());

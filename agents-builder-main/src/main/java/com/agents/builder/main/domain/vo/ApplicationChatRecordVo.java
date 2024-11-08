@@ -42,7 +42,7 @@ public class ApplicationChatRecordVo extends BaseEntity implements Serializable 
      */
     @ExcelProperty(value = "")
     @JsonProperty("vote_status")
-    private Integer voteStatus;
+    private String voteStatus;
 
     /**
      *

@@ -1,5 +1,6 @@
 package com.agents.builder.main.advisor;
 
+import com.agents.builder.main.constants.ChatConstants;
 import org.springframework.ai.chat.client.advisor.AbstractChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.api.AdvisedRequest;
@@ -36,13 +37,13 @@ public class ServiceChatMemoryAdvisor extends MessageChatMemoryAdvisor {
     public AdvisedResponse aroundCall(AdvisedRequest advisedRequest, CallAroundAdvisorChain chain) {
         advisedRequest = this.before(advisedRequest);
         AdvisedResponse advisedResponse = chain.nextAroundCall(advisedRequest);
-        this.observeAfter(advisedResponse);
+        this.observeAfter(advisedResponse,System.currentTimeMillis());
         return advisedResponse;
     }
 
     public Flux<AdvisedResponse> aroundStream(AdvisedRequest advisedRequest, StreamAroundAdvisorChain chain) {
         Flux<AdvisedResponse> advisedResponses = this.doNextWithProtectFromBlockingBefore(advisedRequest, chain, this::before);
-        return (new MessageAggregator()).aggregateAdvisedResponse(advisedResponses, this::observeAfter);
+        return (new MessageAggregator()).aggregateAdvisedResponse(advisedResponses, advisedResponse -> observeAfter(advisedResponse,System.currentTimeMillis()));
     }
 
     private AdvisedRequest before(AdvisedRequest request) {
@@ -59,7 +60,8 @@ public class ServiceChatMemoryAdvisor extends MessageChatMemoryAdvisor {
         return advisedRequest;
     }
 
-    private void observeAfter(AdvisedResponse advisedResponse) {
+    private void observeAfter(AdvisedResponse advisedResponse,long endTime) {
+
         Usage usage = advisedResponse.response().getMetadata().getUsage();
         Long generationTokens = usage.getGenerationTokens();
         Long promptTokens = usage.getPromptTokens();
@@ -70,6 +72,7 @@ public class ServiceChatMemoryAdvisor extends MessageChatMemoryAdvisor {
             metadata.put(MESSAGE_TOKENS,promptTokens);
             metadata.put(ANSWER_TOKENS,generationTokens);
             metadata.put(TOTAL_TOKENS,totalTokens);
+            metadata.put(END_TIME,endTime);
             return message;
         }).toList();
         this.getChatMemoryStore().add(this.doGetConversationId(advisedResponse.adviseContext()),  assistantMessages);

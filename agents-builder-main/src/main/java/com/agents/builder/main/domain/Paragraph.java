@@ -22,42 +22,42 @@ public class Paragraph extends BaseEntity {
     private static final long serialVersionUID = 1L;
 
     /**
-     * 
+     *
      */
     private Long id;
 
     /**
-     * 
+     *
      */
     private String content;
 
     /**
-     * 
+     *
      */
     private String title;
 
     /**
-     * 
+     *
      */
-    private Integer status;
+    private String status;;
 
     /**
-     * 
+     *
      */
     private Long hitNum;
 
     /**
-     * 
+     *
      */
     private Boolean isActive;
 
     /**
-     * 
+     *
      */
     private Long datasetId;
 
     /**
-     * 
+     *
      */
     private Long documentId;
 

@@ -102,7 +102,7 @@ public class LoginUser implements Serializable {
     private Long appId;
 
     @JsonProperty("is_edit_password")
-    private Boolean isEditPassword = true;
+    private Boolean isEditPassword = false;
 
     /**
      * 获取登录id

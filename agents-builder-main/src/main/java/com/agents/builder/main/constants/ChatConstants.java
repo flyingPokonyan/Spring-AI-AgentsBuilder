@@ -47,4 +47,5 @@ public class ChatConstants {
     public static final String ANSWER_TOKENS = "answer_tokens";
 
     public static final String TOTAL_TOKENS = "total_tokens";
+    public static final String END_TIME = "end_time";
 }

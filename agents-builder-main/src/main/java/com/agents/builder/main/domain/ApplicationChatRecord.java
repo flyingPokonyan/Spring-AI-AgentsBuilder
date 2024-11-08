@@ -35,7 +35,7 @@ public class ApplicationChatRecord extends BaseEntity {
     /**
      *
      */
-    private Integer voteStatus;
+    private String voteStatus;
 
     /**
      *

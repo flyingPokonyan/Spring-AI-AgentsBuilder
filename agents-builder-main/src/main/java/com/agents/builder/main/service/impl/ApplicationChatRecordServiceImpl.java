@@ -66,7 +66,9 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
         }
         List<ParagraphVo> paragraphVoList = paragraphService.selectVoBatchIds(chatRecordVo.getImproveParagraphIdList());
         chatRecordVo.setParagraphList(paragraphVoList);
-        chatRecordVo.setDatasetList(datesetMapper.selectVoBatchIds(paragraphVoList.stream().map(ParagraphVo::getDatasetId).collect(Collectors.toList())));
+        if (CollUtil.isNotEmpty(paragraphVoList)) {
+            chatRecordVo.setDatasetList(datesetMapper.selectVoBatchIds(paragraphVoList.stream().map(ParagraphVo::getDatasetId).collect(Collectors.toList())));
+        }
         return chatRecordVo;
     }
 

@@ -52,7 +52,7 @@ public class ParagraphVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Integer status;
+    private String status;;
 
     /**
      *

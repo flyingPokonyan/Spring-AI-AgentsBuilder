@@ -73,7 +73,7 @@ public class TempChatMemory implements ChatMemory {
                 .messageTokens((Long) aiMessage.getMetadata().get(MESSAGE_TOKENS))
                 .applicationId(appId)
                 .answerTokens((Long) aiMessage.getMetadata().get(ANSWER_TOKENS))
-                .runTime((System.currentTimeMillis() - ((Long)userMsg.getMetadata().get(START_TIME)))/1000.0)
+                .runTime(((Long)aiMessage.getMetadata().get(END_TIME)  - ((Long)userMsg.getMetadata().get(START_TIME)))/1000.0)
                 .build();
 
         if (CollectionUtils.isEmpty(documents)){

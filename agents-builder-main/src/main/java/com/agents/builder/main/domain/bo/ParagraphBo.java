@@ -43,7 +43,7 @@ public class ParagraphBo extends BaseEntity {
     /**
      *
      */
-    private Integer status;
+    private String status;;
 
     /**
      *

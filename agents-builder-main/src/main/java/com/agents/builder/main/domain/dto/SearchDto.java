@@ -15,19 +15,19 @@ import java.util.List;
 public class SearchDto {
 
     @JsonProperty("query_text")
-    private String query;
+    private String query_text;
 
     @JsonProperty("top_number")
-    private Integer topN;
+    private Integer top_number;
 
     @JsonProperty("similarity")
     private Double similarity;
 
     @JsonProperty("search_mode")
-    private String searchMode;
+    private String search_mode;
 
     @JsonProperty("application_id")
-    private String appId;
+    private String application_id;
 
     private List<Long> datasetIdList;
 

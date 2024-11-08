@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.Map;
+
 /**
  * 业务对象 embedding
  *
@@ -56,7 +58,7 @@ public class EmbeddingBo extends BaseEntity {
      *
      */
     @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String meta;
+    private Map<String,Object> meta;
 
     /**
      *

@@ -1,6 +1,6 @@
 agent:
   # 名称
-  name: AI-Agent
+  name: AgentsBuilder
   # 版本
   version: ${revision}
   # 版权年份

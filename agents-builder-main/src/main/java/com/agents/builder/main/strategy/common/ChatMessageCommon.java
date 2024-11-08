@@ -64,8 +64,8 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
         return searchStrategy.search(SearchDto.builder()
                 .similarity(datasetSetting.getSimilarity())
                 .datasetIdList(datasetIdList)
-                .query(question)
-                .topN(datasetSetting.getTopN())
+                .query_text(question)
+                .top_number(datasetSetting.getTopN())
                 .maxParagraphCharNumber(datasetSetting.getMaxParagraphCharNumber()).build());
     }
 

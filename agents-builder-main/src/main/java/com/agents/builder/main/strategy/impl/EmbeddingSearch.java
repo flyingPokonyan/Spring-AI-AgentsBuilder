@@ -75,7 +75,7 @@ public class EmbeddingSearch extends SearchCommon {
 
         List<ParagraphVo> paragraphVoList = paragraphService.selectVoBatchIds(scoreMap.keySet());
 
-        return paragraphVoList.stream().map(item -> {
+        return paragraphVoList.stream().filter(paragraph->paragraph.getIsActive()).map(item -> {
             BigDecimal decimal = BigDecimal.valueOf((1 - scoreMap.get(item.getId())));
             item.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
             return item;
@@ -84,17 +84,14 @@ public class EmbeddingSearch extends SearchCommon {
 
 
     private SearchRequest buildSimilaritySearchRequest(SearchDto dto) {
-        return SearchRequest.query(dto.getQuery())
-                .withFilterExpression(buildExpression())
-                .withTopK(dto.getTopN())
+        return SearchRequest.query(dto.getQuery_text())
+//                .withFilterExpression(buildExpression())
+                .withTopK(dto.getTop_number())
                 .withSimilarityThreshold(dto.getSimilarity());
     }
 
     private Filter.Expression buildExpression() {
-        return new Filter.Expression(
-                AND,
-                new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ACTIVE), new Filter.Value(true))
-        );
+        return new Filter.Expression(EQ, new Filter.Key(DocMetaData.METADATA_ACTIVE), new Filter.Value(true));
     }
 
 

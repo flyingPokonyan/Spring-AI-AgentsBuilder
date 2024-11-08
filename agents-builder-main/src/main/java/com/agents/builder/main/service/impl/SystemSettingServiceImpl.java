@@ -62,7 +62,6 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<SystemSetting> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getType() != null, SystemSetting::getType, bo.getType());
-        lqw.eq(StringUtils.isNotBlank(bo.getMeta()), SystemSetting::getMeta, bo.getMeta());
         return lqw;
     }
 

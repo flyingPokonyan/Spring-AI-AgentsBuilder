@@ -50,10 +50,10 @@ public class DatasetSearchNode extends ChainNode {
 
         List<ParagraphVo> paragraphVoList = searchStrategy.search(SearchDto.builder()
                 .datasetIdList(datasetIdList)
-                .query(question)
+                .query_text(question)
                 .maxParagraphCharNumber(datasetSetting.getMaxParagraphCharNumber())
                 .similarity(datasetSetting.getSimilarity())
-                .topN(datasetSetting.getTopN())
+                .top_number(datasetSetting.getTopN())
                 .build());
 
         String documentText = paragraphVoList

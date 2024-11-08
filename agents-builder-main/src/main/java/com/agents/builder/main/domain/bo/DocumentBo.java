@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 业务对象 document
@@ -44,7 +45,7 @@ public class DocumentBo extends BaseEntity {
     /**
      *
      */
-    private Integer status;
+    private String status;
 
     /**
      *
@@ -60,7 +61,7 @@ public class DocumentBo extends BaseEntity {
     /**
      *
      */
-    private String meta;
+    private Map<String,Object> meta;
 
     /**
      *

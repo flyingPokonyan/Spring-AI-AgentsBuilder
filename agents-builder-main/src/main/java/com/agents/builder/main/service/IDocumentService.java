@@ -41,7 +41,7 @@ public interface IDocumentService {
     /**
      * 修改
      */
-    Boolean updateByBo(DocumentBo bo);
+    DocumentVo updateByBo(DocumentBo bo);
 
     /**
      * 校验并批量删除信息

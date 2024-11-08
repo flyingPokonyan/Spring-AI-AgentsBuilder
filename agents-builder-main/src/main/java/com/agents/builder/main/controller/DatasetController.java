@@ -96,8 +96,8 @@ public class DatasetController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody DatasetBo bo) {
-        return toAjax(datasetService.insertByBo(bo));
+    public R<DatasetVo> add(@Validated(AddGroup.class) @RequestBody DatasetBo bo) {
+        return R.ok(datasetService.insertByBo(bo));
     }
 
     /**

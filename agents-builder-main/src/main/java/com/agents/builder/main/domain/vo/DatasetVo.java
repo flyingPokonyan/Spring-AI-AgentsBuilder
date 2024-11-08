@@ -14,6 +14,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -59,7 +60,7 @@ public class DatasetVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String meta;
+    private Map<String,Object> meta;
 
     /**
      *

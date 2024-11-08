@@ -2,27 +2,21 @@ package com.agents.builder.common.ai.strategy.common;
 
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
 import com.agents.builder.common.redis.utils.RedisUtils;
+import org.springframework.ai.autoconfigure.vectorstore.milvus.MilvusVectorStoreProperties;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class BaseEmbeddingModelBuilder implements EmbeddingModelBuilder {
 
-    private static long expiredTime = 24*60*60;
-
+    @Autowired
+    protected MilvusVectorStoreProperties milvusVectorStoreProperties;
 
     public EmbeddingModel build(String apiKey, String baseUrl,String modelName) {
-        String key = baseUrl + apiKey + modelName;
-        EmbeddingModel embeddingModel = (EmbeddingModel) RedisUtils.get(key);
-        if (embeddingModel != null) {
-            RedisUtils.expire(key,expiredTime);
-            return embeddingModel;
-        }
-        EmbeddingModel newModel = getEmbeddingModel(apiKey, baseUrl,modelName);
-        RedisUtils.set(key,newModel,expiredTime);
-        return newModel;
+        return getEmbeddingModel(apiKey, baseUrl,modelName);
     }
 
     @Override

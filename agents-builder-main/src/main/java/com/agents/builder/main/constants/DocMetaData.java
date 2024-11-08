@@ -23,5 +23,5 @@ public class DocMetaData {
 
     public static final String METADATA_CONTENT = "content";
 
-    public static final String METADATA_ACTIVE = "active";
+    public static final String METADATA_ACTIVE = "is_active";
 }

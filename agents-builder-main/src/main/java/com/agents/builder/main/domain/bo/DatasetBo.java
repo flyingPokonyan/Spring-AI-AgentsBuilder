@@ -10,6 +10,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.Map;
+
 /**
  * 业务对象 dataset
  *
@@ -47,7 +49,7 @@ public class DatasetBo extends BaseEntity {
     /**
      *
      */
-    private String meta;
+    private Map<String,Object> meta;
 
 
 

@@ -8,6 +8,6 @@ public class RocketMQConstants {
      */
     public static final long TIMEOUT = 3000;
 
-    public static final String DOC_EMBED_TOPIC = "doc-embed-topic";
+    public static final String DOC_EMBED_TOPIC = "document-update-embedding-topic";
 
 }

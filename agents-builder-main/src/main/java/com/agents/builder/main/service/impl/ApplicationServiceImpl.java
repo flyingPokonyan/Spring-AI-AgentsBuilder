@@ -29,7 +29,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -249,9 +248,9 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     public List<ParagraphVo> hitTest(SearchDto dto) {
-        List<Long> datasetIdList = applicationDatasetMappingService.getByAppId(dto.getAppId()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
+        List<Long> datasetIdList = applicationDatasetMappingService.getByAppId(dto.getApplication_id()).stream().map(ApplicationDatasetMappingVo::getDatasetId).collect(Collectors.toList());
         dto.setDatasetIdList(datasetIdList);
-        return searchContext.getService(dto.getSearchMode(), () -> new ServiceException("暂不支持此检索模式")).search(dto);
+        return searchContext.getService(dto.getSearch_mode(), () -> new ServiceException("暂不支持此检索模式")).search(dto);
     }
 
     @Override

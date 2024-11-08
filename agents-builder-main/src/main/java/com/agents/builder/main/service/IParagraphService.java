@@ -61,4 +61,6 @@ public interface IParagraphService {
     List<ParagraphVo> selectVoBatchIds(Collection<Long> ids);
 
     Boolean insertBatchByBo(List<ParagraphBo> paragraphBos);
+
+    Boolean updateIsActiveByDocId(Long docId, Boolean isActive);
 }

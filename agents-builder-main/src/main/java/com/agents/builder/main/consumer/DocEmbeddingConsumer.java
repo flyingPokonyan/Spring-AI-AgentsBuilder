@@ -63,11 +63,11 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     private void failHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
         if (BusinessType.INSERT.equals(optType)){
-            updateDocStatus(bizDocuments,EnableStatus.DISABLE.getCode());
+            updateDocStatus(bizDocuments,EnableStatus.DISABLE.getCode().toString());
         }
     }
 
-    private void updateDocStatus(List<EmbedDocument> bizDocuments,Integer status) {
+    private void updateDocStatus(List<EmbedDocument> bizDocuments,String status) {
         List<com.agents.builder.main.domain.Document> docList = bizDocuments.stream().map(item -> {
             com.agents.builder.main.domain.Document doc = new com.agents.builder.main.domain.Document();
             doc.setId(item.getDocumentId());
@@ -114,7 +114,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     private void successHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
         if (BusinessType.INSERT.equals(optType)){
-            updateDocStatus(bizDocuments,EnableStatus.ENABLE.getCode());
+            updateDocStatus(bizDocuments,EnableStatus.ENABLE.getCode().toString());
         }
     }
 

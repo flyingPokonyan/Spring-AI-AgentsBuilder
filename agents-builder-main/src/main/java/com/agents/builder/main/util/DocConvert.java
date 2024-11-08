@@ -20,8 +20,6 @@ public class DocConvert {
     public static List<Document> convertDocuments(List<EmbedDocument> paragraphList) {
         return paragraphList.stream().map(bizDocument -> {
 
-            Assert.notNull(bizDocument.getParagraphId(),  "文档id不能为空");
-
             Map<String, Object> metaData = buildMetaData(bizDocument);
 
             metaData.put(DocMetaData.METADATA_PROBLEM_ID, bizDocument.getProblemId());

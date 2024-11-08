@@ -81,8 +81,8 @@ spring:
 #      base-url: http://10.19.93.242:12346
       base-url: https://dashscope.aliyuncs.com/compatible-mode
 milvus:
-  db-name: nms
-  collection-name: alarm_test
+  db-name: agents_builder
+  collection-name: text_default
   host: localhost
   port: 19530
   uri: https://${milvus.host}:${milvus.port}

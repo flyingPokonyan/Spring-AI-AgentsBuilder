@@ -24,6 +24,7 @@ import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 import com.agents.builder.main.util.DocConvert;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -110,6 +111,7 @@ public class ParagraphServiceImpl implements IParagraphService {
 
         if (CollUtil.isNotEmpty(bo.getProblemList())){
             bo.getProblemList().forEach(problemBo -> {
+                problemBo.setId(IdWorker.getId());
                 problemBo.setDatasetId(add.getDatasetId());
                 problemBo.setDocumentId(add.getDocumentId());
                 problemBo.setParagraphId(add.getId());
@@ -156,6 +158,7 @@ public class ParagraphServiceImpl implements IParagraphService {
 
             if (CollUtil.isNotEmpty(bo.getProblemList())){
                 bo.getProblemList().forEach(problemBo -> {
+                    problemBo.setId(IdWorker.getId());
                     problemBo.setDatasetId(paragraph.getDatasetId());
                     problemBo.setDocumentId(paragraph.getDocumentId());
                     problemBo.setParagraphId(paragraph.getId());
@@ -183,6 +186,13 @@ public class ParagraphServiceImpl implements IParagraphService {
 
     }
 
+    @Override
+    public Boolean updateIsActiveByDocId(Long docId, Boolean isActive) {
+        return baseMapper.update(new LambdaUpdateWrapper<Paragraph>()
+                .set(Paragraph::getIsActive, isActive)
+                .eq(Paragraph::getDocumentId, docId)) > 0;
+    }
+
     private void buildProblemAndMappings(List<Problem> problemList, List<ProblemParagraphMapping> mappingList, List<ProblemBo> problemBoList) {
         problemBoList.forEach(problemBo->{
             problemList.add(MapstructUtils.convert(problemBo, Problem.class));
@@ -207,11 +217,9 @@ public class ParagraphServiceImpl implements IParagraphService {
 
         Paragraph paragraph = baseMapper.selectById(update.getId());
 
-        if ((paragraph.getContent()!=null&&!paragraph.getContent().equals(update.getContent()))
-                || bo.getIsActive()!=null){
-            paragraph.setContent(bo.getContent());
-            paragraph.setIsActive(bo.getIsActive());
 
+        if (bo.getContent()!=null&&!paragraph.getContent().equals(bo.getContent())){
+            paragraph.setContent(bo.getContent());
             List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(List.of(paragraph));
             embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.UPDATE));
             mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
@@ -236,17 +244,18 @@ public class ParagraphServiceImpl implements IParagraphService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
-
+        Long datasetId = baseMapper.selectBatchIds(ids).get(0).getDatasetId();
         // 删除段落向量与问题向量
 
         List<Long> problemIds = problemParagraphMappingService.getByParagraphId(ids).stream().map(ProblemParagraphMappingVo::getProblemId).collect(Collectors.toList());
 
-        ids.addAll(problemIds);
+        problemIds.addAll(ids);
 
-        List<EmbedDocument> embedDocumentList = ids.stream().map(id -> {
+        List<EmbedDocument> embedDocumentList = problemIds.stream().map(id -> {
             EmbedDocument embedDocument = new EmbedDocument();
             embedDocument.setEmbedId(id.toString());
             embedDocument.setOptType(BusinessType.DELETE);
+            embedDocument.setDatasetId(datasetId);
             return embedDocument;
         }).collect(Collectors.toList());
 

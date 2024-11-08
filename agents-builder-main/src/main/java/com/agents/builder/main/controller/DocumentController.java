@@ -32,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/dataset/{datasetId}/document")
+@RequestMapping("/dataset")
 public class DocumentController extends BaseController {
 
     private final IDocumentService documentService;
@@ -41,7 +41,7 @@ public class DocumentController extends BaseController {
      * 查询列表
      */
 
-    @GetMapping("/{pageNum}/{pageSize}")
+    @GetMapping("/{datasetId}/document/{pageNum}/{pageSize}")
     public TableDataInfo<DocumentVo> list(@PathVariable Integer pageNum,
                                           @PathVariable Integer pageSize,
                                           @PathVariable Long datasetId,
@@ -53,13 +53,13 @@ public class DocumentController extends BaseController {
     }
 
 
-    @GetMapping
+    @GetMapping("/{datasetId}/document")
     public R<List<DocumentVo>> getAll(@PathVariable Long datasetId, DocumentBo bo) {
         bo.setDatasetId(datasetId);
         return R.ok(documentService.queryList(bo));
     }
 
-    @PostMapping("/split")
+    @PostMapping("/document/split")
     public R<List<DocumentVo>> split(SplitDto dto) {
         return R.ok(documentService.split(dto));
     }
@@ -71,7 +71,7 @@ public class DocumentController extends BaseController {
      * @param 主键
      */
 
-    @GetMapping("/{id}")
+    @GetMapping("/{datasetId}/document/{id}")
     public R<DocumentVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(documentService.queryById(id));
@@ -83,7 +83,7 @@ public class DocumentController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping("/_bach")
+    @PostMapping("/{datasetId}/document/_bach")
     public R<Void> add(@PathVariable Long datasetId, @RequestBody List<DocumentBo> boList) {
         boList.forEach(bo -> bo.setDatasetId(datasetId));
         return toAjax(documentService.insertBatchByBo(boList));
@@ -95,10 +95,10 @@ public class DocumentController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping("/{id}")
-    public R<Void> edit(@PathVariable Long id, @RequestBody DocumentBo bo) {
+    @PutMapping("/{datasetId}/document/{id}")
+    public R<DocumentVo> edit(@PathVariable Long id, @RequestBody DocumentBo bo) {
         bo.setId(id);
-        return toAjax(documentService.updateByBo(bo));
+        return R.ok(documentService.updateByBo(bo));
     }
 
     /**
@@ -108,7 +108,7 @@ public class DocumentController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/{datasetId}/document/{ids}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(documentService.deleteWithValidByIds(List.of(ids), true));

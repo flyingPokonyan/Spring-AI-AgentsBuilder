@@ -80,8 +80,8 @@ spring:
 
 
 milvus:
-  db-name: nms
-  collection-name: alarm_test
+  db-name: agents_builder
+  collection-name: text_default
   host: localhost
   port: 19530
   uri: https://${milvus.host}:${milvus.port}

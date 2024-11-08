@@ -82,7 +82,6 @@ public class DocumentServiceImpl implements IDocumentService {
         lqw.eq(bo.getStatus()!=null, Document::getStatus, bo.getStatus());
         lqw.eq(bo.getIsActive() != null, Document::getIsActive, bo.getIsActive());
         lqw.eq(bo.getType()!=null, Document::getType, bo.getType());
-        lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Document::getMeta, bo.getMeta());
         lqw.eq(bo.getDatasetId() != null, Document::getDatasetId, bo.getDatasetId());
         lqw.eq(StringUtils.isNotBlank(bo.getHitHandlingMethod()), Document::getHitHandlingMethod, bo.getHitHandlingMethod());
         lqw.eq(bo.getDirectlyReturnSimilarity() != null, Document::getDirectlyReturnSimilarity, bo.getDirectlyReturnSimilarity());
@@ -107,10 +106,15 @@ public class DocumentServiceImpl implements IDocumentService {
      * 修改
      */
     @Override
-    public Boolean updateByBo(DocumentBo bo) {
+    public DocumentVo updateByBo(DocumentBo bo) {
         Document update = MapstructUtils.convert(bo, Document.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        baseMapper.updateById(update);
+        if (bo.getIsActive()!=null){
+            // 更新所有段落
+            paragraphService.updateIsActiveByDocId(bo.getId(),bo.getIsActive());
+        }
+        return queryById(bo.getId());
     }
 
     /**

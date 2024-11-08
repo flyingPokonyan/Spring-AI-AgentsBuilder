@@ -80,9 +80,9 @@ spring:
 
 
 milvus:
-  db-name: nms
-  collection-name: alarm_test
-  host: localhost
+  db-name: agents_builder
+  collection-name: text_default
+  host: 10.1.249.198
   port: 19530
   uri: https://${milvus.host}:${milvus.port}
   packages:
@@ -90,7 +90,7 @@ milvus:
 
 rocketmq:
   # 接收消息
-  name-server: localhost:9876
+  name-server: 10.1.249.198:9876
   producer:
     group: ai-agent-group
     # 其他的配置 发送超时时长

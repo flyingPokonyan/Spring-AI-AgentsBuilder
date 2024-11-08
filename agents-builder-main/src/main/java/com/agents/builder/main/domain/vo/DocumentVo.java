@@ -14,6 +14,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -53,7 +54,7 @@ public class DocumentVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Integer status;
+    private String status;
 
     /**
      *
@@ -72,7 +73,7 @@ public class DocumentVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String meta;
+    private Map<String,Object> meta;
 
     /**
      *

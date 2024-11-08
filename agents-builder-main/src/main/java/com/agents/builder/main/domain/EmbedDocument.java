@@ -35,7 +35,7 @@ public class EmbedDocument {
     /**
      * 是否启用
      */
-    private Boolean isActive;
+    private Boolean isActive = true;
 
     private Long datasetId;
 

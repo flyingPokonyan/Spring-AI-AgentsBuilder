@@ -2,10 +2,12 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.Map;
 
 /**
  * 对象 system_setting
@@ -32,7 +34,8 @@ public class SystemSetting extends BaseEntity {
     /**
      *
      */
-    private String meta;
+    @TableField(value = "meta",typeHandler = JacksonTypeHandler.class)
+    private Map<String,Object> meta;
 
 
 }

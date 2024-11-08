@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.Map;
 
 /**
  * 对象 model
@@ -58,7 +59,8 @@ public class Model extends BaseEntity {
     /**
      *
      */
-    private String meta;
+    @TableField(value = "meta",typeHandler = JacksonTypeHandler.class)
+    private Map<String,Object> meta;
 
     /**
      *

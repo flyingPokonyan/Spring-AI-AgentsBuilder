@@ -99,7 +99,6 @@ public class DatasetServiceImpl implements IDatasetService {
         lqw.like(StringUtils.isNotBlank(bo.getName()), Dataset::getName, bo.getName());
         lqw.eq(StringUtils.isNotBlank(bo.getDescription()), Dataset::getDescription, bo.getDescription());
         lqw.eq(bo.getType()!=null, Dataset::getType, bo.getType());
-        lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Dataset::getMeta, bo.getMeta());
         lqw.eq(bo.getEmbeddingModeId() != null, Dataset::getEmbeddingModeId, bo.getEmbeddingModeId());
         return lqw;
     }
@@ -108,7 +107,7 @@ public class DatasetServiceImpl implements IDatasetService {
      * 新增
      */
     @Override
-    public Boolean insertByBo(DatasetBo bo) {
+    public DatasetVo insertByBo(DatasetBo bo) {
         ModelVo modelVo = modelService.queryById(bo.getEmbeddingModeId());
         Assert.notNull(modelVo, "embedding model not found");
         long id = IdWorker.getId();
@@ -121,7 +120,8 @@ public class DatasetServiceImpl implements IDatasetService {
         Dataset add = MapstructUtils.convert(bo, Dataset.class);
         validEntityBeforeSave(add);
 
-        return baseMapper.insert(add) > 0;
+        baseMapper.insert(add);
+        return queryById(add.getId());
     }
 
     /**
@@ -184,6 +184,6 @@ public class DatasetServiceImpl implements IDatasetService {
 
     @Override
     public List<ParagraphVo> hitTest(SearchDto dto) {
-        return searchContext.getService(dto.getSearchMode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
+        return searchContext.getService(dto.getSearch_mode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
     }
 }

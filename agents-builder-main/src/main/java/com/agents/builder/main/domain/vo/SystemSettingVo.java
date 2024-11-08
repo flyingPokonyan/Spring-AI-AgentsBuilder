@@ -12,7 +12,7 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.Map;
 
 
 /**
@@ -41,7 +41,7 @@ public class SystemSettingVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String meta;
+    private Map<String,Object> meta;
 
 
 }

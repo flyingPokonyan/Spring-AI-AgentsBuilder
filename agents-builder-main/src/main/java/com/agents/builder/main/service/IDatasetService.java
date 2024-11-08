@@ -39,7 +39,7 @@ public interface IDatasetService {
     /**
      * 新增
      */
-    Boolean insertByBo(DatasetBo bo);
+    DatasetVo insertByBo(DatasetBo bo);
 
     /**
      * 修改

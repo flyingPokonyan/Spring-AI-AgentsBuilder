@@ -65,7 +65,6 @@ public class EmbeddingServiceImpl implements IEmbeddingService {
         lqw.eq(StringUtils.isNotBlank(bo.getSourceType()), Embedding::getSourceType, bo.getSourceType());
         lqw.eq(bo.getIsActive() != null, Embedding::getIsActive, bo.getIsActive());
         lqw.eq(StringUtils.isNotBlank(bo.getEmbedding()), Embedding::getEmbedding, bo.getEmbedding());
-        lqw.eq(StringUtils.isNotBlank(bo.getMeta()), Embedding::getMeta, bo.getMeta());
         lqw.eq(bo.getDatasetId() != null, Embedding::getDatasetId, bo.getDatasetId());
         lqw.eq(bo.getDocumentId() != null, Embedding::getDocumentId, bo.getDocumentId());
         lqw.eq(bo.getParagraphId() != null, Embedding::getParagraphId, bo.getParagraphId());

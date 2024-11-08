@@ -58,7 +58,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public TableDataInfo<ApplicationChatVo> queryPageList(ApplicationChatBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<ApplicationChat> lqw = buildQueryWrapper(bo);
-        Page<ApplicationChatVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<ApplicationChatVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 

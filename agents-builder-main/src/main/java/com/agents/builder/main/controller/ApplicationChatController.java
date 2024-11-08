@@ -55,7 +55,7 @@ public class ApplicationChatController extends BaseController {
         pageQuery.setPageNum(pageNum);
         pageQuery.setPageSize(pageSize);
         bo.setApplicationId(appId);
-        return applicationChatService.getVoPage(bo, pageQuery);
+        return applicationChatService.queryPageList(bo, pageQuery);
     }
 
     @GetMapping("/{appId}/chat/client/{pageNum}/{pageSize}")

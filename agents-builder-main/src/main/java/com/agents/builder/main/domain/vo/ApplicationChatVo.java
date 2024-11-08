@@ -47,7 +47,7 @@ public class ApplicationChatVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("application")
+    @JsonProperty("application_id")
     private Long applicationId;
 
     /**
@@ -56,6 +56,19 @@ public class ApplicationChatVo extends BaseEntity implements Serializable {
     @ExcelProperty(value = "")
     @JsonProperty("client_id")
     private Long clientId;
+
+
+    @JsonProperty("chat_record_count")
+    private Integer chatRecordCount;
+
+    @JsonProperty("mark_sum")
+    private Integer markSum;
+
+    @JsonProperty("star_num")
+    private Integer starNum;
+
+    @JsonProperty("trample_num")
+    private Integer trampleNum;
 
 
 

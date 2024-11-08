@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.vo.ProblemVo;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -82,6 +83,7 @@ public class ParagraphController extends BaseController {
         bo.setDatasetId(datasetId);
         bo.setDocumentId(docId);
         bo.setParagraphId(id);
+        bo.setId(IdWorker.getId());
         return toAjax(paragraphService.addProblem(bo));
     }
 

@@ -57,4 +57,8 @@ public interface IDocumentService {
     Boolean refresh(Long id,Long datasetId);
 
     Boolean reEmbeddingByDatasetId(Long datasetId);
+
+    Boolean batchRefresh(List<Long> idList, Long datasetId);
+
+    Boolean migrate(List<Long> documentIdList, Long datasetId, Long target);
 }

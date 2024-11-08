@@ -107,6 +107,20 @@ public class DocumentController extends BaseController {
         return toAjax(documentService.refresh(id,datasetId));
     }
 
+    @RepeatSubmit(interval = 1000 * 60 * 2, message = "操作过于频繁")
+    @PutMapping("/{datasetId}/document/batch_refresh")
+    public R<Void> batchRefresh(@PathVariable Long datasetId,@RequestBody DocumentBo bo) {
+        return toAjax(documentService.batchRefresh(bo.getIdList(),datasetId));
+    }
+
+    @RepeatSubmit(interval = 1000 * 60, message = "操作过于频繁")
+    @PutMapping("/{datasetId}/document/migrate/{target}")
+    public R<Void> migrate(@PathVariable Long datasetId,
+                                @PathVariable Long target,
+                                @RequestBody List<Long> documentIdList) {
+        return toAjax(documentService.migrate(documentIdList,datasetId,target));
+    }
+
     /**
      * 删除
      *

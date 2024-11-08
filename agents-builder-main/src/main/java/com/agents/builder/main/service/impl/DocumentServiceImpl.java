@@ -2,37 +2,35 @@ package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
-import com.agents.builder.common.ai.vector.VectorStoreBuilder;
+import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.main.domain.Document;
 import com.agents.builder.main.domain.EmbedDocument;
+import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.dto.SplitDto;
-import com.agents.builder.main.domain.vo.DatasetVo;
-import com.agents.builder.main.domain.vo.ModelVo;
-import com.agents.builder.main.mapper.DatasetMapper;
-import com.agents.builder.main.mapper.ModelMapper;
+import com.agents.builder.main.domain.vo.DocumentVo;
+import com.agents.builder.main.mapper.DocumentMapper;
+import com.agents.builder.main.service.IDocumentService;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import com.agents.builder.main.strategy.context.DocSplitContext;
 import com.agents.builder.main.util.DocConvert;
+import com.agents.builder.main.util.EmbeddingUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.vectorstore.MilvusVectorStore;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.DocumentBo;
-import com.agents.builder.main.domain.vo.DocumentVo;
-import com.agents.builder.main.domain.Document;
-import com.agents.builder.main.mapper.DocumentMapper;
-import com.agents.builder.main.service.IDocumentService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
@@ -53,12 +51,6 @@ public class DocumentServiceImpl implements IDocumentService {
     private final DocSplitContext docSplitContext;
 
     private final IParagraphService paragraphService;
-
-    private final DatasetMapper datasetMapper;
-
-    private final ModelMapper modelMapper;
-
-    private final VectorStoreBuilder vectorStoreBuilder;
 
     /**
      * 查询
@@ -216,6 +208,37 @@ public class DocumentServiceImpl implements IDocumentService {
         return reEmbedding(documentList.stream().map(Document::getId).collect(Collectors.toList()),datasetId);
     }
 
+    @Override
+    public Boolean batchRefresh(List<Long> idList, Long datasetId) {
+        return reEmbedding(idList,datasetId);
+    }
+
+    @Override
+    public Boolean migrate(List<Long> documentIdList, Long datasetId, Long target) {
+        Assert.notNull(datasetId,"datasetId is null");
+        Assert.notNull(target,"target is null");
+        Assert.notEmpty(documentIdList,"documentIdList is null");
+
+        List<EmbedDocument> embedDocuments = paragraphService.getEmbedDocuments(documentIdList);
+        if (CollUtil.isEmpty(embedDocuments))return true;
+
+        VectorStore sourceVectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
+
+        VectorStore targetVectorStore = EmbeddingUtil.getVectorStoreByDatasetId(target);
+
+        sourceVectorStore.delete(embedDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
+
+        targetVectorStore.add(DocConvert.convertDocuments(embedDocuments));
+
+        paragraphService.update(new LambdaUpdateWrapper<Paragraph>()
+                .set(Paragraph::getDatasetId,target)
+                .in(Paragraph::getId,embedDocuments.stream().map(EmbedDocument::getParagraphId).collect(Collectors.toList())));
+
+        return baseMapper.update(new LambdaUpdateWrapper<Document>()
+                .set(Document::getDatasetId,target)
+                .in(Document::getId,documentIdList)) > 0;
+    }
+
     private Boolean reEmbedding(List<Long> documentIds,Long datasetId) {
         updateStatusByIds(documentIds, EntityStatus.WAITING.getCode().toString());
 
@@ -224,11 +247,7 @@ public class DocumentServiceImpl implements IDocumentService {
         if (CollUtil.isEmpty(embedDocuments)){
             return true;
         }
-
-        DatasetVo datasetVo = datasetMapper.selectVoById(datasetId);
-        ModelVo modelVo = modelMapper.selectVoById(datasetVo.getEmbeddingModeId());
-
-        MilvusVectorStore vectorStore = vectorStoreBuilder.build(modelVo.getProvider(), modelVo.getModelName(), modelVo.getCredential().getApiBase(), modelVo.getCredential().getApiKey(), "text_" + datasetId, null, false);
+        VectorStore vectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
 
         vectorStore.delete(embedDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
 

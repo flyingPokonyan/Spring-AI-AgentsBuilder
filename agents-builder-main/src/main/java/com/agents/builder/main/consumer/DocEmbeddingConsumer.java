@@ -14,6 +14,7 @@ import com.agents.builder.main.mapper.DatasetMapper;
 import com.agents.builder.main.mapper.DocumentMapper;
 import com.agents.builder.main.mapper.ModelMapper;
 import com.agents.builder.main.util.DocConvert;
+import com.agents.builder.main.util.EmbeddingUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
@@ -23,6 +24,7 @@ import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.apache.rocketmq.spring.core.RocketMQPushConsumerLifecycleListener;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.MilvusVectorStore;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 
@@ -37,13 +39,6 @@ import java.util.stream.Collectors;
 public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument>>, RocketMQPushConsumerLifecycleListener {
 
     private final DocumentMapper documentMapper;
-
-    private final DatasetMapper datasetMapper;
-
-    private final ModelMapper modelMapper;
-
-    private final VectorStoreBuilder vectorStoreBuilder;
-
 
     @Override
     public void onMessage(List<EmbedDocument> bizDocuments) {
@@ -81,11 +76,8 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
         log.info("监听到文档向量化消息: COUNT:{} DETAILS: {} =================》", bizDocuments.size(), bizDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
         BusinessType optType = bizDocuments.get(0).getOptType();
         Long datasetId = bizDocuments.get(0).getDatasetId();
-        DatasetVo datasetVo = datasetMapper.selectVoById(datasetId);
-        ModelVo modelVo = modelMapper.selectVoById(datasetVo.getEmbeddingModeId());
 
-        MilvusVectorStore vectorStore = vectorStoreBuilder.build(modelVo.getProvider(), modelVo.getModelName(), modelVo.getCredential().getApiBase(), modelVo.getCredential().getApiKey(), "text_" + datasetId, null, false);
-
+        VectorStore vectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
         List<Document> documents = DocConvert.convertDocuments(bizDocuments);
         switch (optType){
             case INSERT:

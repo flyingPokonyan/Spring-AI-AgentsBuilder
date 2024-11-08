@@ -23,6 +23,7 @@ import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 import com.agents.builder.main.util.DocConvert;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -201,6 +202,11 @@ public class ParagraphServiceImpl implements IParagraphService {
         List<ProblemBo> problemList = problemParagraphMappingService.getProblemByParagraphId(paragraphList.stream().map(Paragraph::getId).collect(Collectors.toList()));
         embedDocumentList.addAll(DocConvert.problem2EmbedDoc(problemList));
         return embedDocumentList;
+    }
+
+    @Override
+    public Boolean update(Wrapper<Paragraph> updateWrapper) {
+        return baseMapper.update(updateWrapper) > 0;
     }
 
 

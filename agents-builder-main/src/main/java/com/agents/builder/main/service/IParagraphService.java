@@ -8,6 +8,8 @@ import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.vo.ProblemVo;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 
 import java.util.Collection;
 import java.util.List;
@@ -66,4 +68,5 @@ public interface IParagraphService {
 
     List<EmbedDocument> getEmbedDocuments(List<Long> documentIds);
 
+    Boolean update(Wrapper<Paragraph> updateWrapper);
 }

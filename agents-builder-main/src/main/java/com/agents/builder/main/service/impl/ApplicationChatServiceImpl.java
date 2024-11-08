@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
@@ -8,6 +9,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.bo.ApplicationBo;
+import com.agents.builder.main.domain.vo.ApplicationVo;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -127,7 +129,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     public String tempOpen(ApplicationBo bo) {
         String chatId = String.valueOf(IdWorker.getId());
         RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
-        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getApplicationId(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
     }
 

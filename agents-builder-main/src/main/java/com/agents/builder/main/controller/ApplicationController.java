@@ -12,17 +12,13 @@ import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDto;
-import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
-import com.agents.builder.main.domain.bo.ApplicationBo;
-import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
-import com.agents.builder.main.domain.bo.ModelBo;
+import com.agents.builder.main.domain.bo.*;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
-import com.agents.builder.main.service.IApplicationDatasetMappingService;
 import com.agents.builder.main.service.IApplicationService;
+import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.main.service.IModelService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -49,7 +45,7 @@ public class ApplicationController extends BaseController {
 
     private final IApplicationService applicationService;
 
-    private final IApplicationDatasetMappingService applicationDatasetMappingService;
+    private final IDatasetService datasetService;
 
     private final IModelService modelService;
 
@@ -129,8 +125,8 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{appId}/list_dataset")
-    public R<List<ApplicationDatasetMappingVo>> getDataset(@PathVariable Long appId) {
-        return R.ok(applicationDatasetMappingService.queryList(ApplicationDatasetMappingBo.builder().applicationId(appId).build()));
+    public R<List<DatasetVo>> getDataset() {
+        return R.ok(datasetService.queryList(new DatasetBo()));
     }
 
 

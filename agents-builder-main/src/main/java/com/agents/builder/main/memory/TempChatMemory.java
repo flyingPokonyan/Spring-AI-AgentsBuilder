@@ -64,7 +64,7 @@ public class TempChatMemory implements ChatMemory {
         List<ParagraphVo> documents = (List<ParagraphVo>) userMsg.getMetadata().get(RETRIEVED_DOCUMENTS);
 
         Long appId = (Long) userMsg.getMetadata().get(APP_ID);
-        
+
         ApplicationChatRecord chatRecords = ApplicationChatRecord.builder()
                 .id((Long) userMsg.getMetadata().get(CHAT_RECORD_ID))
                 .problemText(question)
@@ -87,15 +87,14 @@ public class TempChatMemory implements ChatMemory {
 
     public void saveToCache(ApplicationChatRecord chatRecords) {
         List<ApplicationChatRecord> chatRecordList = (List<ApplicationChatRecord>) RedisUtils.hGet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString());
-
+        RedisUtils.expire(TEMP_CHAT_APP_MAPPING_KEY+ chatRecords.getChatId().toString(),TEMP_CHAT_RECORD_EXPIRED_TIME);
         if (Objects.isNull(chatRecordList)){
             List<ApplicationChatRecord> cacheList = new ArrayList<>();
             cacheList.add(chatRecords);
-            RedisUtils.set(TEMP_CHAT_APP_MAPPING_KEY+ chatRecords.getChatId().toString(), chatRecords.getApplicationId(),TEMP_CHAT_RECORD_EXPIRED_TIME);
             RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),cacheList, ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+            return;
         }
         chatRecordList.add(chatRecords);
-        RedisUtils.expire(TEMP_CHAT_APP_MAPPING_KEY+ chatRecords.getChatId().toString(),TEMP_CHAT_RECORD_EXPIRED_TIME);
         RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),chatRecordList,ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
     }
 

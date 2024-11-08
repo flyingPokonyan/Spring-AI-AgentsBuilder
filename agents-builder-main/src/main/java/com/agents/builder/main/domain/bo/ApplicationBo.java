@@ -141,6 +141,4 @@ public class ApplicationBo extends BaseEntity {
     @JsonProperty("dataset_id_list")
     private List<Long> datasetIdList;
 
-    private Long applicationId;
-
 }

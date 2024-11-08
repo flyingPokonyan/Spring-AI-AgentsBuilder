@@ -2,10 +2,11 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.ai.enums.ModelType;
+import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.dto.SearchDto;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.domain.vo.ParagraphVo;
-import com.agents.builder.main.domain.vo.ProblemVo;
+import com.agents.builder.main.domain.vo.*;
+import com.agents.builder.main.service.IModelService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -21,7 +22,6 @@ import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.common.core.excel.utils.ExcelUtil;
-import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -39,6 +39,8 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 public class DatasetController extends BaseController {
 
     private final IDatasetService datasetService;
+
+    private final IModelService modelService;
 
     /**
      * 查询列表
@@ -74,6 +76,13 @@ public class DatasetController extends BaseController {
     public R<DatasetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(datasetService.queryById(id));
+    }
+
+    @GetMapping("/{id}/model")
+    public R<List<ModelVo>> getModel() {
+        ModelBo modelBo = new ModelBo();
+        modelBo.setModelType(ModelType.LLM.getKey());
+        return R.ok(modelService.queryList(modelBo));
     }
 
     @GetMapping("/{id}/hit_test")

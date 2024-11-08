@@ -3,6 +3,7 @@ package com.agents.builder.main.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
 import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -14,9 +15,12 @@ import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.main.domain.bo.ParagraphBo;
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
+import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.mapper.DocumentMapper;
+import com.agents.builder.main.mapper.ModelMapper;
 import com.agents.builder.main.service.IDocumentService;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.strategy.DocSplitStrategy;
@@ -29,6 +33,7 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +56,8 @@ public class DocumentServiceImpl implements IDocumentService {
     private final DocSplitContext docSplitContext;
 
     private final IParagraphService paragraphService;
+
+
 
     /**
      * 查询
@@ -120,6 +127,28 @@ public class DocumentServiceImpl implements IDocumentService {
             paragraphService.updateIsActiveByDocId(bo.getId(),bo.getIsActive());
         }
         return queryById(bo.getId());
+    }
+
+    @Override
+    public Boolean batchHitHandling(DocumentBo bo) {
+        Assert.notEmpty(bo.getIdList(),"文档id不能为空");
+        return baseMapper.update(new LambdaUpdateWrapper<Document>()
+                .set(Document::getHitHandlingMethod,bo.getHitHandlingMethod())
+                .set(Document::getDirectlyReturnSimilarity,bo.getDirectlyReturnSimilarity())
+                .in(Document::getId,bo.getIdList()))>0;
+    }
+
+    @Override
+    public Boolean batchGenerateRelated(DocGenerateRelatedDto dto) {
+        List<Paragraph> paragraphList = paragraphService.getByDocumentIds(dto.getDocumentIdList());
+        Map<Long, List<Paragraph>> docParagraphMap = paragraphList.stream().collect(Collectors.groupingBy(Paragraph::getDocumentId));
+
+        docParagraphMap.forEach((k,v)->{
+            dto.setDocumentId(k);
+            dto.setParagraphIdList(v.stream().map(Paragraph::getId).collect(Collectors.toList()));
+            paragraphService.batchGenerateRelated(dto);
+        });
+        return true;
     }
 
     /**
@@ -238,6 +267,8 @@ public class DocumentServiceImpl implements IDocumentService {
                 .set(Document::getDatasetId,target)
                 .in(Document::getId,documentIdList)) > 0;
     }
+
+
 
     private Boolean reEmbedding(List<Long> documentIds,Long datasetId) {
         updateStatusByIds(documentIds, EntityStatus.WAITING.getCode().toString());

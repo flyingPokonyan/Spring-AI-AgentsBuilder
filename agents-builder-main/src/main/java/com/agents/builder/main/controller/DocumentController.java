@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -111,6 +112,19 @@ public class DocumentController extends BaseController {
     @PutMapping("/{datasetId}/document/batch_refresh")
     public R<Void> batchRefresh(@PathVariable Long datasetId,@RequestBody DocumentBo bo) {
         return toAjax(documentService.batchRefresh(bo.getIdList(),datasetId));
+    }
+
+    @RepeatSubmit()
+    @PutMapping("/{datasetId}/document/batch_hit_handling")
+    public R<Void> batchHitHandling(@RequestBody DocumentBo bo) {
+        return toAjax(documentService.batchHitHandling(bo));
+    }
+
+    @RepeatSubmit()
+    @PutMapping("/{datasetId}/document/batch_generate_related")
+    public R<Void> batchGenerateRelated(@PathVariable Long datasetId,@RequestBody DocGenerateRelatedDto dto) {
+        dto.setDatasetId(datasetId);
+        return toAjax(documentService.batchGenerateRelated(dto));
     }
 
     @RepeatSubmit(interval = 1000 * 60, message = "操作过于频繁")

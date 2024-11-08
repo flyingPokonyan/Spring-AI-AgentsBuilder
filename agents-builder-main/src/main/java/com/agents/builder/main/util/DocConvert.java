@@ -5,6 +5,7 @@ import cn.hutool.core.lang.Assert;
 import com.agents.builder.main.constants.DocMetaData;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import org.springframework.ai.document.Document;
 
@@ -83,4 +84,6 @@ public class DocConvert {
             return embedDocument;
         }).collect(Collectors.toList());
     }
+
+
 }

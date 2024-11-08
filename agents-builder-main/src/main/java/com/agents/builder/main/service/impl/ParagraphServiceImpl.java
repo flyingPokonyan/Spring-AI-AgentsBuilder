@@ -1,6 +1,9 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
@@ -15,14 +18,18 @@ import com.agents.builder.main.domain.ProblemParagraphMapping;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.bo.ProblemParagraphMappingBo;
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
+import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.vo.ProblemParagraphMappingVo;
 import com.agents.builder.main.domain.vo.ProblemVo;
+import com.agents.builder.main.mapper.ModelMapper;
 import com.agents.builder.main.mapper.ParagraphMapper;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 import com.agents.builder.main.util.DocConvert;
+import com.agents.builder.main.util.EmbeddingUtil;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -30,11 +37,14 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.print.Doc;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 /**
@@ -54,6 +64,14 @@ public class ParagraphServiceImpl implements IParagraphService {
     private final ProblemMapper problemMapper;
 
     private final MQProducer mqProducer;
+
+    private final ChatModelBuilderContext chatModelBuilderContext;
+
+    private final ModelMapper modelMapper;
+
+    private final ThreadPoolTaskExecutor threadPoolTaskExecutor;
+
+
     /**
      * 查询
      */
@@ -209,6 +227,36 @@ public class ParagraphServiceImpl implements IParagraphService {
         return baseMapper.update(updateWrapper) > 0;
     }
 
+    @Override
+    public List<Paragraph> getByDocumentIds(List<Long> documentIdList) {
+        if (CollUtil.isEmpty(documentIdList)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()
+                .in(Paragraph::getDocumentId, documentIdList));
+    }
+
+    @Override
+    public Boolean batchGenerateRelated(DocGenerateRelatedDto dto) {
+        if (CollUtil.isEmpty(dto.getParagraphIdList()))return true;
+        ModelVo modelVo = modelMapper.selectVoById(dto.getModelId());
+        ChatModel chatModel = chatModelBuilderContext.getService(modelVo.getProvider(), () -> new ServiceException("未找到匹配的模型构建器")).build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase(), modelVo.getModelName());
+
+        List<Paragraph> paragraphList = baseMapper.selectBatchIds(dto.getParagraphIdList());
+
+        List<CompletableFuture<Void>> futureList = paragraphList.stream().map(paragraph ->
+                CompletableFuture.runAsync(() -> {
+                    String answer = chatModel.call(dto.getPrompt().replace("{data}", paragraph.getContent()));
+                    List<String> problemList = Arrays.stream(answer.replace("<question>", "").split("</question>")).toList();
+                    addProblemList(problemList, paragraph.getId(), dto.getDatasetId(), dto.getDocumentId());
+                }, threadPoolTaskExecutor)).collect(Collectors.toList());
+
+        CompletableFuture.allOf(futureList.toArray(new CompletableFuture[futureList.size()]));
+        return true;
+    }
+
+
+
 
     private void buildProblemAndMappings(List<Problem> problemList, List<ProblemParagraphMapping> mappingList, List<ProblemBo> problemBoList) {
         problemBoList.forEach(problemBo->{
@@ -313,6 +361,38 @@ public class ParagraphServiceImpl implements IParagraphService {
         mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
 
         return problemMapper.insert(MapstructUtils.convert(bo, Problem.class)) > 0;
+    }
+
+    private Boolean addProblemList(List<String> problemContentList, Long paragraphId, Long datasetId, Long documentId) {
+        List<Problem> problemList = problemContentList.stream().map(item -> {
+            Problem problem = new Problem();
+            problem.setContent(item);
+            problem.setId(IdWorker.getId());
+            problem.setDatasetId(datasetId);
+            return problem;
+        }).collect(Collectors.toList());
+
+        List<ProblemParagraphMapping> paragraphMappings = problemList.stream().map(problem -> {
+            ProblemParagraphMapping mapping = new ProblemParagraphMapping();
+            mapping.setDocumentId(datasetId);
+            mapping.setProblemId(problem.getId());
+            mapping.setParagraphId(paragraphId);
+            mapping.setDatasetId(datasetId);
+            return mapping;
+        }).collect(Collectors.toList());
+
+        List<ProblemBo> problemBoList = problemList.stream().map(item -> {
+            ProblemBo problemBo = BeanUtil.toBean(item, ProblemBo.class);
+            problemBo.setParagraphId(paragraphId);
+            return problemBo;
+        }).collect(Collectors.toList());
+
+        EmbeddingUtil.getVectorStoreByDatasetId(datasetId)
+                .add(DocConvert.convertDocuments(DocConvert.problem2EmbedDoc(problemBoList)));
+
+        problemParagraphMappingService.insertBatch(paragraphMappings);
+
+        return problemMapper.insertBatch(problemList);
     }
 
     @Override

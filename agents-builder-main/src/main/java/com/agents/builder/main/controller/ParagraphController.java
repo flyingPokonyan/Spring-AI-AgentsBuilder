@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
@@ -117,6 +118,16 @@ public class ParagraphController extends BaseController {
         bo.setDocumentId(docId);
         bo.setDatasetId(datasetId);
         return toAjax(paragraphService.updateByBo(bo));
+    }
+
+    @RepeatSubmit()
+    @PutMapping("/batch_generate_related")
+    public R<Void> batchGenerateRelated(@PathVariable Long datasetId,
+                                        @PathVariable Long docId,
+                                        @RequestBody DocGenerateRelatedDto dto) {
+        dto.setDocumentId(docId);
+        dto.setDatasetId(datasetId);
+        return toAjax(paragraphService.batchGenerateRelated(dto));
     }
 
     /**

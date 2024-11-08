@@ -3,6 +3,7 @@ package com.agents.builder.main.service;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -69,4 +70,8 @@ public interface IParagraphService {
     List<EmbedDocument> getEmbedDocuments(List<Long> documentIds);
 
     Boolean update(Wrapper<Paragraph> updateWrapper);
+
+    List<Paragraph> getByDocumentIds(List<Long> documentIdList);
+
+    Boolean batchGenerateRelated(DocGenerateRelatedDto dto);
 }

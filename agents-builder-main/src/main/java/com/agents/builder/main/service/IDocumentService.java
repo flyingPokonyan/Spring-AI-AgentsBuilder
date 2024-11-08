@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.Document;
+import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.domain.bo.DocumentBo;
@@ -61,4 +62,8 @@ public interface IDocumentService {
     Boolean batchRefresh(List<Long> idList, Long datasetId);
 
     Boolean migrate(List<Long> documentIdList, Long datasetId, Long target);
+
+    Boolean batchHitHandling(DocumentBo bo);
+
+    Boolean batchGenerateRelated(DocGenerateRelatedDto dto);
 }

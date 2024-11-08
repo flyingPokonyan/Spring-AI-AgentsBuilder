@@ -77,6 +77,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
         lqw.eq(StringUtils.isNotBlank(bo.getAbstractName()), ApplicationChat::getAbstractName, bo.getAbstractName());
         lqw.eq(bo.getApplicationId() != null, ApplicationChat::getApplicationId, bo.getApplicationId());
         lqw.eq(bo.getClientId() != null, ApplicationChat::getClientId, bo.getClientId());
+        lqw.between(bo.getStart_time()!=null&&bo.getEnd_time()!=null,ApplicationChat::getCreateTime,bo.getStart_time(),bo.getEnd_time());
         return lqw;
     }
 

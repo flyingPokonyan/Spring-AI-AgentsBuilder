@@ -9,6 +9,9 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.util.Date;
 
 /**
  * 业务对象 application_chat
@@ -57,5 +60,10 @@ public class ApplicationChatBo extends BaseEntity {
 
     private String comparer;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date start_time;
 
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date end_time;
 }

@@ -60,7 +60,7 @@ public class ParagraphBo extends BaseEntity {
     /**
      *
      */
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
     /**

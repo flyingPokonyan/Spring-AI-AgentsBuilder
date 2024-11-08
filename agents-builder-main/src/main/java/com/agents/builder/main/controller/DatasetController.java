@@ -112,6 +112,12 @@ public class DatasetController extends BaseController {
         return toAjax(datasetService.updateByBo(bo));
     }
 
+    @RepeatSubmit(interval = 1000 * 60 * 5, message = "操作过于频繁")
+    @PutMapping("/{id}/re_embedding")
+    public R<Void> reEmbedding(@PathVariable Long id) {
+        return toAjax(datasetService.reEmbedding(id));
+    }
+
     /**
      * 删除
      *

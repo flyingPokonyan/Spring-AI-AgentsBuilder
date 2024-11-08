@@ -2,24 +2,31 @@ package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
+import com.agents.builder.common.ai.vector.VectorStoreBuilder;
+import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.dto.SplitDto;
-import com.agents.builder.main.mapper.ParagraphMapper;
+import com.agents.builder.main.domain.vo.DatasetVo;
+import com.agents.builder.main.domain.vo.ModelVo;
+import com.agents.builder.main.mapper.DatasetMapper;
+import com.agents.builder.main.mapper.ModelMapper;
 import com.agents.builder.main.service.IParagraphService;
-import com.agents.builder.main.service.IProblemService;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import com.agents.builder.main.strategy.context.DocSplitContext;
+import com.agents.builder.main.util.DocConvert;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.vectorstore.MilvusVectorStore;
 import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.main.domain.vo.DocumentVo;
@@ -46,6 +53,12 @@ public class DocumentServiceImpl implements IDocumentService {
     private final DocSplitContext docSplitContext;
 
     private final IParagraphService paragraphService;
+
+    private final DatasetMapper datasetMapper;
+
+    private final ModelMapper modelMapper;
+
+    private final VectorStoreBuilder vectorStoreBuilder;
 
     /**
      * 查询
@@ -187,6 +200,48 @@ public class DocumentServiceImpl implements IDocumentService {
             return true;
         }
         return deleteWithValidByIds(documents.stream().map(Document::getId).collect(Collectors.toList()), true);
+    }
+
+    @Override
+    public Boolean refresh(Long id,Long datasetId) {
+        return reEmbedding(List.of(id), datasetId);
+    }
+
+    @Override
+    public Boolean reEmbeddingByDatasetId(Long datasetId) {
+        List<Document> documentList = getByByDatasetId(List.of(datasetId));
+        if (CollUtil.isEmpty(documentList)){
+            return true;
+        }
+        return reEmbedding(documentList.stream().map(Document::getId).collect(Collectors.toList()),datasetId);
+    }
+
+    private Boolean reEmbedding(List<Long> documentIds,Long datasetId) {
+        updateStatusByIds(documentIds, EntityStatus.WAITING.getCode().toString());
+
+        List<EmbedDocument> embedDocuments = paragraphService.getEmbedDocuments(documentIds);
+
+        if (CollUtil.isEmpty(embedDocuments)){
+            return true;
+        }
+
+        DatasetVo datasetVo = datasetMapper.selectVoById(datasetId);
+        ModelVo modelVo = modelMapper.selectVoById(datasetVo.getEmbeddingModeId());
+
+        MilvusVectorStore vectorStore = vectorStoreBuilder.build(modelVo.getProvider(), modelVo.getModelName(), modelVo.getCredential().getApiBase(), modelVo.getCredential().getApiKey(), "text_" + datasetId, null, false);
+
+        vectorStore.delete(embedDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
+
+        vectorStore.add(DocConvert.convertDocuments(embedDocuments));
+
+        return updateStatusByIds(documentIds, EntityStatus.ENABLE.getCode().toString());
+    }
+
+    private Boolean updateStatusByIds(List<Long> documentIds, String status) {
+        if (CollUtil.isEmpty(documentIds)) return true;
+        return baseMapper.update(new LambdaUpdateWrapper<Document>()
+                .set(Document::getStatus,status)
+                .in(Document::getId,documentIds))>0;
     }
 
     private List<Document> getByByDatasetId(Collection<Long> datasetIds) {

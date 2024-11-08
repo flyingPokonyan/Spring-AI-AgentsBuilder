@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
@@ -10,7 +11,6 @@ import com.agents.builder.main.domain.vo.ProblemVo;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Service接口
@@ -63,4 +63,6 @@ public interface IParagraphService {
     Boolean insertBatchByBo(List<ParagraphBo> paragraphBos);
 
     Boolean updateIsActiveByDocId(Long docId, Boolean isActive);
+
+    List<EmbedDocument> getEmbedDocuments(List<Long> documentIds);
 }

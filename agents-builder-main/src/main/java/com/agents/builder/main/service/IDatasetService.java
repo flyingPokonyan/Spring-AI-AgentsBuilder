@@ -58,4 +58,6 @@ public interface IDatasetService {
     List<ApplicationVo> getApplication(Long datasetId);
 
     List<ParagraphVo> hitTest(SearchDto dto);
+
+    Boolean reEmbedding(Long id);
 }

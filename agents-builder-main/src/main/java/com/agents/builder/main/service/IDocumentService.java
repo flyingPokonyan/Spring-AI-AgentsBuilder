@@ -53,4 +53,8 @@ public interface IDocumentService {
     Boolean insertBatchByBo(List<DocumentBo> boList);
 
     Boolean deleteByDatasetId(Collection<Long> datasetIds);
+
+    Boolean refresh(Long id,Long datasetId);
+
+    Boolean reEmbeddingByDatasetId(Long datasetId);
 }

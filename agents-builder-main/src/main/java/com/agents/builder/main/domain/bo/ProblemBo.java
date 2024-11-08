@@ -43,7 +43,7 @@ public class ProblemBo extends BaseEntity {
     /**
      *
      */
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
 

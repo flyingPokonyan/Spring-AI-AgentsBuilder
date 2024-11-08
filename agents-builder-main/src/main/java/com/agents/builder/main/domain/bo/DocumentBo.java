@@ -66,7 +66,7 @@ public class DocumentBo extends BaseEntity {
     /**
      *
      */
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
     /**

@@ -3,7 +3,7 @@ package com.agents.builder.main.consumer;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.ai.vector.VectorStoreBuilder;
-import com.agents.builder.common.core.enums.EnableStatus;
+import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
 import com.agents.builder.common.web.enums.BusinessType;
@@ -63,7 +63,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     private void failHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
         if (BusinessType.INSERT.equals(optType)){
-            updateDocStatus(bizDocuments,EnableStatus.DISABLE.getCode().toString());
+            updateDocStatus(bizDocuments, EntityStatus.DISABLE.getCode().toString());
         }
     }
 
@@ -114,7 +114,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     private void successHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
         if (BusinessType.INSERT.equals(optType)){
-            updateDocStatus(bizDocuments,EnableStatus.ENABLE.getCode().toString());
+            updateDocStatus(bizDocuments, EntityStatus.ENABLE.getCode().toString());
         }
     }
 

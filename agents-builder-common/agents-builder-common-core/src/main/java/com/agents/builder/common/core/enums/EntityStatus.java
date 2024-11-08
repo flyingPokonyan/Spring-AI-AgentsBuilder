@@ -6,7 +6,11 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public enum EnableStatus {
+public enum EntityStatus {
+
+
+    WAITING(3, "等待"),
+
     /**
      * 停用
      */

@@ -12,6 +12,7 @@ import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.domain.bo.ProblemBo;
+import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.util.DocConvert;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -26,6 +27,7 @@ import com.agents.builder.main.mapper.ProblemParagraphMappingMapper;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -200,5 +202,10 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
     @Override
     public Boolean insertBatch(List<ProblemParagraphMapping> mappingList) {
         return baseMapper.insertBatch(mappingList);
+    }
+
+    @Override
+    public List<ProblemBo> getProblemByParagraphId(List<Long> paragraphIds) {
+        return problemMapper.selectProblemByParagraphIds(paragraphIds);
     }
 }

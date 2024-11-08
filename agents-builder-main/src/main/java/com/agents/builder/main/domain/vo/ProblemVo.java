@@ -53,7 +53,7 @@ public class ProblemVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
 

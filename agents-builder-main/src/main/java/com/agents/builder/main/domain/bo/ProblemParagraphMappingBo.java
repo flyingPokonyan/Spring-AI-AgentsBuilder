@@ -31,7 +31,7 @@ public class ProblemParagraphMappingBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
     /**

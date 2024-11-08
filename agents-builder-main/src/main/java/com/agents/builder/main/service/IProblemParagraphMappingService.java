@@ -1,10 +1,13 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.domain.ProblemParagraphMapping;
+import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.vo.ProblemParagraphMappingVo;
 import com.agents.builder.main.domain.bo.ProblemParagraphMappingBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.ProblemVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -60,4 +63,6 @@ public interface IProblemParagraphMappingService {
     Boolean deleteByProblemId(Collection<Long> problemIds);
 
     Boolean insertBatch(List<ProblemParagraphMapping> mappingList);
+
+    List<ProblemBo> getProblemByParagraphId(List<Long> paragraphIds);
 }

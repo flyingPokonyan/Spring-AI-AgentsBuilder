@@ -32,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.Doc;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -193,6 +194,15 @@ public class ParagraphServiceImpl implements IParagraphService {
                 .eq(Paragraph::getDocumentId, docId)) > 0;
     }
 
+    @Override
+    public List<EmbedDocument> getEmbedDocuments(List<Long> documentIds) {
+        List<Paragraph> paragraphList = getByDocIds(documentIds);
+        List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(paragraphList);
+        List<ProblemBo> problemList = problemParagraphMappingService.getProblemByParagraphId(paragraphList.stream().map(Paragraph::getId).collect(Collectors.toList()));
+        embedDocumentList.addAll(DocConvert.problem2EmbedDoc(problemList));
+        return embedDocumentList;
+    }
+
     private void buildProblemAndMappings(List<Problem> problemList, List<ProblemParagraphMapping> mappingList, List<ProblemBo> problemBoList) {
         problemBoList.forEach(problemBo->{
             problemList.add(MapstructUtils.convert(problemBo, Problem.class));
@@ -325,7 +335,7 @@ public class ParagraphServiceImpl implements IParagraphService {
 
     private List<Paragraph> getByDocIds(Collection<Long> docIds) {
         if (CollUtil.isEmpty(docIds)){
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
         return baseMapper.selectList(new LambdaQueryWrapper<Paragraph>()
                 .in(Paragraph::getDocumentId, docIds));

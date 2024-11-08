@@ -186,4 +186,9 @@ public class DatasetServiceImpl implements IDatasetService {
     public List<ParagraphVo> hitTest(SearchDto dto) {
         return searchContext.getService(dto.getSearch_mode(),()->new ServiceException("暂不支持此检索模式")).search(dto);
     }
+
+    @Override
+    public Boolean reEmbedding(Long id) {
+        return documentService.reEmbeddingByDatasetId(id);
+    }
 }

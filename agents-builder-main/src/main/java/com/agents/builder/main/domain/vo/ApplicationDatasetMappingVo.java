@@ -47,7 +47,7 @@ public class ApplicationDatasetMappingVo extends BaseEntity implements Serializa
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
 

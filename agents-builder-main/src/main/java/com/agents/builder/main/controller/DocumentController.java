@@ -101,6 +101,12 @@ public class DocumentController extends BaseController {
         return R.ok(documentService.updateByBo(bo));
     }
 
+    @RepeatSubmit(interval = 1000 * 60, message = "操作过于频繁")
+    @PutMapping("/{datasetId}/document/{id}/refresh")
+    public R<Void> refresh(@PathVariable Long id,@PathVariable Long datasetId) {
+        return toAjax(documentService.refresh(id,datasetId));
+    }
+
     /**
      * 删除
      *

@@ -40,7 +40,7 @@ public class ProblemParagraphMappingVo extends BaseEntity implements Serializabl
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("dataset")
+    @JsonProperty("dataset_id")
     private Long datasetId;
 
     /**

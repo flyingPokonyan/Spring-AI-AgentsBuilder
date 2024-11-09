@@ -43,7 +43,7 @@ public interface IApplicationService {
     /**
      * 新增
      */
-    Boolean insertByBo(ApplicationBo bo);
+    ApplicationVo insertByBo(ApplicationBo bo);
 
     /**
      * 修改

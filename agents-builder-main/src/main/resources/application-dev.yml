@@ -169,11 +169,12 @@ mail:
   connectionTimeout: 0
 ai:
   agent:
-    docPath: /data/aiagent/doc
+    docPath: D:\文档\ainms\doc
     workflow:
-      defaultJsonPath: /root/servers/ai-agent/default_workflow.json
+      defaultJsonPath: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
     app:
-      embedJsPath: /root/servers/ai-agent/embed.js
+      embedJsPath: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\embed.js
 script:
   python:
-    jythonPath: /etc/jython
+    jythonPath: D:\jython2.7.3
+

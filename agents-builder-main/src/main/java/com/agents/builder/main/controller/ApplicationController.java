@@ -138,6 +138,11 @@ public class ApplicationController extends BaseController {
         return R.ok(modelService.queryList(modelBo));
     }
 
+    @GetMapping("/{appId}/function_lib")
+    public R<List<FunctionLibVo>> getFunctionLib() {
+        return R.ok(Collections.emptyList());
+    }
+
 
     @GetMapping("/{appId}/model_params_form/{modelId}")
     public R<List<ModelFormVo>> getModelParamsForm(@PathVariable Long modelId) {
@@ -151,8 +156,8 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationBo bo) {
-        return toAjax(applicationService.insertByBo(bo));
+    public R<ApplicationVo> add(@Validated(AddGroup.class) @RequestBody ApplicationBo bo) {
+        return R.ok(applicationService.insertByBo(bo));
     }
 
 

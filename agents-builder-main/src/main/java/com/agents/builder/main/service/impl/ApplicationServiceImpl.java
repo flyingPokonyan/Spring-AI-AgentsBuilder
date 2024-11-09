@@ -20,11 +20,13 @@ import com.agents.builder.main.domain.bo.ApplicationDatasetMappingBo;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
+import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.mapper.ApplicationMapper;
 import com.agents.builder.main.service.*;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.agents.builder.main.strategy.context.SearchContext;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -32,6 +34,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +53,11 @@ import java.util.stream.Collectors;
  */
 @RequiredArgsConstructor
 @Service
+@Slf4j
 public class ApplicationServiceImpl implements IApplicationService {
+
+    @Value("${ai.agent.workflow.defaultJsonPath}")
+    private String defaultWorkflowPath;
 
     private final ApplicationMapper baseMapper;
 
@@ -130,20 +137,37 @@ public class ApplicationServiceImpl implements IApplicationService {
      */
     @Override
     @Transactional
-    public Boolean insertByBo(ApplicationBo bo) {
+    public ApplicationVo insertByBo(ApplicationBo bo) {
         Application add = MapstructUtils.convert(bo, Application.class);
         validEntityBeforeSave(add);
-        boolean flag = baseMapper.insert(add) > 0;
+
         // 添加应用与数据集映射关系
         if (CollUtil.isNotEmpty(bo.getDatasetIdList())) {
             saveDatasetMapping(bo, add);
         }
+
+        if (AppType.WORKFLOW.getKey().equals(bo.getType())){
+            add.setWorkFlow(getDefaultWorkflow());
+        }
+
         // 添加默认accessToken
         accessTokenService.insertAppDefault(add.getId());
+
+        boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+        return queryById(add.getId());
+    }
+
+    private LogicFlow getDefaultWorkflow() {
+        // 获取默认工作流
+        File file = FileUtil.file(defaultWorkflowPath);
+        if (!file.exists()){
+            log.error("获取默认工作流失败");
+            return null;
+        }
+        return JSON.parseObject(FileUtil.readString(file, StandardCharsets.UTF_8),LogicFlow.class);
     }
 
     private void saveDatasetMapping(ApplicationBo bo, Application add) {

@@ -60,7 +60,7 @@ public class ProblemServiceImpl implements IProblemService {
     @Override
     public TableDataInfo<ProblemVo> queryPageList(ProblemBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Problem> lqw = buildQueryWrapper(bo);
-        Page<ProblemVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
+        Page<ProblemVo> result = baseMapper.getVoPage(pageQuery.build(), lqw);
         return TableDataInfo.build(result);
     }
 
@@ -125,18 +125,24 @@ public class ProblemServiceImpl implements IProblemService {
 
         // 删除问题向量
 
-        List<EmbedDocument> embedDocumentList = ids.stream().map(id -> {
-            EmbedDocument embedDocument = new EmbedDocument();
-            embedDocument.setEmbedId(id.toString());
-            embedDocument.setOptType(BusinessType.DELETE);
-            return embedDocument;
-        }).collect(Collectors.toList());
+        List<ProblemParagraphMappingVo> mappingVos = paragraphMappingService.getByProblemId(ids);
 
-        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+        if (CollUtil.isNotEmpty(mappingVos)) {
+            List<Long> mappingIds = mappingVos.stream().map(ProblemParagraphMappingVo::getId).collect(Collectors.toList());
 
+            List<EmbedDocument> embedDocumentList = mappingIds.stream().map(id -> {
+                EmbedDocument embedDocument = new EmbedDocument();
+                embedDocument.setEmbedId(id.toString());
+                embedDocument.setOptType(BusinessType.DELETE);
+                embedDocument.setDatasetId(mappingVos.get(0).getDatasetId());
+                return embedDocument;
+            }).collect(Collectors.toList());
 
-        // 删除分段关联
-        paragraphMappingService.deleteByProblemId(ids);
+            mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+
+            // 删除分段关联
+            paragraphMappingService.deleteWithValidByIds(mappingIds,true);
+        }
 
 
         return baseMapper.deleteBatchIds(ids) > 0;
@@ -165,13 +171,13 @@ public class ProblemServiceImpl implements IProblemService {
 
     @Override
     public List<ParagraphVo> getParagraph(Long id) {
-        List<Long> paragraphIds = paragraphMappingService.getByProblemId(id)
+        List<Long> paragraphIds = paragraphMappingService.getByProblemId(List.of(id))
                 .stream().map(ProblemParagraphMappingVo::getParagraphId)
                 .collect(Collectors.toList());
         if (CollUtil.isEmpty(paragraphIds)){
             return Collections.emptyList();
         }
-        return paragraphMapper.selectVoBatchIds(paragraphIds);
+        return paragraphMapper.selectVoByIds(paragraphIds);
     }
 
     @Override

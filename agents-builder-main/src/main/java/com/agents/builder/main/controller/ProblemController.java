@@ -106,9 +106,15 @@ public class ProblemController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/{id}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long ids) {
-        return toAjax(problemService.deleteWithValidByIds(List.of(ids), true));
+                          @PathVariable Long id) {
+        return toAjax(problemService.deleteWithValidByIds(List.of(id), true));
+    }
+
+    @Log(title = "", businessType = BusinessType.DELETE)
+    @DeleteMapping("/_batch")
+    public R<Void> batchRemove(@RequestBody List<Long> ids) {
+        return toAjax(problemService.deleteWithValidByIds(ids, true));
     }
 }

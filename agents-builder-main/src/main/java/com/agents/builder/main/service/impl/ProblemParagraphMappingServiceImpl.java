@@ -15,6 +15,7 @@ import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.util.DocConvert;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -121,6 +122,8 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollUtil.isEmpty(ids))return true;
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -134,9 +137,12 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
     }
 
     @Override
-    public List<ProblemParagraphMappingVo> getByProblemId(Long problemId) {
+    public List<ProblemParagraphMappingVo> getByProblemId(Collection<Long> problemIds) {
+        if (CollUtil.isEmpty(problemIds)){
+            return Collections.emptyList();
+        }
         return baseMapper.selectVoList(new LambdaQueryWrapper<ProblemParagraphMapping>()
-                .eq(ProblemParagraphMapping::getProblemId, problemId));
+                .in(ProblemParagraphMapping::getProblemId, problemIds));
     }
 
     @Override
@@ -146,27 +152,28 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
 
         if (problem == null) return true;
 
-        deleteProblemVector(problem, paragraphId, BusinessType.DELETE);
-
-        return baseMapper.delete(new LambdaQueryWrapper<ProblemParagraphMapping>()
+        ProblemParagraphMapping mapping = baseMapper.selectOne(new LambdaQueryWrapper<ProblemParagraphMapping>()
                 .eq(ProblemParagraphMapping::getProblemId, problemId)
-                .eq(ProblemParagraphMapping::getParagraphId, paragraphId)) > 0;
+                .eq(ProblemParagraphMapping::getParagraphId, paragraphId));
+
+        deleteProblemVector( mapping.getId(),problem.getDatasetId());
+
+        return baseMapper.deleteById(mapping.getId()) > 0;
     }
 
-    private void deleteProblemVector(Problem problem, Long paragraphId, BusinessType delete) {
-        ProblemBo problemBo = BeanUtil.toBean(problem, ProblemBo.class);
+    private void deleteProblemVector(Long mappingId,Long datasetId) {
 
-        problemBo.setParagraphId(paragraphId);
+        EmbedDocument embedDocument = new EmbedDocument();
+        embedDocument.setEmbedId(mappingId.toString());
+        embedDocument.setOptType(BusinessType.DELETE);
+        embedDocument.setDatasetId(datasetId);
 
-        List<EmbedDocument> embedDocumentList = DocConvert.problem2EmbedDoc(List.of(problemBo));
-
-        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(delete));
-
-        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(),true);
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(embedDocument), UUID.randomUUID().toString(),true);
     }
 
     @Override
     public Boolean association(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo) {
+        long mappingId = IdWorker.getId();
         ProblemParagraphMapping paragraphMapping = new ProblemParagraphMapping();
         paragraphMapping.setParagraphId(paragraphId);
         paragraphMapping.setProblemId(problemId);
@@ -176,9 +183,17 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
         Problem problem = problemMapper.selectById(problemId);
 
         if (problem == null) return true;
-
-        deleteProblemVector(problem, paragraphId, BusinessType.INSERT);
+        ProblemBo problemBo = BeanUtil.toBean(problem, ProblemBo.class);
+        problemBo.setParagraphId(paragraphId);
+        problemBo.setMappingId(mappingId);
+        addProblemVector(problemBo);
         return baseMapper.insert(paragraphMapping) > 0;
+    }
+
+    private void addProblemVector(ProblemBo problemBo) {
+        List<EmbedDocument> embedDocuments = DocConvert.problem2EmbedDoc(List.of(problemBo));
+        embedDocuments.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocuments, UUID.randomUUID().toString(),true);
     }
 
     @Override

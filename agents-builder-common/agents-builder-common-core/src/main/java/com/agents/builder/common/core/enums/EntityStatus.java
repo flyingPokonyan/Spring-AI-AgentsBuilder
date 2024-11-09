@@ -18,7 +18,9 @@ public enum EntityStatus {
     /**
      * 启用
      */
-    ENABLE(1, "启用");
+    ENABLE(1, "启用"),
+
+    INIT(0, "初始化");
 
 
     private final Integer code;

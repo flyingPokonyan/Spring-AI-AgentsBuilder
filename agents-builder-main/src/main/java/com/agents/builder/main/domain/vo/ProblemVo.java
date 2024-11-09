@@ -57,4 +57,6 @@ public class ProblemVo extends BaseEntity implements Serializable {
     private Long datasetId;
 
 
+    @JsonProperty("paragraph_count")
+    private Integer paragraphCount;
 }

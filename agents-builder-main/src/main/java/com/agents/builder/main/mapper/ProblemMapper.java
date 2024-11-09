@@ -4,6 +4,10 @@ import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.common.mybatis.core.mapper.BaseMapperPlus;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -17,4 +21,6 @@ import java.util.List;
 public interface ProblemMapper extends BaseMapperPlus<Problem, ProblemVo> {
 
     List<ProblemBo> selectProblemByParagraphIds(@Param("list") List<Long> paragraphIds);
+
+    Page<ProblemVo> getVoPage(@Param("page") Page<ProblemVo> page, @Param(Constants.WRAPPER) Wrapper<Problem> lqw);
 }

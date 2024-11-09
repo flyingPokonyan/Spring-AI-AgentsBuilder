@@ -77,7 +77,7 @@ public class DocConvert {
     public static List<EmbedDocument> problem2EmbedDoc(List<ProblemBo> problemList) {
         return problemList.stream().map(problem->{
             EmbedDocument embedDocument = BeanUtil.toBean(problem, EmbedDocument.class);
-            embedDocument.setEmbedId(problem.getId().toString());
+            embedDocument.setEmbedId(problem.getMappingId().toString());
             embedDocument.setTitle(problem.getContent());
             embedDocument.setIsActive(true);
             embedDocument.setProblemId(problem.getId());

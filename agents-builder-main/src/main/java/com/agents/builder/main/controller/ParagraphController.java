@@ -130,6 +130,17 @@ public class ParagraphController extends BaseController {
         return toAjax(paragraphService.batchGenerateRelated(dto));
     }
 
+    @RepeatSubmit()
+    @PutMapping("/migrate/dataset/{targetDataset}/document/{targetDocument}")
+    public R<Void> migrate(@PathVariable Long datasetId,
+                           @PathVariable Long docId,
+                           @PathVariable Long targetDataset,
+                           @PathVariable Long targetDocument,
+                           @RequestBody List<Long> paragraphIdList) {
+
+        return toAjax(paragraphService.migrate(paragraphIdList,datasetId,targetDataset,docId,targetDocument));
+    }
+
     /**
      * 删除
      *

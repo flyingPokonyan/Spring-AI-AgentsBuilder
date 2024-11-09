@@ -197,14 +197,16 @@ public class DocumentServiceImpl implements IDocumentService {
             long docId = IdWorker.getId();
             Document document = MapstructUtils.convert(bo, Document.class);
             document.setId(docId);
-            documents.add(document);
+            document.setStatus(EntityStatus.ENABLE.getCode().toString());
             if (CollUtil.isNotEmpty(bo.getParagraphs())){
                 bo.getParagraphs().forEach(paragraphBo -> {
                     paragraphBo.setDocumentId(document.getId());
                     paragraphBo.setDatasetId(document.getDatasetId());
                     paragraphs.add(paragraphBo);
                 });
+                document.setStatus(EntityStatus.INIT.getCode().toString());
             }
+            documents.add(document);
         });
 
         if (CollUtil.isNotEmpty(paragraphs)){
@@ -243,25 +245,21 @@ public class DocumentServiceImpl implements IDocumentService {
     }
 
     @Override
+    @Transactional
     public Boolean migrate(List<Long> documentIdList, Long datasetId, Long target) {
         Assert.notNull(datasetId,"datasetId is null");
         Assert.notNull(target,"target is null");
         Assert.notEmpty(documentIdList,"documentIdList is null");
 
-        List<EmbedDocument> embedDocuments = paragraphService.getEmbedDocuments(documentIdList);
-        if (CollUtil.isEmpty(embedDocuments))return true;
+        List<Paragraph> paragraphList = paragraphService.getByDocumentIds(documentIdList);
 
-        VectorStore sourceVectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
+        Map<Long, List<Paragraph>> docMap = paragraphList.stream().collect(Collectors.groupingBy(Paragraph::getDocumentId));
 
-        VectorStore targetVectorStore = EmbeddingUtil.getVectorStoreByDatasetId(target);
+        docMap.forEach((k,v)->{
+            List<Long> paragraphIdList = v.stream().map(Paragraph::getId).collect(Collectors.toList());
 
-        sourceVectorStore.delete(embedDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));
-
-        targetVectorStore.add(DocConvert.convertDocuments(embedDocuments));
-
-        paragraphService.update(new LambdaUpdateWrapper<Paragraph>()
-                .set(Paragraph::getDatasetId,target)
-                .in(Paragraph::getId,embedDocuments.stream().map(EmbedDocument::getParagraphId).collect(Collectors.toList())));
+            paragraphService.migrate(paragraphIdList,datasetId,target,k,k);
+        });
 
         return baseMapper.update(new LambdaUpdateWrapper<Document>()
                 .set(Document::getDatasetId,target)
@@ -273,11 +271,12 @@ public class DocumentServiceImpl implements IDocumentService {
     private Boolean reEmbedding(List<Long> documentIds,Long datasetId) {
         updateStatusByIds(documentIds, EntityStatus.WAITING.getCode().toString());
 
-        List<EmbedDocument> embedDocuments = paragraphService.getEmbedDocuments(documentIds);
+        List<Paragraph> paragraphList = paragraphService.getByDocumentIds(documentIds);
 
-        if (CollUtil.isEmpty(embedDocuments)){
+        if (CollUtil.isEmpty(paragraphList)){
             return true;
         }
+        List<EmbedDocument> embedDocuments = paragraphService.getEmbedDocuments(paragraphList.stream().map(Paragraph::getId).collect(Collectors.toList()));
         VectorStore vectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
 
         vectorStore.delete(embedDocuments.stream().map(EmbedDocument::getEmbedId).collect(Collectors.toList()));

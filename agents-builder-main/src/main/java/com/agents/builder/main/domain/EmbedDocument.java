@@ -2,8 +2,10 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.web.enums.BusinessType;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
+@EqualsAndHashCode
 public class EmbedDocument {
 
 

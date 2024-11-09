@@ -52,7 +52,7 @@ public interface IProblemParagraphMappingService {
 
     List<ProblemParagraphMappingVo> getByParagraphId(Collection<Long> paragraphId);
 
-    List<ProblemParagraphMappingVo> getByProblemId(Long problemId);
+    List<ProblemParagraphMappingVo> getByProblemId(Collection<Long> problemId);
 
     Boolean unAssociation(Long paragraphId, Long problemId, ProblemParagraphMappingBo bo);
 

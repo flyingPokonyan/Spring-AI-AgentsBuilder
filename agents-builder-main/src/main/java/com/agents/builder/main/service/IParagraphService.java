@@ -74,4 +74,6 @@ public interface IParagraphService {
     List<Paragraph> getByDocumentIds(List<Long> documentIdList);
 
     Boolean batchGenerateRelated(DocGenerateRelatedDto dto);
+
+    Boolean migrate(List<Long> paragraphIdList,Long sourceDataset,Long targetDataset,Long sourceDocument,Long targetDocument);
 }

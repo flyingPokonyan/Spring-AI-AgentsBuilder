@@ -18,9 +18,8 @@ import java.util.List;
  * @date 2024-10-31
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @AutoMapper(target = TeamMemberPermission.class, reverseConvertGenerate = false)
-public class TeamMemberPermissionBo extends BaseEntity {
+public class TeamMemberPermissionBo {
 
     /**
      *

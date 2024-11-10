@@ -11,6 +11,7 @@ import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
 import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.service.impl.LoginService;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -44,12 +45,19 @@ public class UserController extends BaseController {
 
     private final IUserService userService;
 
+    private final LoginService loginService;
+
     @PostMapping("/user/login")
     @SaIgnore
     public R<String> login(@RequestBody @Validated PasswordLoginBody loginBody) {
         return R.ok("登录成功",userService.login(loginBody));
     }
 
+    @PostMapping("/user/logout")
+    public R<String> logout() {
+        loginService.logout();
+        return R.ok("退出成功");
+    }
 
     /**
      * 获取详细信息

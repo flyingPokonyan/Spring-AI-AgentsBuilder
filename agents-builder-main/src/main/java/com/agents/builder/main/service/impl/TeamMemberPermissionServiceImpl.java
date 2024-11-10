@@ -62,7 +62,7 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
     }
 
     private LambdaQueryWrapper<TeamMemberPermission> buildQueryWrapper(TeamMemberPermissionBo bo) {
-        Map<String, Object> params = bo.getParams();
+
         LambdaQueryWrapper<TeamMemberPermission> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getAuthTargetType()), TeamMemberPermission::getAuthTargetType, bo.getAuthTargetType());
         lqw.eq(StringUtils.isNotBlank(bo.getMemberId()), TeamMemberPermission::getMemberId, bo.getMemberId());
@@ -135,6 +135,10 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
         }
         List<TeamMemberPermission> permissions = baseMapper.selectList(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, userId));
-        return permissions.stream().flatMap(item->item.getOperate().stream().map(opt->item.getAuthTargetType() + ":" + opt+ ":"+item.getTarget())).collect(Collectors.toSet());
+        Set<String> userPermissions = permissions.stream().flatMap(item -> item.getOperate().stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
+
+        userPermissions.addAll(Set.of("USER:READ","DATASET:READ","APPLICATION:READ","MODEL:READ","TEAM:READ","SETTING:READ"));
+
+        return userPermissions;
     }
 }

@@ -24,7 +24,7 @@ import java.util.List;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = TeamMemberPermission.class)
-public class TeamMemberPermissionVo extends BaseEntity implements Serializable {
+public class TeamMemberPermissionVo  implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;

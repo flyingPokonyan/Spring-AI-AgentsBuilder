@@ -16,9 +16,8 @@ import java.util.List;
  * @date 2024-10-31
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @TableName(value = "team_member_permission",autoResultMap = true)
-public class TeamMemberPermission extends BaseEntity {
+public class TeamMemberPermission {
 
     @Serial
     private static final long serialVersionUID = 1L;

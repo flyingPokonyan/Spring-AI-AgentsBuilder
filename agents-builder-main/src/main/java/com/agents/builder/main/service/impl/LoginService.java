@@ -50,7 +50,9 @@ public class LoginService {
     public void logout() {
         try {
             LoginUser loginUser = LoginHelper.getLoginUser();
-
+            if (ObjectUtil.isNull(loginUser)) {
+                return;
+            }
             recordLogininfor(loginUser.getUsername(), Constants.LOGOUT, MessageUtils.message("user.logout.success"));
         } catch (NotLoginException ignored) {
         } finally {

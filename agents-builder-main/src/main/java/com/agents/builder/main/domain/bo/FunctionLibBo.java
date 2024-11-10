@@ -10,6 +10,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
 
+import java.util.List;
+import java.util.Map;
+
 /**
  * 业务对象 function_lib
  *
@@ -24,50 +27,45 @@ public class FunctionLibBo extends BaseEntity {
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "name不能为空", groups = { AddGroup.class })
     private String name;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String desc;
+    @JsonProperty("desc")
+    private String description;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "code不能为空", groups = { AddGroup.class })
     private String code;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private String inputFieldList;
+    @NotNull(message = "inputFieldList不能为空", groups = { AddGroup.class})
+    @JsonProperty("input_field_list")
+    private List<Map<String,Object>> inputFieldList;
+
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long userId;
-
-    /**
-     *
-     */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     @JsonProperty("is_active")
     private Boolean isActive;
 
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "permissionType不能为空", groups = { AddGroup.class })
+    @JsonProperty("permission_type")
     private String permissionType;
 
 

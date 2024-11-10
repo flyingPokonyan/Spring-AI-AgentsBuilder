@@ -2,10 +2,13 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 对象 function_lib
@@ -35,7 +38,7 @@ public class FunctionLib extends BaseEntity {
     /**
      *
      */
-    private String desc;
+    private String description;
 
     /**
      *
@@ -45,13 +48,8 @@ public class FunctionLib extends BaseEntity {
     /**
      *
      */
-    private String inputFieldList;
-
-    /**
-     *
-     */
-    private Long userId;
-
+    @TableField(value = "input_field_list",typeHandler = JacksonTypeHandler.class)
+    private List<Map<String,Object>> inputFieldList;
     /**
      *
      */

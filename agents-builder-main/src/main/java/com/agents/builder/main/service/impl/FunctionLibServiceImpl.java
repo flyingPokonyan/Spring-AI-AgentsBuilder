@@ -1,9 +1,15 @@
 package com.agents.builder.main.service.impl;
 
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.script.ScriptExecutor;
+import com.agents.builder.common.script.context.ScriptExecutorContext;
+import com.agents.builder.common.script.enums.ScriptLanguage;
+import com.agents.builder.main.domain.dto.FunctionDebugDto;
+import com.agents.builder.main.domain.vo.FunctionDebugVo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -18,6 +24,8 @@ import com.agents.builder.main.service.IFunctionLibService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -30,6 +38,8 @@ import java.util.Collection;
 public class FunctionLibServiceImpl implements IFunctionLibService {
 
     private final FunctionLibMapper baseMapper;
+
+    private final ScriptExecutorContext scriptExecutorContext;
 
     /**
      * 查询
@@ -62,10 +72,7 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<FunctionLib> lqw = Wrappers.lambdaQuery();
         lqw.like(StringUtils.isNotBlank(bo.getName()), FunctionLib::getName, bo.getName());
-        lqw.eq(StringUtils.isNotBlank(bo.getDesc()), FunctionLib::getDesc, bo.getDesc());
         lqw.eq(StringUtils.isNotBlank(bo.getCode()), FunctionLib::getCode, bo.getCode());
-        lqw.eq(StringUtils.isNotBlank(bo.getInputFieldList()), FunctionLib::getInputFieldList, bo.getInputFieldList());
-        lqw.eq(bo.getUserId() != null, FunctionLib::getUserId, bo.getUserId());
         lqw.eq(bo.getIsActive() != null, FunctionLib::getIsActive, bo.getIsActive());
         lqw.eq(StringUtils.isNotBlank(bo.getPermissionType()), FunctionLib::getPermissionType, bo.getPermissionType());
         return lqw;
@@ -75,14 +82,14 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
      * 新增
      */
     @Override
-    public Boolean insertByBo(FunctionLibBo bo) {
+    public FunctionLibVo insertByBo(FunctionLibBo bo) {
         FunctionLib add = MapstructUtils.convert(bo, FunctionLib.class);
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
         }
-        return flag;
+        return queryById(add.getId());
     }
 
     /**
@@ -112,4 +119,37 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public FunctionDebugVo debug(FunctionDebugDto dto) {
+        Map<String, Object> params = getParams(dto.getInputFieldList(),dto.getDebugFieldList());
+
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
+
+        Object resultObj = null;
+        try {
+            resultObj = scriptExecutor.execute(dto.getCode(), params);
+        } catch (Exception e) {
+            throw new ServiceException(e.getMessage());
+        }
+
+        return FunctionDebugVo.builder().result(resultObj).build();
+    }
+
+    @Override
+    public FunctionDebugVo pylint(FunctionDebugDto dto) {
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
+        try {
+            scriptExecutor.compile(dto.getCode());
+        } catch (Exception e) {
+            throw new ServiceException(e.getMessage());
+        }
+        return null;
+    }
+
+    private Map<String, Object> getParams(List<Map<String, Object>> inputFieldList, List<Map<String, Object>> debugFieldList) {
+        return debugFieldList.stream().collect(Collectors.toMap(k -> (String) k.get("name"), v -> v.get("value")));
+    }
+
+
 }

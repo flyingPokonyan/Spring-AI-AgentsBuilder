@@ -1,6 +1,8 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.FunctionLib;
+import com.agents.builder.main.domain.dto.FunctionDebugDto;
+import com.agents.builder.main.domain.vo.FunctionDebugVo;
 import com.agents.builder.main.domain.vo.FunctionLibVo;
 import com.agents.builder.main.domain.bo.FunctionLibBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -35,7 +37,7 @@ public interface IFunctionLibService {
     /**
      * 新增
      */
-    Boolean insertByBo(FunctionLibBo bo);
+    FunctionLibVo insertByBo(FunctionLibBo bo);
 
     /**
      * 修改
@@ -46,4 +48,8 @@ public interface IFunctionLibService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    FunctionDebugVo debug(FunctionDebugDto dto);
+
+    FunctionDebugVo pylint(FunctionDebugDto dto);
 }

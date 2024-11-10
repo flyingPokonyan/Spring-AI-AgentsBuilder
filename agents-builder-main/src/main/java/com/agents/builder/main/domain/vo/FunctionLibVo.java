@@ -13,7 +13,8 @@ import lombok.Data;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Date;
-
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -46,7 +47,7 @@ public class FunctionLibVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String desc;
+    private String description;
 
     /**
      *
@@ -58,13 +59,8 @@ public class FunctionLibVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private String inputFieldList;
-
-    /**
-     *
-     */
-    @ExcelProperty(value = "")
-    private Long userId;
+    @JsonProperty("input_field_list")
+    private List<Map<String,Object>> inputFieldList;
 
     /**
      *
@@ -77,6 +73,7 @@ public class FunctionLibVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("permission_type")
     private String permissionType;
 
 

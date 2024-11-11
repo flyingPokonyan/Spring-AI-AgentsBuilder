@@ -67,7 +67,7 @@ public class PlusDataPermissionHandler {
             DataPermissionHelper.setVariable("user", currentUser);
             DataPermissionHelper.setVariable("targetType", dataPermissionCacheMap.get(mappedStatementId).targetType().getKey());
         }
-
+        DataPermissionHelper.setVariable("isSelect",isSelect);
         // 如果是超级管理员或租户管理员，则不过滤数据
         if (LoginHelper.isSuperAdmin()) {
             return where;

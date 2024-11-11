@@ -13,6 +13,6 @@ public interface IDataScopeService {
      * @param roleId 角色id
      * @return 部门id组
      */
-    String getUserCustom(Long userId,String targetType);
+    String getUserCustom(Long userId,String targetType,boolean isSelect);
 
 }

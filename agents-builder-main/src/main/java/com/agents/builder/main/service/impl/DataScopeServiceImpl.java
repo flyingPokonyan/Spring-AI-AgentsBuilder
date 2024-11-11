@@ -35,11 +35,12 @@ public class DataScopeServiceImpl implements IDataScopeService {
 
 
     @Override
-    public String getUserCustom(Long userId,String targetType) {
+    public String getUserCustom(Long userId,String targetType,boolean isSelect) {
         List<TeamMemberPermission> permissions = null;
         if (MAIN.contains(targetType)) {
             permissions = permissionMapper.getUserMainTargetPermission(userId,targetType)
-                    .stream().filter(item->item.getOperate()!=null&&item.getOperate().get(OperateType.USE.getKey()))
+                    .stream().filter(item->(item.getOperate()!=null&&item.getOperate().get(OperateType.USE.getKey())&&isSelect)
+                    || (item.getOperate()!=null&&item.getOperate().get(OperateType.MANAGE.getKey())&&!isSelect))
                     .collect(Collectors.toList());
         }
 

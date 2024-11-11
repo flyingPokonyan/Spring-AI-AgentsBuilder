@@ -1,5 +1,6 @@
 package com.agents.builder.common.core.enums;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -11,55 +12,65 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public enum PermissionOperate {
 
-    APPLICATION_CREATE("APPLICATION:CREATE"),
+    APPLICATION_CREATE(PermissionConstants.APPLICATION_CREATE),
 
-    APPLICATION_UPDATE("APPLICATION:EDIT"),
+    APPLICATION_UPDATE(PermissionConstants.APPLICATION_UPDATE),
 
-    APPLICATION_DELETE("APPLICATION:DELETE"),
+    APPLICATION_DELETE(PermissionConstants.APPLICATION_DELETE),
 
-    APPLICATION_READ("APPLICATION:READ"),
+    APPLICATION_READ(PermissionConstants.APPLICATION_READ),
 
-    DATASET_CREATE("DATASET:CREATE"),
+    DATASET_CREATE(PermissionConstants.DATASET_CREATE),
 
-    DATASET_UPDATE("DATASET:EDIT"),
+    DATASET_UPDATE(PermissionConstants.DATASET_UPDATE),
 
-    DATASET_DELETE("DATASET:DELETE"),
+    DATASET_DELETE(PermissionConstants.DATASET_DELETE),
 
-    DATASET_READ("DATASET:READ"),
+    DATASET_READ(PermissionConstants.DATASET_READ),
 
-    TEAM_CREATE("TEAM:CREATE"),
+    TEAM_CREATE(PermissionConstants.TEAM_CREATE),
 
-    TEAM_UPDATE("TEAM:EDIT"),
+    TEAM_UPDATE(PermissionConstants.TEAM_UPDATE),
 
-    TEAM_DELETE("TEAM:DELETE"),
+    TEAM_DELETE(PermissionConstants.TEAM_DELETE),
 
-    TEAM_READ("TEAM:READ"),
+    TEAM_READ(PermissionConstants.TEAM_READ),
 
-    USER_CREATE("USER:CREATE"),
+    USER_CREATE(PermissionConstants.USER_CREATE),
 
-    USER_UPDATE("USER:EDIT"),
+    USER_UPDATE(PermissionConstants.USER_UPDATE),
 
-    USER_DELETE("USER:DELETE"),
+    USER_DELETE(PermissionConstants.USER_DELETE),
 
-    USER_READ("USER:READ"),
+    USER_READ(PermissionConstants.USER_READ),
 
-    MODEL_CREATE("MODEL:CREATE"),
+    MODEL_CREATE(PermissionConstants.MODEL_CREATE),
 
-    MODEL_UPDATE("MODEL:EDIT"),
+    MODEL_UPDATE(PermissionConstants.MODEL_UPDATE),
 
-    MODEL_DELETE("MODEL:DELETE"),
+    MODEL_DELETE(PermissionConstants.MODEL_DELETE),
 
-    MODEL_READ("MODEL:READ"),
+    MODEL_READ(PermissionConstants.MODEL_READ),
 
-    SETTING_CREATE("SETTING:CREATE"),
+    SETTING_CREATE(PermissionConstants.SETTING_CREATE),
 
-    SETTING_UPDATE("SETTING:EDIT"),
+    SETTING_UPDATE(PermissionConstants.TEAM_UPDATE),
 
-    SETTING_DELETE("SETTING:DELETE"),
+    SETTING_DELETE(PermissionConstants.DATASET_DELETE),
 
-    SETTING_READ("SETTING:READ");
+    SETTING_READ(PermissionConstants.SETTING_READ),
 
-    private String key;
+    FUNCTION_LIB_CREATE(PermissionConstants.FUNCTION_LIB_CREATE),
+
+    FUNCTION_LIB_UPDATE(PermissionConstants.FUNCTION_LIB_UPDATE),
+
+    FUNCTION_LIB_DELETE(PermissionConstants.FUNCTION_LIB_DELETE),
+
+    FUNCTION_LIB_READ(PermissionConstants.FUNCTION_LIB_READ),
+
+    ;
+
+    private final String key;
 
     public static PermissionOperate getByKey(String key) {
         for (PermissionOperate permissionOperate : PermissionOperate.values()) {

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.dto.FunctionDebugDto;
 import com.agents.builder.main.domain.vo.FunctionDebugVo;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,7 @@ public class FunctionLibController extends BaseController {
      */
 
     @GetMapping("/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
     public TableDataInfo<FunctionLibVo> list(@PathVariable Integer pageNum,
                                              @PathVariable Integer pageSize,
                                              FunctionLibBo bo,
@@ -58,6 +60,7 @@ public class FunctionLibController extends BaseController {
      * @param 主键
      */
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
     public R<FunctionLibVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(functionLibService.queryById(id));
@@ -70,16 +73,19 @@ public class FunctionLibController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_CREATE)
     public R<FunctionLibVo> add(@Validated(AddGroup.class) @RequestBody FunctionLibBo bo) {
         return R.ok(functionLibService.insertByBo(bo));
     }
 
     @PostMapping("/debug")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
     public R<FunctionDebugVo> debug(@Validated @RequestBody FunctionDebugDto dto) {
         return R.ok(functionLibService.debug(dto));
     }
 
     @PostMapping("/pylint")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
     public R<FunctionDebugVo> pylint(@RequestBody FunctionDebugDto dto) {
         return R.ok(functionLibService.pylint(dto));
     }
@@ -91,6 +97,7 @@ public class FunctionLibController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_UPDATE)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody FunctionLibBo bo) {
         bo.setId(id);
         return toAjax(functionLibService.updateByBo(bo));
@@ -104,6 +111,7 @@ public class FunctionLibController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.FUNCTION_LIB_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(functionLibService.deleteWithValidByIds(List.of(ids), true));

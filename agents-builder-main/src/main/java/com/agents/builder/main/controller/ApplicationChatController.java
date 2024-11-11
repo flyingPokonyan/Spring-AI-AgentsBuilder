@@ -2,6 +2,8 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.constraints.*;
@@ -35,11 +37,13 @@ public class ApplicationChatController extends BaseController {
     private final IApplicationChatService applicationChatService;
 
     @PostMapping("/chat/open")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<String> tempOpen(@RequestBody ApplicationBo bo){
         return R.ok("成功",applicationChatService.tempOpen(bo));
     }
 
     @GetMapping("/{appId}/chat/open")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<String> clientOpen(@PathVariable Long appId){
         return R.ok("成功",applicationChatService.clientOpen(appId));
     }
@@ -48,6 +52,7 @@ public class ApplicationChatController extends BaseController {
      * 查询列表
      */
     @GetMapping("/{appId}/chat/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationChatVo> list(@PathVariable Integer pageNum,
                                                  @PathVariable Integer pageSize,
                                                  @PathVariable Long appId,
@@ -59,6 +64,7 @@ public class ApplicationChatController extends BaseController {
     }
 
     @GetMapping("/{appId}/chat/client/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationChatVo> getClientList(@PathVariable Integer pageNum,
                                                  @PathVariable Integer pageSize,
                                                  @PathVariable Long appId,
@@ -77,6 +83,7 @@ public class ApplicationChatController extends BaseController {
      */
 
     @GetMapping("/chat/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationChatVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationChatService.queryById(id));
@@ -89,6 +96,7 @@ public class ApplicationChatController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/chat")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationChatBo bo) {
         return toAjax(applicationChatService.insertByBo(bo));
     }
@@ -100,6 +108,7 @@ public class ApplicationChatController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/chat")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationChatBo bo) {
         return toAjax(applicationChatService.updateByBo(bo));
     }
@@ -112,12 +121,14 @@ public class ApplicationChatController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/chat/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(applicationChatService.deleteWithValidByIds(List.of(ids), true));
     }
 
     @DeleteMapping("{appId}/chat/client/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> removeClient(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(applicationChatService.deleteWithValidByIds(List.of(ids), true));

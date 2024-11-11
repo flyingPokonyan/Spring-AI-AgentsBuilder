@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -41,6 +42,7 @@ public class TeamMemberPermissionController extends BaseController {
      */
 
     @GetMapping("/list")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public TableDataInfo<TeamMemberPermissionVo> list(TeamMemberPermissionBo bo, PageQuery pageQuery) {
         return teamMemberPermissionService.queryPageList(bo, pageQuery);
     }
@@ -53,6 +55,7 @@ public class TeamMemberPermissionController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public R<TeamMemberPermissionVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(teamMemberPermissionService.queryById(id));
@@ -65,6 +68,7 @@ public class TeamMemberPermissionController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody TeamMemberPermissionBo bo) {
         return toAjax(teamMemberPermissionService.insertByBo(bo));
     }
@@ -76,6 +80,7 @@ public class TeamMemberPermissionController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody TeamMemberPermissionBo bo) {
         return toAjax(teamMemberPermissionService.updateByBo(bo));
     }
@@ -88,6 +93,7 @@ public class TeamMemberPermissionController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(teamMemberPermissionService.deleteWithValidByIds(List.of(ids), true));

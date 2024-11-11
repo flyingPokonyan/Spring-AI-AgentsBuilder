@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,6 +46,7 @@ public class ProblemParagraphMappingController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/un_association")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> unAssociation(@PathVariable Long paragraphId,
                                  @PathVariable Long problemId,
                                  @RequestBody ProblemParagraphMappingBo bo) {
@@ -54,6 +56,7 @@ public class ProblemParagraphMappingController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/association")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> association(@PathVariable Long paragraphId,
                                  @PathVariable Long problemId,
                                @PathVariable Long datasetId,

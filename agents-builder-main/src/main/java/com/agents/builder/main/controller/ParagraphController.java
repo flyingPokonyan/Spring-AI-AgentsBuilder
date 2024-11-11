@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.vo.ProblemVo;
@@ -46,6 +47,7 @@ public class ParagraphController extends BaseController {
      */
 
     @GetMapping("/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public TableDataInfo<ParagraphVo> list(@PathVariable Integer pageNum,
                                            @PathVariable Integer pageSize,
                                            @PathVariable Long docId,
@@ -65,18 +67,21 @@ public class ParagraphController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<ParagraphVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(paragraphService.queryById(id));
     }
 
     @GetMapping("/{id}/problem")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ProblemVo>> getProblem(@NotNull(message = "主键不能为空")
                                   @PathVariable Long id) {
         return R.ok(paragraphService.getProblem(id));
     }
 
     @PostMapping("/{id}/problem")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> addProblem(@PathVariable Long id,
                                          @PathVariable Long datasetId,
                                          @PathVariable Long docId,
@@ -95,6 +100,7 @@ public class ParagraphController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> add(@PathVariable Long datasetId,
                        @PathVariable Long docId,
                        @Validated(AddGroup.class) @RequestBody ParagraphBo bo) {
@@ -110,6 +116,7 @@ public class ParagraphController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> edit(@PathVariable Long id,
                         @PathVariable Long datasetId,
                         @PathVariable Long docId,
@@ -122,6 +129,7 @@ public class ParagraphController extends BaseController {
 
     @RepeatSubmit()
     @PutMapping("/batch_generate_related")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> batchGenerateRelated(@PathVariable Long datasetId,
                                         @PathVariable Long docId,
                                         @RequestBody DocGenerateRelatedDto dto) {
@@ -132,6 +140,7 @@ public class ParagraphController extends BaseController {
 
     @RepeatSubmit()
     @PutMapping("/migrate/dataset/{targetDataset}/document/{targetDocument}")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> migrate(@PathVariable Long datasetId,
                            @PathVariable Long docId,
                            @PathVariable Long targetDataset,
@@ -149,6 +158,7 @@ public class ParagraphController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.DATASET_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(paragraphService.deleteWithValidByIds(List.of(ids), true));

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -41,6 +42,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
      */
 
     @GetMapping("/list")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationPublicAccessClientVo> list(ApplicationPublicAccessClientBo bo, PageQuery pageQuery) {
         return applicationPublicAccessClientService.queryPageList(bo, pageQuery);
     }
@@ -63,6 +65,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationPublicAccessClientVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationPublicAccessClientService.queryById(id));
@@ -75,6 +78,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationPublicAccessClientBo bo) {
         return toAjax(applicationPublicAccessClientService.insertByBo(bo));
     }
@@ -86,6 +90,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationPublicAccessClientBo bo) {
         return toAjax(applicationPublicAccessClientService.updateByBo(bo));
     }
@@ -98,6 +103,7 @@ public class ApplicationPublicAccessClientController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationPublicAccessClientService.deleteWithValidByIds(List.of(ids), true));

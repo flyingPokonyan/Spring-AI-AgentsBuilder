@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import com.agents.builder.common.ai.enums.ModelType;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
@@ -46,6 +47,7 @@ public class DatasetController extends BaseController {
      * 查询列表
      */
     @GetMapping("/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public TableDataInfo<DatasetVo> list(@PathVariable Integer pageNum,
                                          @PathVariable Integer pageSize,
                                          DatasetBo bo, PageQuery pageQuery) {
@@ -55,12 +57,14 @@ public class DatasetController extends BaseController {
     }
 
     @GetMapping
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<DatasetVo>> getAll(DatasetBo bo) {
         return R.ok(datasetService.queryList(bo));
     }
 
 
     @GetMapping("/{id}/application")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ApplicationVo>> getApplication(@PathVariable Long id) {
         return R.ok(datasetService.getApplication(id));
     }
@@ -73,12 +77,14 @@ public class DatasetController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<DatasetVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(datasetService.queryById(id));
     }
 
     @GetMapping("/{id}/model")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ModelVo>> getModel() {
         ModelBo modelBo = new ModelBo();
         modelBo.setModelType(ModelType.LLM.getKey());
@@ -86,6 +92,7 @@ public class DatasetController extends BaseController {
     }
 
     @GetMapping("/{id}/hit_test")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ParagraphVo>> hitTest(@NotNull(message = "主键不能为空")
                                 @PathVariable Long id, SearchDto dto) {
         dto.setDatasetIdList(List.of(id));
@@ -93,6 +100,7 @@ public class DatasetController extends BaseController {
     }
 
     @GetMapping("/{id}/problem")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ProblemVo>> getProblem(@NotNull(message = "主键不能为空")
                                 @PathVariable Long id) {
         return R.ok(datasetService.getProblem(id));
@@ -105,6 +113,7 @@ public class DatasetController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.DATASET_CREATE)
     public R<DatasetVo> add(@Validated(AddGroup.class) @RequestBody DatasetBo bo) {
         return R.ok(datasetService.insertByBo(bo));
     }
@@ -116,6 +125,7 @@ public class DatasetController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody DatasetBo bo) {
         bo.setId(id);
         return toAjax(datasetService.updateByBo(bo));
@@ -123,6 +133,7 @@ public class DatasetController extends BaseController {
 
     @RepeatSubmit(interval = 1000 * 60 * 5, message = "操作过于频繁")
     @PutMapping("/{id}/re_embedding")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> reEmbedding(@PathVariable Long id) {
         return toAjax(datasetService.reEmbedding(id));
     }
@@ -135,6 +146,7 @@ public class DatasetController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.DATASET_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(datasetService.deleteWithValidByIds(List.of(ids), true));

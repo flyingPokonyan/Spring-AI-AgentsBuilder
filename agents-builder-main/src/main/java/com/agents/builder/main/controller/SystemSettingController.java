@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -41,6 +42,7 @@ public class SystemSettingController extends BaseController {
      */
 
     @GetMapping("/list")
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
     public TableDataInfo<SystemSettingVo> list(SystemSettingBo bo, PageQuery pageQuery) {
         return systemSettingService.queryPageList(bo, pageQuery);
     }
@@ -63,6 +65,7 @@ public class SystemSettingController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
     public R<SystemSettingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(systemSettingService.queryById(id));
@@ -75,6 +78,7 @@ public class SystemSettingController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.SETTING_CREATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody SystemSettingBo bo) {
         return toAjax(systemSettingService.insertByBo(bo));
     }
@@ -86,6 +90,7 @@ public class SystemSettingController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
+    @SaCheckPermission(PermissionConstants.SETTING_UPDATE)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody SystemSettingBo bo) {
         return toAjax(systemSettingService.updateByBo(bo));
     }
@@ -98,6 +103,7 @@ public class SystemSettingController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.SETTING_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(systemSettingService.deleteWithValidByIds(List.of(ids), true));

@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.dto.DocImproveDto;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -42,6 +43,7 @@ public class ApplicationChatRecordController extends BaseController {
      */
 
     @GetMapping("/chat_record/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationChatRecordVo> list(@PathVariable Integer pageNum,
                                                        @PathVariable Integer pageSize,
                                                        @PathVariable Long chatId,
@@ -59,6 +61,7 @@ public class ApplicationChatRecordController extends BaseController {
      */
 
     @GetMapping("/chat_record/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationChatRecordVo> getInfo(@NotNull(message = "主键不能为空") @PathVariable Long id,
                                               @PathVariable Long chatId) {
         return R.ok(applicationChatRecordService.getDetail(id,chatId));
@@ -71,6 +74,7 @@ public class ApplicationChatRecordController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/chat_record")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationChatRecordBo bo) {
         return toAjax(applicationChatRecordService.insertByBo(bo));
     }
@@ -82,6 +86,7 @@ public class ApplicationChatRecordController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/chat_record/{recordId}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<Void> edit(@PathVariable Long recordId, @Validated(EditGroup.class) @RequestBody ApplicationChatRecordBo bo) {
         bo.setId(recordId);
         return toAjax(applicationChatRecordService.updateByBo(bo));
@@ -89,6 +94,7 @@ public class ApplicationChatRecordController extends BaseController {
 
     @RepeatSubmit()
     @PutMapping("/chat_record/{recordId}/dataset/{datasetId}/document_id/{docId}/improve")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<ApplicationChatRecordVo> improveDoc(@PathVariable Long recordId,
                               @PathVariable Long docId,
                               @PathVariable Long datasetId,
@@ -102,6 +108,7 @@ public class ApplicationChatRecordController extends BaseController {
 
     @RepeatSubmit()
     @PutMapping("/chat_record/{recordId}/vote")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<Void> vote(@PathVariable Long recordId,@RequestBody ApplicationChatRecordBo bo) {
         bo.setId(recordId);
         return toAjax(applicationChatRecordService.updateByBo(bo));
@@ -115,6 +122,7 @@ public class ApplicationChatRecordController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/chat_record/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationChatRecordService.deleteWithValidByIds(List.of(ids), true));

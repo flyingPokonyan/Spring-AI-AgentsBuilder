@@ -1,7 +1,9 @@
 package com.agents.builder.main.controller;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaIgnore;
 import com.agents.builder.common.ai.enums.ModelType;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
@@ -50,6 +52,7 @@ public class ApplicationController extends BaseController {
     private final IModelService modelService;
 
     @PostMapping(value = "/chat_message/{chatId}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public Flux<ServerSentEvent<ChatMessageVo>> chat(@PathVariable Long chatId, @RequestBody ChatMessageDto dto) {
         dto.setChatId(chatId);
         return applicationService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
@@ -64,18 +67,21 @@ public class ApplicationController extends BaseController {
      * 查询列表
      */
     @GetMapping
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ApplicationVo>> list(ApplicationBo bo) {
         return R.ok(applicationService.queryList(bo));
     }
 
 
     @GetMapping("/{appId}/statistics/chat_record_aggregate_trend")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<?> statisticsChatRecordAggregate(@PathVariable Long appId) {
         // todo 统计信息
         return R.ok(Collections.emptyList());
     }
 
     @GetMapping("/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationVo> page(@PathVariable Integer pageNum, @PathVariable Integer pageSize,
                                              ApplicationBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
@@ -91,6 +97,7 @@ public class ApplicationController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationService.queryById(id));
@@ -103,6 +110,7 @@ public class ApplicationController extends BaseController {
      */
 
     @GetMapping("/profile")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationVo> getProfile() {
         return R.ok(applicationService.getProfile());
     }
@@ -118,6 +126,7 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{id}/hit_test")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ParagraphVo>> hitTest(@PathVariable Long id, SearchDto dto) {
         dto.setApplication_id(id);
         return R.ok(applicationService.hitTest(dto));
@@ -126,12 +135,14 @@ public class ApplicationController extends BaseController {
 
 
     @GetMapping("/{appId}/list_dataset")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<DatasetVo>> getDataset() {
         return R.ok(datasetService.queryList(new DatasetBo()));
     }
 
 
     @GetMapping("/{appId}/model")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ModelVo>> getModel() {
         ModelBo modelBo = new ModelBo();
         modelBo.setModelType(ModelType.LLM.getKey());
@@ -139,12 +150,14 @@ public class ApplicationController extends BaseController {
     }
 
     @GetMapping("/{appId}/function_lib")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<FunctionLibVo>> getFunctionLib() {
         return R.ok(Collections.emptyList());
     }
 
 
     @GetMapping("/{appId}/model_params_form/{modelId}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ModelFormVo>> getModelParamsForm(@PathVariable Long modelId) {
         return R.ok(modelService.getModelParamsForm(modelId));
     }
@@ -156,6 +169,7 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.APPLICATION_CREATE)
     public R<ApplicationVo> add(@Validated(AddGroup.class) @RequestBody ApplicationBo bo) {
         return R.ok(applicationService.insertByBo(bo));
     }
@@ -174,6 +188,7 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         bo.setId(id);
         return toAjax(applicationService.updateByBo(bo));
@@ -181,6 +196,7 @@ public class ApplicationController extends BaseController {
 
     @RepeatSubmit()
     @PutMapping("/{id}/publish")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> publish(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         return toAjax(applicationService.publish(id,bo.getWorkFlow()));
     }
@@ -189,6 +205,7 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}/edit_icon")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> editIcon(@Validated(EditGroup.class)  ApplicationBo bo) {
         return toAjax(applicationService.updateByBo(bo));
     }
@@ -201,6 +218,7 @@ public class ApplicationController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationService.deleteWithValidByIds(List.of(ids), true));

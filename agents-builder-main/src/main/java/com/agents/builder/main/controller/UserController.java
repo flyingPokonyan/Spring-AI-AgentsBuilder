@@ -5,6 +5,7 @@ import java.util.List;
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.secure.BCrypt;
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginBody;
 import com.agents.builder.common.core.domain.model.LoginUser;
@@ -83,6 +84,7 @@ public class UserController extends BaseController {
     }
 
     @GetMapping("/user/list")
+    @SaCheckPermission(PermissionConstants.USER_READ)
     public R<List<UserVo>> getAllList(UserBo bo) {
         return R.ok(userService.queryList(bo));
     }
@@ -93,6 +95,7 @@ public class UserController extends BaseController {
      */
 
     @GetMapping("/user_manage/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.USER_READ)
     public TableDataInfo<UserVo> list(@PathVariable Integer pageNum,@PathVariable Integer pageSize, UserBo bo, PageQuery pageQuery) {
         pageQuery.setPageNum(pageNum);
         pageQuery.setPageSize(pageSize);
@@ -106,6 +109,7 @@ public class UserController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/user_manage")
+    @SaCheckPermission(PermissionConstants.USER_CREATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody UserBo bo) {
         bo.setPassword(BCrypt.hashpw(bo.getPassword()));
         bo.setRole(UserConstants.COMMON_USER);
@@ -121,6 +125,7 @@ public class UserController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/user_manage/{id}")
+    @SaCheckPermission(PermissionConstants.USER_UPDATE)
     public R<Void> edit(@PathVariable Long id,@RequestBody UserBo bo) {
         bo.setId(id);
         return toAjax(userService.updateByBo(bo));
@@ -134,6 +139,7 @@ public class UserController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/user_manage/{ids}")
+    @SaCheckPermission(PermissionConstants.USER_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long[] ids) {
         return toAjax(userService.deleteWithValidByIds(List.of(ids), true));
@@ -142,6 +148,7 @@ public class UserController extends BaseController {
 
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/{id}/re_password")
+    @SaCheckPermission(PermissionConstants.USER_UPDATE)
     public R<Void> resetPwd(@PathVariable Long id,@RequestBody UserBo user) {
         Assert.notEmpty(user.getPassword());
         Assert.notEmpty(user.getRePassword());

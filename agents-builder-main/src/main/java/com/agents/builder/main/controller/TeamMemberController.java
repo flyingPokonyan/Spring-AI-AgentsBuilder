@@ -3,6 +3,8 @@ package com.agents.builder.main.controller;
 import java.util.List;
 import java.util.Map;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
 import lombok.RequiredArgsConstructor;
@@ -34,11 +36,13 @@ public class TeamMemberController extends BaseController {
 
 
     @GetMapping
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public R<List<TeamMemberVo>> getMember() {
         return R.ok(teamMemberService.getUserTeamMembers(LoginHelper.getUserId()));
     }
 
     @PostMapping("/_batch")
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> batchSaveMembers(@RequestBody List<Long> userIdList) {
         Long userId = LoginHelper.getUserId();
         userIdList.remove(userId);
@@ -55,11 +59,13 @@ public class TeamMemberController extends BaseController {
      */
 
     @GetMapping("/root")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public R<Map<String, List<TeamMemberPermissionVo>>> getRootInfos() {
         return R.ok(teamMemberService.getRootInfos(LoginHelper.getUserId()));
     }
 
     @GetMapping("/{userId}")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public R<Map<String, List<TeamMemberPermissionVo>>> getUserInfos(@NotNull(message = "主键不能为空")
                                                                      @PathVariable Long userId) {
 
@@ -69,6 +75,7 @@ public class TeamMemberController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> edit(@PathVariable Long id, @RequestBody TeamMemberBo bo) {
         bo.setId(id);
         return toAjax(teamMemberService.updatePersmissionByBo(bo));
@@ -84,6 +91,7 @@ public class TeamMemberController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long id) {
         return toAjax(teamMemberService.remove(id));

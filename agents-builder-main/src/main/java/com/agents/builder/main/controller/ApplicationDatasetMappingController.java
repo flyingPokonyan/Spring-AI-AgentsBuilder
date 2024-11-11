@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -41,6 +42,7 @@ public class ApplicationDatasetMappingController extends BaseController {
      */
 
     @GetMapping("/list")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationDatasetMappingVo> list(ApplicationDatasetMappingBo bo, PageQuery pageQuery) {
         return applicationDatasetMappingService.queryPageList(bo, pageQuery);
     }
@@ -63,6 +65,7 @@ public class ApplicationDatasetMappingController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationDatasetMappingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationDatasetMappingService.queryById(id));
@@ -75,6 +78,7 @@ public class ApplicationDatasetMappingController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationDatasetMappingBo bo) {
         return toAjax(applicationDatasetMappingService.insertByBo(bo));
     }
@@ -86,6 +90,7 @@ public class ApplicationDatasetMappingController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationDatasetMappingBo bo) {
         return toAjax(applicationDatasetMappingService.updateByBo(bo));
     }
@@ -98,6 +103,7 @@ public class ApplicationDatasetMappingController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationDatasetMappingService.deleteWithValidByIds(List.of(ids), true));

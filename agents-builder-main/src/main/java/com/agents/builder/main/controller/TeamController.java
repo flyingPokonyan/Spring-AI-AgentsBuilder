@@ -2,6 +2,7 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.vo.UserVo;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,7 @@ public class TeamController extends BaseController {
      */
 
     @GetMapping("/list")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public TableDataInfo<TeamVo> list(TeamBo bo, PageQuery pageQuery) {
         return teamService.queryPageList(bo, pageQuery);
     }
@@ -56,6 +58,7 @@ public class TeamController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.TEAM_READ)
     public R<TeamVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(teamService.queryById(id));
@@ -70,6 +73,7 @@ public class TeamController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.TEAM_CREATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody TeamBo bo) {
         return toAjax(teamService.insertByBo(bo));
     }
@@ -81,6 +85,7 @@ public class TeamController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping()
+    @SaCheckPermission(PermissionConstants.TEAM_UPDATE)
     public R<Void> edit(@Validated(EditGroup.class) @RequestBody TeamBo bo) {
         return toAjax(teamService.updateByBo(bo));
     }
@@ -93,6 +98,7 @@ public class TeamController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
+    @SaCheckPermission(PermissionConstants.TEAM_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(teamService.deleteWithValidByIds(List.of(ids), true));

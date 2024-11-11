@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import cn.hutool.core.lang.UUID;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -42,6 +43,7 @@ public class ApplicationApiKeyController extends BaseController {
      */
 
     @GetMapping("/{appId}/api_key")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ApplicationApiKeyVo>> list(ApplicationApiKeyBo bo) {
         return R.ok(applicationApiKeyService.queryList(bo));
     }
@@ -54,6 +56,7 @@ public class ApplicationApiKeyController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     @PostMapping("/{appId}/api_key")
     public R<Void> add(@PathVariable Long appId) {
         ApplicationApiKeyBo bo = new ApplicationApiKeyBo();
@@ -70,6 +73,7 @@ public class ApplicationApiKeyController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     @PutMapping("/{appId}/api_key/{id}")
     public R<Void> edit(@PathVariable Long appId,@PathVariable Long id,@RequestBody ApplicationApiKeyBo bo) {
         bo.setApplicationId(appId);
@@ -85,6 +89,7 @@ public class ApplicationApiKeyController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/api_key/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationApiKeyService.deleteWithValidByIds(List.of(ids), true));

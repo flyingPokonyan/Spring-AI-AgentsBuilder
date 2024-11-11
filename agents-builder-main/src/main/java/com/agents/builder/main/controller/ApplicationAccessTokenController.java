@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 
 import cn.hutool.core.lang.UUID;
+import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.PermissionOperate;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -41,8 +43,8 @@ public class ApplicationAccessTokenController extends BaseController {
     /**
      * 查询列表
      */
-
     @GetMapping("/access_token/list")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationAccessTokenVo> list(ApplicationAccessTokenBo bo, PageQuery pageQuery) {
         return applicationAccessTokenService.queryPageList(bo, pageQuery);
     }
@@ -54,6 +56,7 @@ public class ApplicationAccessTokenController extends BaseController {
      */
 
     @GetMapping("/{appId}/access_token")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<ApplicationAccessTokenVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long appId) {
         return R.ok(applicationAccessTokenService.queryById(appId));
@@ -66,6 +69,7 @@ public class ApplicationAccessTokenController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping("/access_token")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> add(@Validated(AddGroup.class) @RequestBody ApplicationAccessTokenBo bo) {
         return toAjax(applicationAccessTokenService.insertByBo(bo));
     }
@@ -77,6 +81,7 @@ public class ApplicationAccessTokenController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}/access_token")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<?> edit(@PathVariable Long id, @RequestBody ApplicationAccessTokenBo bo) {
         bo.setApplicationId(id);
         if (bo.getAccessTokenReset()){
@@ -93,6 +98,7 @@ public class ApplicationAccessTokenController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/access_token/{ids}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationAccessTokenService.deleteWithValidByIds(List.of(ids), true));

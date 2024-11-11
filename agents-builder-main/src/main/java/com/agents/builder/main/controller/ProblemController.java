@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,6 +44,7 @@ public class ProblemController extends BaseController {
      */
 
     @GetMapping("/{pageNum}/{pageSize}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public TableDataInfo<ProblemVo> list(@PathVariable Integer pageNum,
                                          @PathVariable Integer pageSize,
                                          @PathVariable Long datasetId,
@@ -61,6 +63,7 @@ public class ProblemController extends BaseController {
      */
 
     @GetMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<ProblemVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(problemService.queryById(id));
@@ -68,6 +71,7 @@ public class ProblemController extends BaseController {
 
 
     @GetMapping("/{id}/paragraph")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ParagraphVo>> getParagraph(@NotNull(message = "主键不能为空")
                                 @PathVariable Long id) {
         return R.ok(problemService.getParagraph(id));
@@ -80,6 +84,7 @@ public class ProblemController extends BaseController {
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
     @PostMapping()
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> add(@PathVariable Long datasetId, @RequestBody List<String> problemList) {
         Assert.notEmpty(problemList,"问题不能为空");
         return toAjax(problemService.insert(datasetId, problemList));
@@ -92,6 +97,7 @@ public class ProblemController extends BaseController {
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
     @PutMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> edit(@PathVariable Long id, @RequestBody ProblemBo bo) {
         bo.setId(id);
         return toAjax(problemService.updateByBo(bo));
@@ -107,6 +113,7 @@ public class ProblemController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long id) {
         return toAjax(problemService.deleteWithValidByIds(List.of(id), true));
@@ -114,6 +121,7 @@ public class ProblemController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/_batch")
+    @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
     public R<Void> batchRemove(@RequestBody List<Long> ids) {
         return toAjax(problemService.deleteWithValidByIds(ids, true));
     }

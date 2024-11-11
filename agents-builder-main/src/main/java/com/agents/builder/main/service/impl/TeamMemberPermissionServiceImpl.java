@@ -20,6 +20,9 @@ import com.agents.builder.main.service.ITeamMemberPermissionService;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.agents.builder.common.core.enums.PermissionOperate.getAllKeys;
+import static com.agents.builder.common.core.enums.PermissionOperate.getCommonUserOptions;
+
 /**
  * Service业务层处理
  *
@@ -111,31 +114,15 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
 
     @Override
     public Set<String> getAllPermissions(Long userId) {
+
         if (LoginHelper.isSuperAdmin(userId)){
-            return Set.of("USER:READ",
-                    "USER:EDIT",
-                    "DATASET:CREATE",
-                    "DATASET:READ",
-                    "DATASET:EDIT",
-                    "APPLICATION:READ",
-                    "APPLICATION:CREATE",
-                    "APPLICATION:DELETE",
-                    "APPLICATION:EDIT",
-                    "SETTING:READ",
-                    "MODEL:READ",
-                    "MODEL:EDIT",
-                    "MODEL:DELETE",
-                    "MODEL:CREATE",
-                    "TEAM:READ",
-                    "TEAM:CREATE",
-                    "TEAM:DELETE",
-                    "TEAM:EDIT");
+            return getAllKeys();
         }
         List<TeamMemberPermission> permissions = baseMapper.selectList(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, userId));
         Set<String> userPermissions = permissions.stream().flatMap(item -> generateOprateList(item.getOperate()).stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
 
-        userPermissions.addAll(Set.of("USER:READ","DATASET:READ","APPLICATION:READ","MODEL:READ","TEAM:READ","SETTING:READ"));
+        userPermissions.addAll(getCommonUserOptions());
 
         return userPermissions;
     }

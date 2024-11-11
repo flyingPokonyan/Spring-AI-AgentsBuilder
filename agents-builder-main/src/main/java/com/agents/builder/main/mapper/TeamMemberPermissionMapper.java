@@ -5,7 +5,7 @@ import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
 import com.agents.builder.common.mybatis.core.mapper.BaseMapperPlus;
 import org.apache.ibatis.annotations.Param;
 
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -19,4 +19,8 @@ public interface TeamMemberPermissionMapper extends BaseMapperPlus<TeamMemberPer
     List<TeamMemberPermissionVo> getRootInfos(@Param("userId") Long userId);
 
     List<TeamMemberPermissionVo> getUserInfos(@Param("teamId") Long teamId, @Param("userId") Long userId);
+
+    List<TeamMemberPermission> getUserMainTargetPermission(@Param("userId") Long userId, @Param("targetType") String targetType);
+
+    List<TeamMemberPermission> getUserBaseTargetPermission(@Param("userId") Long userId, @Param("targetType") String targetType);
 }

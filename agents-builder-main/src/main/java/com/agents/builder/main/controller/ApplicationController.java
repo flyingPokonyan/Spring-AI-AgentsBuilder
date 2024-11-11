@@ -20,6 +20,7 @@ import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.service.IApplicationService;
 import com.agents.builder.main.service.IDatasetService;
+import com.agents.builder.main.service.IFunctionLibService;
 import com.agents.builder.main.service.IModelService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
@@ -50,6 +51,8 @@ public class ApplicationController extends BaseController {
     private final IDatasetService datasetService;
 
     private final IModelService modelService;
+
+    private final IFunctionLibService functionLibService;
 
     @PostMapping(value = "/chat_message/{chatId}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
@@ -152,7 +155,7 @@ public class ApplicationController extends BaseController {
     @GetMapping("/{appId}/function_lib")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<FunctionLibVo>> getFunctionLib() {
-        return R.ok(Collections.emptyList());
+        return R.ok(functionLibService.queryList(new FunctionLibBo()));
     }
 
 

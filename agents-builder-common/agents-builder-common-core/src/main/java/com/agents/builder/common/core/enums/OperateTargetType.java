@@ -10,7 +10,13 @@ public enum OperateTargetType {
 
     APP("APPLICATION"),
 
-    DATASET("DATASET");
+    DATASET("DATASET"),
+
+    MODEL("MODEL"),
+
+    FUNCTION_LIB("FUNCTION_LIB")
+
+    ;
 
     private String key;
 

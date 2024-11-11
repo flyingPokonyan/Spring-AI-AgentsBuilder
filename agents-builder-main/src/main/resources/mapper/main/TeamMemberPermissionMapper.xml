@@ -43,4 +43,47 @@
                  LEFT JOIN (SELECT * FROM team_member_permission WHERE member_id = #{userId}) team_member_permission
                            ON team_member_permission.target = app_or_dataset.id
     </select>
+    <select id="getUserMainTargetPermission" resultType="com.agents.builder.main.domain.TeamMemberPermission">
+        (
+            select
+                tmp.target as id,
+                tmp.auth_target_type,
+                tmp.operate
+            from
+                team_member_permission tmp
+                    left join team_member tm on
+                    tmp.member_id = tm.id
+            where
+                tm.user_id = #{userId}
+              and tmp.auth_target_type = '123'
+        )
+        union
+        (
+            select
+                id,
+                'DATASET' as auth_target_type,
+                '{"USE":true,"MANAGER":true}' as operate
+            from
+                dataset
+            where
+                create_by = #{userId}
+        )
+        union
+        (
+            select
+                id,
+                'APPLICATION' as auth_target_type,
+                '{"USE":true,"MANAGER":true}' as operate
+            from
+                application
+            where
+                create_by = #{userId}
+        );
+
+    </select>
+    <select id="getUserBaseTargetPermission" resultType="com.agents.builder.main.domain.TeamMemberPermission">
+        select id from model where create_by = #{userId} or permission_type = 'PUBLIC'
+        union
+        select id from function_lib where create_by = #{userId} or permission_type = 'PUBLIC'
+    </select>
 </mapper>

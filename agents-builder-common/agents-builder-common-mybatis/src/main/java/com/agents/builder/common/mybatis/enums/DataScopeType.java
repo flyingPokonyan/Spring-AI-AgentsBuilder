@@ -25,17 +25,17 @@ public enum DataScopeType {
     /**
      * 全部数据权限
      */
-    ALL("1", "", ""),
+    ALL("ADMIN", "", ""),
 
     /**
      * 自定数据权限
      */
-    CUSTOM("2", " #{#target} IN ( #{@sdss.getUserCustom( #user.id,#targetType )} ) ", " 1 = 0 "),
+    CUSTOM("USER", " #{#target} IN ( #{@sdss.getUserCustom( #user.id,#targetType )} ) ", " 1 = 0 "),
 
     /**
      * 仅本人数据权限
      */
-    SELF("3", " #{#createUser} = #{#user.id} ", " 1 = 0 ");
+    SELF("SIMPLE_USER", " #{#createUser} = #{#user.id} ", " 1 = 0 ");
 
     private final String code;
 

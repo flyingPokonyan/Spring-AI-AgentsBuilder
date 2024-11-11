@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.agents.builder.common.core.constant.UserConstants;
@@ -189,7 +190,8 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
         // 删除权限
         teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, id));
-
+        TeamMember teamMember = baseMapper.selectById(id);
+        StpUtil.logout(teamMember.getUserId().toString());
         return baseMapper.deleteById(id) > 0;
     }
 
@@ -218,18 +220,22 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
     @Override
     @Transactional
     public Boolean updatePersmissionByBo(TeamMemberBo bo) {
-
+        TeamMember teamMember = baseMapper.selectById(bo.getId());
 
         List<TeamMemberPermission> teamMemberPermissionList = bo.getTeamMemberPermissionList()
                 .stream().map(item -> {
                     TeamMemberPermission memberPermission = MapstructUtils.convert(item, TeamMemberPermission.class);
-                    memberPermission.setMemberId(bo.getUserId());
+                    memberPermission.setMemberId(bo.getId());
                     return memberPermission;
                 }).collect(Collectors.toList());
         // 删除权限
         teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, bo.getId()));
-        return teamMemberPermissionMapper.insertBatch(teamMemberPermissionList);
+
+        teamMemberPermissionMapper.insertBatch(teamMemberPermissionList);
+
+        StpUtil.logout(teamMember.getUserId().toString());
+        return true;
     }
 
 

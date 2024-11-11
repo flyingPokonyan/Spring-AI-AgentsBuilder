@@ -1,30 +1,26 @@
 package com.agents.builder.main.controller;
 
-import java.util.Date;
-import java.util.List;
-
+import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaCheckSafe;
 import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.constant.PermissionConstants;
-import com.agents.builder.common.core.enums.PermissionOperate;
-import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.validation.annotation.Validated;
-import com.agents.builder.common.web.annotation.RepeatSubmit;
-import com.agents.builder.common.web.annotation.Log;
-import com.agents.builder.common.web.core.BaseController;
-import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
-import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
-import com.agents.builder.main.domain.vo.ApplicationAccessTokenVo;
-import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
-import com.agents.builder.main.service.IApplicationAccessTokenService;
+import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.web.annotation.Log;
+import com.agents.builder.common.web.annotation.RepeatSubmit;
+import com.agents.builder.common.web.core.BaseController;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
+import com.agents.builder.main.domain.vo.ApplicationAccessTokenVo;
+import com.agents.builder.main.service.IApplicationAccessTokenService;
+import jakarta.validation.constraints.NotNull;
+import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  *
@@ -44,6 +40,7 @@ public class ApplicationAccessTokenController extends BaseController {
      * 查询列表
      */
     @GetMapping("/access_token/list")
+    @SaCheckSafe
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationAccessTokenVo> list(ApplicationAccessTokenBo bo, PageQuery pageQuery) {
         return applicationAccessTokenService.queryPageList(bo, pageQuery);

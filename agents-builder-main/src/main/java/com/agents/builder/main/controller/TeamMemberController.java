@@ -68,9 +68,9 @@ public class TeamMemberController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping("/{userId}")
-    public R<Void> edit(@PathVariable Long userId, @RequestBody TeamMemberBo bo) {
-        bo.setUserId(userId);
+    @PutMapping("/{id}")
+    public R<Void> edit(@PathVariable Long id, @RequestBody TeamMemberBo bo) {
+        bo.setId(id);
         return toAjax(teamMemberService.updatePersmissionByBo(bo));
     }
 

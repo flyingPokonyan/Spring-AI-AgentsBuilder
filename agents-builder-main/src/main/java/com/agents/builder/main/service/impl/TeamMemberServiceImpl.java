@@ -186,7 +186,6 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
     @Override
     @Transactional
     public Boolean remove(Long id) {
-        TeamMember teamMember = baseMapper.selectById(id);
         // 删除权限
         teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, id));
@@ -219,21 +218,17 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
     @Override
     @Transactional
     public Boolean updatePersmissionByBo(TeamMemberBo bo) {
-        List<Long> targetIdList = new ArrayList<>();
+
 
         List<TeamMemberPermission> teamMemberPermissionList = bo.getTeamMemberPermissionList()
                 .stream().map(item -> {
                     TeamMemberPermission memberPermission = MapstructUtils.convert(item, TeamMemberPermission.class);
                     memberPermission.setMemberId(bo.getUserId());
-                    targetIdList.add(item.getTarget());
                     return memberPermission;
                 }).collect(Collectors.toList());
-
-        if (CollUtil.isNotEmpty(targetIdList)){
-            teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
-                    .eq(TeamMemberPermission::getMemberId, bo.getUserId())
-                    .in(TeamMemberPermission::getTarget, targetIdList));
-        }
+        // 删除权限
+        teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                .eq(TeamMemberPermission::getMemberId, bo.getId()));
         return teamMemberPermissionMapper.insertBatch(teamMemberPermissionList);
     }
 

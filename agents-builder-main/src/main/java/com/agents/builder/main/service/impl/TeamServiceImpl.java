@@ -2,22 +2,22 @@ package com.agents.builder.main.service.impl;
 
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.main.domain.Team;
 import com.agents.builder.main.domain.bo.TeamBo;
 import com.agents.builder.main.domain.vo.TeamVo;
-import com.agents.builder.main.domain.Team;
 import com.agents.builder.main.mapper.TeamMapper;
 import com.agents.builder.main.service.ITeamService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * Service业务层处理
@@ -31,11 +31,12 @@ public class TeamServiceImpl implements ITeamService {
 
     private final TeamMapper baseMapper;
 
+
     /**
      * 查询
      */
     @Override
-    public TeamVo queryById(Long id){
+    public TeamVo queryById(Long id) {
         return baseMapper.selectVoById(id);
     }
 
@@ -89,7 +90,7 @@ public class TeamServiceImpl implements ITeamService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(Team entity){
+    private void validEntityBeforeSave(Team entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -98,9 +99,11 @@ public class TeamServiceImpl implements ITeamService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+
 }

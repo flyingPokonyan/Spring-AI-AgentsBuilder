@@ -1,23 +1,33 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.agents.builder.common.core.constant.UserConstants;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
-import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.TeamMember;
+import com.agents.builder.main.domain.TeamMemberPermission;
+import com.agents.builder.main.domain.User;
+import com.agents.builder.main.domain.bo.TeamMemberBo;
+import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
+import com.agents.builder.main.domain.vo.TeamMemberVo;
+import com.agents.builder.main.mapper.TeamMemberMapper;
+import com.agents.builder.main.mapper.TeamMemberPermissionMapper;
+import com.agents.builder.main.mapper.UserMapper;
+import com.agents.builder.main.service.ITeamMemberService;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.TeamMemberBo;
-import com.agents.builder.main.domain.vo.TeamMemberVo;
-import com.agents.builder.main.domain.TeamMember;
-import com.agents.builder.main.mapper.TeamMemberMapper;
-import com.agents.builder.main.service.ITeamMemberService;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -30,6 +40,10 @@ import java.util.Collection;
 public class TeamMemberServiceImpl implements ITeamMemberService {
 
     private final TeamMemberMapper baseMapper;
+
+    private final UserMapper userMapper;
+
+    private final TeamMemberPermissionMapper teamMemberPermissionMapper;
 
     /**
      * 查询
@@ -59,7 +73,7 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
     }
 
     private LambdaQueryWrapper<TeamMember> buildQueryWrapper(TeamMemberBo bo) {
-        Map<String, Object> params = bo.getParams();
+
         LambdaQueryWrapper<TeamMember> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getTeamId() != null, TeamMember::getTeamId, bo.getTeamId());
         lqw.eq(bo.getUserId() != null, TeamMember::getUserId, bo.getUserId());
@@ -107,4 +121,121 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
         }
         return baseMapper.deleteBatchIds(ids) > 0;
     }
+
+    @Override
+    public List<TeamMember> getByTeamId(Long teamId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<TeamMember>()
+                .eq(TeamMember::getTeamId, teamId));
+    }
+
+    @Override
+    public List<TeamMemberVo> getUserTeamMembers(Long teamId) {
+        List<TeamMemberVo> members = baseMapper.getTeamMembers(teamId);
+        members.forEach(member->member.setType("member"));
+        User user = userMapper.selectById(teamId);
+        TeamMemberVo memberVo = new TeamMemberVo();
+        memberVo.setUsername(user.getUsername());
+        memberVo.setEmail(user.getEmail());
+        memberVo.setId("root");
+        memberVo.setTeamId(teamId);
+        memberVo.setUserId(teamId);
+        memberVo.setType("manage");
+        members.add(memberVo);
+        return CollUtil.reverse(members);
+    }
+
+    @Override
+    public Boolean batchSaveMembers(List<Long> userIdList, Long teamId) {
+        List<TeamMemberVo> userTeamMembers = getUserTeamMembers(teamId);
+
+
+        List<TeamMember> teamMemberList = userIdList.stream().map(userId -> {
+            if (UserConstants.SUPER_ADMIN_ID.equals(userId)){
+                throw new ServiceException("无法将管理员添加到团队内");
+            }
+            if (userTeamMembers.contains(userId)){
+                return null;
+            }
+            TeamMember teamMember = new TeamMember();
+            teamMember.setTeamId(teamId);
+            teamMember.setUserId(userId);
+            return teamMember;
+        }).filter(Objects::nonNull).collect(Collectors.toList());
+
+
+        return baseMapper.insertBatch(teamMemberList);
+    }
+
+    @Override
+    @Transactional
+    public Boolean removeByUserId(Long userId) {
+        // 删除权限
+        List<Long> targetIdList = teamMemberPermissionMapper.getRootInfos(LoginHelper.getUserId())
+                .stream().map(TeamMemberPermissionVo::getId).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(targetIdList)) {
+            teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                    .eq(TeamMemberPermission::getMemberId, userId)
+                    .in(TeamMemberPermission::getTarget, targetIdList));
+        }
+        // 删除成员
+        return baseMapper.delete(new LambdaQueryWrapper<TeamMember>()
+                .eq(TeamMember::getUserId, userId)
+                .eq(TeamMember::getTeamId, LoginHelper.getUserId()))>0;
+    }
+
+    @Override
+    @Transactional
+    public Boolean remove(Long id) {
+        TeamMember teamMember = baseMapper.selectById(id);
+        // 删除权限
+        teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                .eq(TeamMemberPermission::getMemberId, id));
+
+        return baseMapper.deleteById(id) > 0;
+    }
+
+    @Override
+    public Map<String, List<TeamMemberPermissionVo>> getRootInfos(Long userId) {
+        return teamMemberPermissionMapper.getRootInfos(userId)
+                .stream().map(item->{
+                    item.setOperate(Map.of("USE",true,"MANAGE",true));
+                    return item;
+                }).collect(Collectors.groupingBy(TeamMemberPermissionVo::getType));
+    }
+
+    @Override
+    public Map<String, List<TeamMemberPermissionVo>> getUserInfos(Long userId) {
+
+        return teamMemberPermissionMapper.getUserInfos(LoginHelper.getUserId(),userId).stream().map(item->{
+            if (StrUtil.isNotEmpty(item.getOperateStr())){
+                item.setOperate(JSON.parseObject(item.getOperateStr(), Map.class));
+            }
+            return item;
+        }).collect(Collectors.groupingBy(TeamMemberPermissionVo::getType));
+    }
+
+
+
+    @Override
+    @Transactional
+    public Boolean updatePersmissionByBo(TeamMemberBo bo) {
+        List<Long> targetIdList = new ArrayList<>();
+
+        List<TeamMemberPermission> teamMemberPermissionList = bo.getTeamMemberPermissionList()
+                .stream().map(item -> {
+                    TeamMemberPermission memberPermission = MapstructUtils.convert(item, TeamMemberPermission.class);
+                    memberPermission.setMemberId(bo.getUserId());
+                    targetIdList.add(item.getTarget());
+                    return memberPermission;
+                }).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(targetIdList)){
+            teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                    .eq(TeamMemberPermission::getMemberId, bo.getUserId())
+                    .in(TeamMemberPermission::getTarget, targetIdList));
+        }
+        return teamMemberPermissionMapper.insertBatch(teamMemberPermissionList);
+    }
+
+
 }

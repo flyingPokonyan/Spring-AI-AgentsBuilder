@@ -84,6 +84,8 @@ public class UserServiceImpl implements IUserService, UserService {
         lqw.eq(StringUtils.isNotBlank(bo.getRole()), User::getRole, bo.getRole());
         lqw.eq(bo.getIsActive() != null, User::getIsActive, bo.getIsActive());
         lqw.eq(StringUtils.isNotBlank(bo.getSource()), User::getSource, bo.getSource());
+        lqw.and(StringUtils.isNotBlank(bo.getEmail_or_username()),l->l.like(User::getUsername, bo.getEmail_or_username())
+                .or().like(User::getEmail, bo.getEmail_or_username()));
         return lqw;
     }
 

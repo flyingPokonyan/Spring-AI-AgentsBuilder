@@ -14,9 +14,8 @@ import java.io.Serial;
  * @date 2024-10-31
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @TableName("team_member")
-public class TeamMember extends BaseEntity {
+public class TeamMember {
 
     @Serial
     private static final long serialVersionUID = 1L;

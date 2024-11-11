@@ -49,4 +49,6 @@ public interface ITeamMemberPermissionService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Set<String> getAllPermissions(Long userId);
+
+    List<TeamMemberPermissionVo> getVoByUserId(Long userId);
 }

@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.main.domain.TeamMember;
+import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
 import com.agents.builder.main.domain.vo.TeamMemberVo;
 import com.agents.builder.main.domain.bo.TeamMemberBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -8,6 +9,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Service接口
@@ -46,4 +48,21 @@ public interface ITeamMemberService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    List<TeamMember> getByTeamId(Long userId);
+
+    List<TeamMemberVo> getUserTeamMembers(Long userId);
+
+
+    Boolean batchSaveMembers(List<Long> userIdList, Long teamId);
+
+    Boolean removeByUserId(Long userId);
+
+    Map<String, List<TeamMemberPermissionVo>> getRootInfos(Long userId);
+
+    Boolean updatePersmissionByBo(TeamMemberBo bo);
+
+    Map<String, List<TeamMemberPermissionVo>> getUserInfos(Long userId);
+
+    Boolean remove(Long id);
 }

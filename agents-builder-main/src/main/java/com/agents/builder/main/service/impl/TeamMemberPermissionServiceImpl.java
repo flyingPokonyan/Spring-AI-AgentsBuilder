@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -16,10 +17,7 @@ import com.agents.builder.main.domain.TeamMemberPermission;
 import com.agents.builder.main.mapper.TeamMemberPermissionMapper;
 import com.agents.builder.main.service.ITeamMemberPermissionService;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Collection;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -65,7 +63,7 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
 
         LambdaQueryWrapper<TeamMemberPermission> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getAuthTargetType()), TeamMemberPermission::getAuthTargetType, bo.getAuthTargetType());
-        lqw.eq(StringUtils.isNotBlank(bo.getMemberId()), TeamMemberPermission::getMemberId, bo.getMemberId());
+        lqw.eq(bo.getMemberId()!=null, TeamMemberPermission::getMemberId, bo.getMemberId());
         return lqw;
     }
 
@@ -135,10 +133,27 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
         }
         List<TeamMemberPermission> permissions = baseMapper.selectList(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId, userId));
-        Set<String> userPermissions = permissions.stream().flatMap(item -> item.getOperate().stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
+        Set<String> userPermissions = permissions.stream().flatMap(item -> generateOprateList(item.getOperate()).stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
 
         userPermissions.addAll(Set.of("USER:READ","DATASET:READ","APPLICATION:READ","MODEL:READ","TEAM:READ","SETTING:READ"));
 
         return userPermissions;
+    }
+
+    private List<String> generateOprateList(Map<String, Boolean> operate) {
+        List<String> list = new ArrayList<>();
+        if (CollUtil.isEmpty(operate))return list;
+        operate.forEach((k,v)->{
+            if (v){
+                list.add(k);
+            }
+        });
+        return list;
+    }
+
+    @Override
+    public List<TeamMemberPermissionVo> getVoByUserId(Long userId) {
+        return baseMapper.selectVoList(new LambdaQueryWrapper<TeamMemberPermission>()
+                .eq(TeamMemberPermission::getMemberId,userId));
     }
 }

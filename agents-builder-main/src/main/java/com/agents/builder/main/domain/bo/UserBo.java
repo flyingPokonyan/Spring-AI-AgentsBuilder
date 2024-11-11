@@ -78,5 +78,7 @@ public class UserBo extends BaseEntity {
     @JsonProperty("re_password")
     private String rePassword;
 
+    @JsonProperty("email_or_username")
+    private String email_or_username;
 
 }

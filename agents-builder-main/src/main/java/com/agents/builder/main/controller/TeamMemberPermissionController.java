@@ -45,16 +45,6 @@ public class TeamMemberPermissionController extends BaseController {
         return teamMemberPermissionService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
-
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(TeamMemberPermissionBo bo, HttpServletResponse response) {
-        List<TeamMemberPermissionVo> list = teamMemberPermissionService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", TeamMemberPermissionVo.class, response);
-    }
 
     /**
      * 获取详细信息

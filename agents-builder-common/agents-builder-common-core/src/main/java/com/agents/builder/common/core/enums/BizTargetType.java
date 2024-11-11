@@ -8,15 +8,9 @@ import lombok.Getter;
 @Getter
 public enum BizTargetType {
 
-    APP("app"),
+    APP("APPLICATION"),
 
-    KNOWLEDGE("knowledge"),
-
-    FUNCTION("function"),
-
-    NONE("none"),
-
-    PLUGIN("plugin");
+    DATASET("DATASET");
 
     private String key;
 

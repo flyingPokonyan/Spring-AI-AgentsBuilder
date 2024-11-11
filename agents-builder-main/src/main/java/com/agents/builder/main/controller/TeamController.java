@@ -2,6 +2,8 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.vo.UserVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -45,16 +47,7 @@ public class TeamController extends BaseController {
         return teamService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(TeamBo bo, HttpServletResponse response) {
-        List<TeamVo> list = teamService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", TeamVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -67,6 +60,8 @@ public class TeamController extends BaseController {
                                      @PathVariable Long id) {
         return R.ok(teamService.queryById(id));
     }
+
+
 
     /**
      * 新增

@@ -1,7 +1,46 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.agents.builder.main.mapper.TeamMemberPermissionMapper">
 
+    <select id="getRootInfos" resultType="com.agents.builder.main.domain.vo.TeamMemberPermissionVo">
+        SELECT app_or_dataset.*,
+               team_member_permission.operate as operate_str
+        FROM (SELECT id,
+                     name,
+                     'DATASET' AS type,
+                     create_by as user_id
+              FROM dataset
+              WHERE create_by = #{userId}
+              UNION
+              SELECT id,
+                     name,
+                     'APPLICATION' AS type,
+                     create_by     as user_id
+              FROM application
+              WHERE create_by = #{userId}) app_or_dataset
+                 LEFT JOIN (SELECT * FROM team_member_permission WHERE member_id = #{userId}) team_member_permission
+                           ON team_member_permission.target = app_or_dataset.id
+    </select>
+    <select id="getUserInfos" resultType="com.agents.builder.main.domain.vo.TeamMemberPermissionVo">
+        SELECT app_or_dataset.*,
+               team_member_permission.member_id,
+               team_member_permission.operate as operate_str
+        FROM (SELECT id,
+                     name,
+                     'DATASET' AS type,
+                     create_by as user_id
+              FROM dataset
+              where create_by = #{teamId}
+              UNION
+              SELECT id,
+                     name,
+                     'APPLICATION' AS type,
+                     create_by     as user_id
+              FROM application
+              where create_by = #{teamId}) app_or_dataset
+                 LEFT JOIN (SELECT * FROM team_member_permission WHERE member_id = #{userId}) team_member_permission
+                           ON team_member_permission.target = app_or_dataset.id
+    </select>
 </mapper>

@@ -82,6 +82,11 @@ public class UserController extends BaseController {
         return R.ok(userService.queryById(id));
     }
 
+    @GetMapping("/user/list")
+    public R<List<UserVo>> getAllList(UserBo bo) {
+        return R.ok(userService.queryList(bo));
+    }
+
 
     /**
      * 查询列表

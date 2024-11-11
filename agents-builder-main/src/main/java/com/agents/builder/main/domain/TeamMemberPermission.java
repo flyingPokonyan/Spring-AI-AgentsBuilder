@@ -8,6 +8,7 @@ import lombok.EqualsAndHashCode;
 
 import java.io.Serial;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 对象 team_member_permission
@@ -42,12 +43,14 @@ public class TeamMemberPermission {
      *
      */
     @TableField(value = "operate", typeHandler = JacksonTypeHandler.class)
-    private List<String> operate;
+    private Map<String, Boolean> operate;
 
     /**
      *
      */
-    private String memberId;
+    private Long memberId;
+
+
 
 
 }

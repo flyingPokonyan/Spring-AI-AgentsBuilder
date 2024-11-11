@@ -5,6 +5,7 @@ import com.agents.builder.main.domain.vo.TeamVo;
 import com.agents.builder.main.domain.bo.TeamBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.main.domain.vo.UserVo;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,4 +47,6 @@ public interface ITeamService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+
 }

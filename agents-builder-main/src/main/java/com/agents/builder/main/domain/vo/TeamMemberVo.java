@@ -24,7 +24,7 @@ import java.util.Date;
 @Data
 @ExcelIgnoreUnannotated
 @AutoMapper(target = TeamMember.class)
-public class TeamMemberVo extends BaseEntity implements Serializable {
+public class TeamMemberVo  implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -33,7 +33,7 @@ public class TeamMemberVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Long id;
+    private String id;
 
     /**
      *
@@ -46,6 +46,12 @@ public class TeamMemberVo extends BaseEntity implements Serializable {
      */
     @ExcelProperty(value = "")
     private Long userId;
+
+    private String username;
+
+    private String email;
+
+    private String type;
 
 
 }

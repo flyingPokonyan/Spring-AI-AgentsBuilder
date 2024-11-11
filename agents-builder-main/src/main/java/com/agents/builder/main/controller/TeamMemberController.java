@@ -1,26 +1,22 @@
 package com.agents.builder.main.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
 import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
-import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.core.BaseController;
-import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
-import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.TeamMemberVo;
 import com.agents.builder.main.domain.bo.TeamMemberBo;
 import com.agents.builder.main.service.ITeamMemberService;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 
 /**
  *
@@ -31,30 +27,26 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/member")
+@RequestMapping("/team/member")
 public class TeamMemberController extends BaseController {
 
     private final ITeamMemberService teamMemberService;
 
-    /**
-     * 查询列表
-     */
 
-    @GetMapping("/list")
-    public TableDataInfo<TeamMemberVo> list(TeamMemberBo bo, PageQuery pageQuery) {
-        return teamMemberService.queryPageList(bo, pageQuery);
+    @GetMapping
+    public R<List<TeamMemberVo>> getMember() {
+        return R.ok(teamMemberService.getUserTeamMembers(LoginHelper.getUserId()));
     }
 
-    /**
-     * 导出列表
-     */
+    @PostMapping("/_batch")
+    public R<Void> batchSaveMembers(@RequestBody List<Long> userIdList) {
+        Long userId = LoginHelper.getUserId();
+        userIdList.remove(userId);
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(TeamMemberBo bo, HttpServletResponse response) {
-        List<TeamMemberVo> list = teamMemberService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", TeamMemberVo.class, response);
+        return toAjax(teamMemberService.batchSaveMembers(userIdList,LoginHelper.getUserId()));
     }
+
+
 
     /**
      * 获取详细信息
@@ -62,33 +54,27 @@ public class TeamMemberController extends BaseController {
      * @param 主键
      */
 
-    @GetMapping("/{id}")
-    public R<TeamMemberVo> getInfo(@NotNull(message = "主键不能为空")
-                                     @PathVariable Long id) {
-        return R.ok(teamMemberService.queryById(id));
+    @GetMapping("/root")
+    public R<Map<String, List<TeamMemberPermissionVo>>> getRootInfos() {
+        return R.ok(teamMemberService.getRootInfos(LoginHelper.getUserId()));
     }
 
-    /**
-     * 新增
-     */
+    @GetMapping("/{userId}")
+    public R<Map<String, List<TeamMemberPermissionVo>>> getUserInfos(@NotNull(message = "主键不能为空")
+                                                                     @PathVariable Long userId) {
 
-    @Log(title = "", businessType = BusinessType.INSERT)
-    @RepeatSubmit()
-    @PostMapping()
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody TeamMemberBo bo) {
-        return toAjax(teamMemberService.insertByBo(bo));
+        return R.ok(teamMemberService.getUserInfos(userId));
     }
-
-    /**
-     * 修改
-     */
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody TeamMemberBo bo) {
-        return toAjax(teamMemberService.updateByBo(bo));
+    @PutMapping("/{userId}")
+    public R<Void> edit(@PathVariable Long userId, @RequestBody TeamMemberBo bo) {
+        bo.setUserId(userId);
+        return toAjax(teamMemberService.updatePersmissionByBo(bo));
     }
+
+
 
     /**
      * 删除
@@ -97,9 +83,9 @@ public class TeamMemberController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/{id}")
     public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long ids) {
-        return toAjax(teamMemberService.deleteWithValidByIds(List.of(ids), true));
+                          @PathVariable Long id) {
+        return toAjax(teamMemberService.remove(id));
     }
 }

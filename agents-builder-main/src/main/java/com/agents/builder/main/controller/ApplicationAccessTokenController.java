@@ -1,7 +1,6 @@
 package com.agents.builder.main.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import cn.dev33.satoken.annotation.SaCheckSafe;
 import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.domain.R;
@@ -40,7 +39,6 @@ public class ApplicationAccessTokenController extends BaseController {
      * 查询列表
      */
     @GetMapping("/access_token/list")
-    @SaCheckSafe
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationAccessTokenVo> list(ApplicationAccessTokenBo bo, PageQuery pageQuery) {
         return applicationAccessTokenService.queryPageList(bo, pageQuery);

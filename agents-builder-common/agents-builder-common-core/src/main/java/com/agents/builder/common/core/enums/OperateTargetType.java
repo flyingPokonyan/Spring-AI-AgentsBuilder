@@ -6,7 +6,7 @@ import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public enum BizTargetType {
+public enum OperateTargetType {
 
     APP("APPLICATION"),
 
@@ -14,8 +14,8 @@ public enum BizTargetType {
 
     private String key;
 
-    public static BizTargetType findKey(String key) {
-        for (BizTargetType item : BizTargetType.values()) {
+    public static OperateTargetType findKey(String key) {
+        for (OperateTargetType item : OperateTargetType.values()) {
             if (item.getKey().equals(key)) {
                 return item;
             }

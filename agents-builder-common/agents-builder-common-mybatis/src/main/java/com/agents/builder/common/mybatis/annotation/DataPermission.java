@@ -1,6 +1,6 @@
 package com.agents.builder.common.mybatis.annotation;
 
-import com.agents.builder.common.core.enums.BizTargetType;
+import com.agents.builder.common.core.enums.OperateTargetType;
 
 import java.lang.annotation.*;
 
@@ -17,6 +17,6 @@ public @interface DataPermission {
 
     DataColumn[] value();
 
-    BizTargetType targetType();
+    OperateTargetType targetType();
 
 }

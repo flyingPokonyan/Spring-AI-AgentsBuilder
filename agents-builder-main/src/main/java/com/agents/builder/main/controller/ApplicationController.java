@@ -5,10 +5,12 @@ import cn.dev33.satoken.annotation.SaIgnore;
 import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.domain.R;
+import com.agents.builder.common.core.enums.OperateType;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
@@ -101,6 +103,7 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{id}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = {"#id"})
     public R<ApplicationVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationService.queryById(id));
@@ -192,6 +195,7 @@ public class ApplicationController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
+    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         bo.setId(id);
         return toAjax(applicationService.updateByBo(bo));
@@ -200,6 +204,7 @@ public class ApplicationController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}/publish")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
+    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE)
     public R<Void> publish(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         return toAjax(applicationService.publish(id,bo.getWorkFlow()));
     }
@@ -222,6 +227,7 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     @SaCheckPermission(PermissionConstants.APPLICATION_DELETE)
+    @CheckTargetOperate(value = {"#ids"},operateType = OperateType.MANAGE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationService.deleteWithValidByIds(List.of(ids), true));

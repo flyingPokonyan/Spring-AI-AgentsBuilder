@@ -36,11 +36,12 @@ public class UserActionListener implements SaTokenListener {
      */
     @Override
     public void doLogin(String loginType, Object loginId, String tokenValue, SaLoginModel loginModel) {
-        UserType userType = UserType.getUserType(loginId.toString());
-        if (userType == UserType.SYS_USER) {
+        LoginUser user = LoginHelper.getLoginUser();
+
+        if (UserType.SYS_USER.getUserType().equals(user.getUserType())) {
             UserAgent userAgent = UserAgentUtil.parse(ServletUtils.getRequest().getHeader("User-Agent"));
             String ip = ServletUtils.getClientIP();
-            LoginUser user = LoginHelper.getLoginUser();
+
             UserOnlineDTO dto = new UserOnlineDTO();
             dto.setIpaddr(ip);
             dto.setLoginLocation(AddressUtils.getRealAddressByIP(ip));
@@ -58,7 +59,7 @@ public class UserActionListener implements SaTokenListener {
                 RedissonUtils.setCacheObject(CacheConstants.ONLINE_TOKEN_KEY + tokenValue, dto, Duration.ofSeconds(tokenConfig.getTimeout()));
             }
             log.info("user doLogin, userId:{}, token:{}", loginId, tokenValue);
-        } else if (userType == UserType.APP_USER) {
+        } else if (UserType.APP_USER.getUserType().equals(user.getUserType()) ) {
             // app端 自行根据业务编写
         }
     }

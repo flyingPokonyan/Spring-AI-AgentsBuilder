@@ -4,9 +4,11 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.domain.R;
+import com.agents.builder.common.core.enums.OperateType;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
@@ -52,6 +54,7 @@ public class ApplicationAccessTokenController extends BaseController {
 
     @GetMapping("/{appId}/access_token")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     public R<ApplicationAccessTokenVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long appId) {
         return R.ok(applicationAccessTokenService.queryById(appId));

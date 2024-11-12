@@ -43,26 +43,26 @@
                  LEFT JOIN (SELECT * FROM team_member_permission WHERE member_id = #{userId}) team_member_permission
                            ON team_member_permission.target = app_or_dataset.id
     </select>
-    <select id="getUserMainTargetPermission" resultType="com.agents.builder.main.domain.TeamMemberPermission">
+    <select id="getUserMainTargetPermission" resultType="com.agents.builder.main.domain.vo.TeamMemberPermissionVo">
         (
             select
                 tmp.target as id,
                 tmp.auth_target_type,
-                tmp.operate
+                tmp.operate as operate_str
             from
                 team_member_permission tmp
                     left join team_member tm on
                     tmp.member_id = tm.id
             where
                 tm.user_id = #{userId}
-              and tmp.auth_target_type = '123'
+              and tmp.auth_target_type = #{targetType}
         )
         union
         (
             select
                 id,
                 'DATASET' as auth_target_type,
-                '{"USE":true,"MANAGER":true}' as operate
+                '{"USE":true,"MANAGE":true}' as operate_str
             from
                 dataset
             where
@@ -73,7 +73,7 @@
             select
                 id,
                 'APPLICATION' as auth_target_type,
-                '{"USE":true,"MANAGER":true}' as operate
+                '{"USE":true,"MANAGE":true}' as operate_str
             from
                 application
             where
@@ -81,9 +81,27 @@
         );
 
     </select>
-    <select id="getUserBaseTargetPermission" resultType="com.agents.builder.main.domain.TeamMemberPermission">
-        select id from model where create_by = #{userId} or permission_type = 'PUBLIC'
+    <select id="getUserBaseTargetPermission" resultType="com.agents.builder.main.domain.vo.TeamMemberPermissionVo">
+        select id,create_by as user_id from model where create_by = #{userId} or permission_type = 'PUBLIC'
         union
-        select id from function_lib where create_by = #{userId} or permission_type = 'PUBLIC'
+        select id,create_by as user_id from function_lib where create_by = #{userId} or permission_type = 'PUBLIC'
+    </select>
+    <select id="getUserMembersPermission" resultType="com.agents.builder.main.domain.vo.TeamMemberPermissionVo">
+        (
+        select tmp.auth_target_type,tmp.target,tmp.operate as operate_str from team_member_permission tmp
+        where member_id in
+        <foreach collection="memberIds" item="memberId" separator="," open="(" close=")">
+            #{memberId}
+        </foreach>
+        )
+        union
+        (
+            select 'DATASET' as auth_target_type,id as target,'{"USE":true,"MANAGE":true}' as operate_str from dataset where create_by = #{userId}
+        )
+        union
+        (
+            select 'APPLICATION' as auth_target_type,id as target,'{"USE":true,"MANAGE":true}' as operate_str from application where create_by = #{userId}
+        )
+
     </select>
 </mapper>

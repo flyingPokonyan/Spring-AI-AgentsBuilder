@@ -79,6 +79,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final SearchContext searchContext;
 
+    private final ITeamMemberPermissionService teamMemberPermissionService;
+
     @Value("${ai.agent.app.embedJsPath}")
     private String embedJsPath;
 
@@ -139,6 +141,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Transactional
     public ApplicationVo insertByBo(ApplicationBo bo) {
         Application add = MapstructUtils.convert(bo, Application.class);
+        add.setId(IdWorker.getId());
         validEntityBeforeSave(add);
 
         // 添加应用与数据集映射关系
@@ -227,6 +230,8 @@ public class ApplicationServiceImpl implements IApplicationService {
         workFlowVersionService.deleteByAppId(ids);
         // 删除知识库关联
         applicationDatasetMappingService.deleteByAppId(ids);
+        // 删除权限
+        teamMemberPermissionService.deleteByTargetIds(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 

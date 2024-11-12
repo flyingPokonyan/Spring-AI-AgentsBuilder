@@ -13,6 +13,8 @@ import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 
+import java.io.Serializable;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -34,7 +36,35 @@ public interface DatasetMapper extends BaseMapperPlus<Dataset, DatasetVo> {
             @DataColumn(key = "target", value = "id"),
             @DataColumn(key = "userName", value = "create_by")
     })
-    default List<DatasetVo> selectVoList(Wrapper<Dataset> wrapper) {
-        return BaseMapperPlus.super.selectVoList(wrapper);
-    }
+   List<Dataset> selectList(@Param(Constants.WRAPPER) Wrapper<Dataset> wrapper);
+
+    @DataPermission(targetType = OperateTargetType.DATASET, value = {
+            @DataColumn(key = "target", value = "id"),
+            @DataColumn(key = "userName", value = "create_by")
+    })
+    int update(@Param(Constants.ENTITY) Dataset entity, @Param(Constants.WRAPPER) Wrapper<Dataset> updateWrapper);
+
+    @DataPermission(targetType = OperateTargetType.DATASET, value = {
+            @DataColumn(key = "target", value = "id"),
+            @DataColumn(key = "userName", value = "create_by")
+    })
+    int delete(@Param(Constants.WRAPPER) Wrapper<Dataset> queryWrapper);
+
+    @DataPermission(targetType = OperateTargetType.DATASET, value = {
+            @DataColumn(key = "target", value = "id"),
+            @DataColumn(key = "userName", value = "create_by")
+    })
+    int deleteById(Serializable id);
+
+    @DataPermission(targetType = OperateTargetType.DATASET, value = {
+            @DataColumn(key = "target", value = "id"),
+            @DataColumn(key = "userName", value = "create_by")
+    })
+    int deleteBatchIds(@Param(Constants.COLL) Collection<?> idList);
+
+    @DataPermission(targetType = OperateTargetType.DATASET, value = {
+            @DataColumn(key = "target", value = "id"),
+            @DataColumn(key = "userName", value = "create_by")
+    })
+    int updateById(@Param(Constants.ENTITY) Dataset entity);
 }

@@ -4,6 +4,8 @@ import java.util.List;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.constraints.*;
@@ -38,12 +40,14 @@ public class ApplicationChatController extends BaseController {
 
     @PostMapping("/chat/open")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#bo.id",operateType = OperateType.USE)
     public R<String> tempOpen(@RequestBody ApplicationBo bo){
         return R.ok("成功",applicationChatService.tempOpen(bo));
     }
 
     @GetMapping("/{appId}/chat/open")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     public R<String> clientOpen(@PathVariable Long appId){
         return R.ok("成功",applicationChatService.clientOpen(appId));
     }
@@ -53,6 +57,7 @@ public class ApplicationChatController extends BaseController {
      */
     @GetMapping("/{appId}/chat/{pageNum}/{pageSize}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     public TableDataInfo<ApplicationChatVo> list(@PathVariable Integer pageNum,
                                                  @PathVariable Integer pageSize,
                                                  @PathVariable Long appId,

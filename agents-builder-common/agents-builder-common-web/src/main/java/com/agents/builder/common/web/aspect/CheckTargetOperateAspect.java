@@ -4,13 +4,17 @@ package com.agents.builder.common.web.aspect;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.SaTokenException;
 import com.agents.builder.common.core.domain.model.LoginUser;
+import com.agents.builder.common.core.service.DataScopeService;
 import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.Expression;
 import org.springframework.expression.ExpressionParser;
@@ -24,7 +28,12 @@ import java.util.Set;
 @Component
 @Aspect
 @Slf4j
+@RequiredArgsConstructor
 public class CheckTargetOperateAspect {
+
+    @Qualifier("teamMemberPermissionServiceImpl")
+    @Autowired
+    private DataScopeService dataScopeService;
 
     @Before(value = "@annotation(checkTargetOperate)")
     public void boBefore(JoinPoint joinPoint, CheckTargetOperate checkTargetOperate) {
@@ -32,7 +41,7 @@ public class CheckTargetOperateAspect {
             return;
         }
 
-        Set<String> permissions = LoginHelper.getLoginUser().getPermissions();
+        Set<String> permissions = dataScopeService.getAllPermissions(LoginHelper.getUserId());
 
         for (String target : checkTargetOperate.value()) {
             String permission = checkTargetOperate.targetType().getKey() + ":" + checkTargetOperate.operateType().getKey() + ":" + parseEl(target,joinPoint);

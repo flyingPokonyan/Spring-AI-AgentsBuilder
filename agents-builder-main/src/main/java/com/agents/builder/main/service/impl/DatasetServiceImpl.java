@@ -61,6 +61,8 @@ public class DatasetServiceImpl implements IDatasetService {
     private final ApplicationMapper applicationMapper;
 
     private final SearchContext searchContext;
+
+    private final ITeamMemberPermissionService teamMemberPermissionService;
     /**
      * 查询
      */
@@ -150,6 +152,8 @@ public class DatasetServiceImpl implements IDatasetService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        boolean delete = baseMapper.deleteBatchIds(ids) > 0;
+        if (!delete)return false;
         // 删除应用关联
         applicationDatasetMappingService.deleteByDatasetId(ids);
         // 删除所有文档
@@ -157,7 +161,9 @@ public class DatasetServiceImpl implements IDatasetService {
         // 删除所有问题
         problemService.deleteByDatasetId(ids);
         ids.forEach(id->vectorStoreBuilder.deleteCollection("text_"+id));
-        return baseMapper.deleteBatchIds(ids) > 0;
+        // 删除权限
+        teamMemberPermissionService.deleteByTargetIds(ids);
+        return delete;
     }
 
     @Override

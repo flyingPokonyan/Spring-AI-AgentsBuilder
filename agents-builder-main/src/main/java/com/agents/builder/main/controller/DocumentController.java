@@ -3,6 +3,9 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.OperateTargetType;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
 import lombok.RequiredArgsConstructor;
@@ -90,6 +93,7 @@ public class DocumentController extends BaseController {
     @RepeatSubmit()
     @PostMapping("/{datasetId}/document/_bach")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> add(@PathVariable Long datasetId, @RequestBody List<DocumentBo> boList) {
         boList.forEach(bo -> bo.setDatasetId(datasetId));
         return toAjax(documentService.insertBatchByBo(boList));
@@ -103,7 +107,8 @@ public class DocumentController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{datasetId}/document/{id}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
-    public R<DocumentVo> edit(@PathVariable Long id, @RequestBody DocumentBo bo) {
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
+    public R<DocumentVo> edit(@PathVariable Long datasetId,@PathVariable Long id, @RequestBody DocumentBo bo) {
         bo.setId(id);
         return R.ok(documentService.updateByBo(bo));
     }
@@ -111,6 +116,7 @@ public class DocumentController extends BaseController {
     @RepeatSubmit(interval = 1000 * 60, message = "操作过于频繁")
     @PutMapping("/{datasetId}/document/{id}/refresh")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> refresh(@PathVariable Long id,@PathVariable Long datasetId) {
         return toAjax(documentService.refresh(id,datasetId));
     }
@@ -118,6 +124,7 @@ public class DocumentController extends BaseController {
     @RepeatSubmit(interval = 1000 * 60 * 2, message = "操作过于频繁")
     @PutMapping("/{datasetId}/document/batch_refresh")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> batchRefresh(@PathVariable Long datasetId,@RequestBody DocumentBo bo) {
         return toAjax(documentService.batchRefresh(bo.getIdList(),datasetId));
     }
@@ -125,13 +132,15 @@ public class DocumentController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{datasetId}/document/batch_hit_handling")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
-    public R<Void> batchHitHandling(@RequestBody DocumentBo bo) {
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
+    public R<Void> batchHitHandling(@PathVariable Long datasetId,@RequestBody DocumentBo bo) {
         return toAjax(documentService.batchHitHandling(bo));
     }
 
     @RepeatSubmit()
     @PutMapping("/{datasetId}/document/batch_generate_related")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> batchGenerateRelated(@PathVariable Long datasetId,@RequestBody DocGenerateRelatedDto dto) {
         dto.setDatasetId(datasetId);
         return toAjax(documentService.batchGenerateRelated(dto));
@@ -140,6 +149,7 @@ public class DocumentController extends BaseController {
     @RepeatSubmit(interval = 1000 * 60, message = "操作过于频繁")
     @PutMapping("/{datasetId}/document/migrate/{target}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> migrate(@PathVariable Long datasetId,
                                 @PathVariable Long target,
                                 @RequestBody List<Long> documentIdList) {
@@ -155,15 +165,17 @@ public class DocumentController extends BaseController {
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{datasetId}/document/{id}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long id,DocumentBo bo) {
+                          @PathVariable Long id,@PathVariable Long datasetId,DocumentBo bo) {
         return toAjax(documentService.deleteWithValidByIds(List.of(id), true));
     }
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{datasetId}/document/_bach")
     @SaCheckPermission(PermissionConstants.DATASET_DELETE)
-    public R<Void> batchRemove(@RequestBody DocumentBo bo) {
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
+    public R<Void> batchRemove(@PathVariable Long datasetId,@RequestBody DocumentBo bo) {
         return toAjax(documentService.deleteWithValidByIds(bo.getIdList(), true));
     }
 }

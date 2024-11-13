@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.domain.bo.ApplicationChatBo;
@@ -54,4 +55,6 @@ public interface IApplicationChatService {
     TableDataInfo<ApplicationChatVo> getVoPage(ApplicationChatBo bo, PageQuery pageQuery);
 
     Boolean deleteByAppId(Collection<Long> appIds);
+
+    String tempWorkflowOpen(LogicFlow workFlow);
 }

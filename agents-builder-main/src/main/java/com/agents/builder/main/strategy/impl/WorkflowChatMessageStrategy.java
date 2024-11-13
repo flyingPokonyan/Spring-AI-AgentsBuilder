@@ -10,6 +10,7 @@ import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import com.alibaba.fastjson2.JSON;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.MessageAggregator;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -25,6 +26,7 @@ import java.util.Map;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class WorkflowChatMessageStrategy extends ChatMessageCommon {
 
     private final WorkflowExecutor workflowExecutor;
@@ -41,6 +43,7 @@ public class WorkflowChatMessageStrategy extends ChatMessageCommon {
                     "isTempChat",chatMessage.getIsTempChat(),
                     "record_id", chatMessage.getChatId()), chatMessage.getApp().getWorkFlow());
         } catch (Exception e) {
+            log.error("工作流执行发生异常",e);
             return Flux.just(buildChatMessageVo(e.getMessage(), chatMessage,false))
                     .concatWith(buildStreamReply("",chatMessage,true));
         }

@@ -3,33 +3,33 @@ package com.agents.builder.main.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.main.constants.ChatConstants;
+import com.agents.builder.main.domain.ApplicationChatRecord;
+import com.agents.builder.main.domain.bo.ApplicationChatRecordBo;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.bo.ProblemBo;
 import com.agents.builder.main.domain.dto.DocImproveDto;
+import com.agents.builder.main.domain.vo.ApplicationChatRecordVo;
 import com.agents.builder.main.domain.vo.DatasetVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
 import com.agents.builder.main.mapper.DatasetMapper;
+import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.service.IParagraphService;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.ApplicationChatRecordBo;
-import com.agents.builder.main.domain.vo.ApplicationChatRecordVo;
-import com.agents.builder.main.domain.ApplicationChatRecord;
-import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
-import com.agents.builder.main.service.IApplicationChatRecordService;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Service业务层处理

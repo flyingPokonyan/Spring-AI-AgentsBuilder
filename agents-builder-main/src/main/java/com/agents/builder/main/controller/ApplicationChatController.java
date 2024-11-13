@@ -45,6 +45,14 @@ public class ApplicationChatController extends BaseController {
         return R.ok("成功",applicationChatService.tempOpen(bo));
     }
 
+    @PostMapping("/chat_workflow/open")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    public R<String> tempWorkflowOpen(@RequestBody ApplicationBo bo){
+        return R.ok("成功",applicationChatService.tempWorkflowOpen(bo.getWorkFlow()));
+    }
+
+
+
     @GetMapping("/{appId}/chat/open")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)

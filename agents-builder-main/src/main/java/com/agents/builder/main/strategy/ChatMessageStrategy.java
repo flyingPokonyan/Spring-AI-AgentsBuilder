@@ -7,6 +7,7 @@ import reactor.core.publisher.Flux;
 
 public interface ChatMessageStrategy {
 
+
     Flux<ChatMessageVo> streamChat(ChatMessage chatMessage);
 
     AppType type();

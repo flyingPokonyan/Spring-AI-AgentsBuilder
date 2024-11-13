@@ -4,6 +4,9 @@ import java.util.List;
 
 import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.OperateTargetType;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.main.domain.bo.ModelBo;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
@@ -126,6 +129,7 @@ public class DatasetController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody DatasetBo bo) {
         bo.setId(id);
         return toAjax(datasetService.updateByBo(bo));
@@ -134,6 +138,7 @@ public class DatasetController extends BaseController {
     @RepeatSubmit(interval = 1000 * 60 * 5, message = "操作过于频繁")
     @PutMapping("/{id}/re_embedding")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> reEmbedding(@PathVariable Long id) {
         return toAjax(datasetService.reEmbedding(id));
     }
@@ -147,6 +152,7 @@ public class DatasetController extends BaseController {
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     @SaCheckPermission(PermissionConstants.DATASET_DELETE)
+    @CheckTargetOperate(value = {"#ids"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(datasetService.deleteWithValidByIds(List.of(ids), true));

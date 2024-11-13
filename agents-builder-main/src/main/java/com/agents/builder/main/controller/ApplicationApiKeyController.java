@@ -4,6 +4,8 @@ import java.util.List;
 
 import cn.hutool.core.lang.UUID;
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -44,7 +46,8 @@ public class ApplicationApiKeyController extends BaseController {
 
     @GetMapping("/{appId}/api_key")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public R<List<ApplicationApiKeyVo>> list(ApplicationApiKeyBo bo) {
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<List<ApplicationApiKeyVo>> list(@PathVariable Long appId, ApplicationApiKeyBo bo) {
         return R.ok(applicationApiKeyService.queryList(bo));
     }
 
@@ -58,6 +61,7 @@ public class ApplicationApiKeyController extends BaseController {
     @RepeatSubmit()
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     @PostMapping("/{appId}/api_key")
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.MANAGE)
     public R<Void> add(@PathVariable Long appId) {
         ApplicationApiKeyBo bo = new ApplicationApiKeyBo();
         bo.setApplicationId(appId);
@@ -75,6 +79,7 @@ public class ApplicationApiKeyController extends BaseController {
     @RepeatSubmit()
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     @PutMapping("/{appId}/api_key/{id}")
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.MANAGE)
     public R<Void> edit(@PathVariable Long appId,@PathVariable Long id,@RequestBody ApplicationApiKeyBo bo) {
         bo.setApplicationId(appId);
         bo.setId(id);

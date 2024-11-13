@@ -11,6 +11,7 @@ import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.*;
@@ -79,6 +80,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final SearchContext searchContext;
 
+    private final ITeamMemberPermissionService teamMemberPermissionService;
+
     @Value("${ai.agent.app.embedJsPath}")
     private String embedJsPath;
 
@@ -139,6 +142,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Transactional
     public ApplicationVo insertByBo(ApplicationBo bo) {
         Application add = MapstructUtils.convert(bo, Application.class);
+        add.setId(IdWorker.getId());
         validEntityBeforeSave(add);
 
         // 添加应用与数据集映射关系
@@ -227,6 +231,8 @@ public class ApplicationServiceImpl implements IApplicationService {
         workFlowVersionService.deleteByAppId(ids);
         // 删除知识库关联
         applicationDatasetMappingService.deleteByAppId(ids);
+        // 删除权限
+        teamMemberPermissionService.deleteByTargetIds(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -304,9 +310,9 @@ public class ApplicationServiceImpl implements IApplicationService {
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
         ApplicationChatVo chatVo = chatService.queryById(dto.getChatId());
 
-        Long appId = (Long) RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
+        Object appInfo =  RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
 
-        if (chatVo == null && appId == null) {
+        if (chatVo == null && appInfo == null) {
             return Flux.just(ChatMessageVo.builder()
                     .content("会话已过期或不存在")
                     .chatId(dto.getChatId())
@@ -314,7 +320,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                     .isEnd(true)
                     .build());
         }
-        boolean isTempChat = chatVo == null && appId != null;
+        boolean isTempChat = chatVo == null && appInfo != null;
 
         if (!isTempChat) {
             // 更新会话名称
@@ -324,7 +330,7 @@ public class ApplicationServiceImpl implements IApplicationService {
             chatService.updateByBo(bo);
         }
 
-        ApplicationVo appVO = queryById(isTempChat ? appId : chatVo.getApplicationId());
+        ApplicationVo appVO = getApplicationVO(isTempChat, appInfo,chatVo);
 
         ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
 
@@ -337,6 +343,22 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .isTempChat(isTempChat)
                 .startTime(System.currentTimeMillis())
                 .build());
+    }
+
+    private ApplicationVo getApplicationVO(boolean isTempChat, Object appInfo,ApplicationChatVo chatVo) {
+        if (isTempChat){
+            if (appInfo instanceof Long){
+                return queryById((Long) appInfo);
+            }
+            if (appInfo instanceof LogicFlow){
+                return ApplicationVo.builder()
+                        .workFlow((LogicFlow) appInfo)
+                        .type(AppType.WORKFLOW.getKey())
+                        .build();
+            }
+            throw new ServiceException("获取临时会话信息失败");
+        }
+        return queryById(chatVo.getApplicationId());
     }
 
     @Override

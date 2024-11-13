@@ -6,6 +6,9 @@ import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.TeamMember;
+import com.agents.builder.main.mapper.TeamMemberMapper;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -34,6 +37,8 @@ import static com.agents.builder.common.core.enums.PermissionOperate.getCommonUs
 public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionService {
 
     private final TeamMemberPermissionMapper baseMapper;
+
+    private final TeamMemberMapper teamMemberMapper;
 
     /**
      * 查询
@@ -113,14 +118,21 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
     }
 
     @Override
+    public String getUserCustom(Long userId, String targetType, boolean isSelect) {
+        return null;
+    }
+
+    @Override
     public Set<String> getAllPermissions(Long userId) {
 
         if (LoginHelper.isSuperAdmin(userId)){
             return getAllKeys();
         }
-        List<TeamMemberPermission> permissions = baseMapper.selectList(new LambdaQueryWrapper<TeamMemberPermission>()
-                .eq(TeamMemberPermission::getMemberId, userId));
-        Set<String> userPermissions = permissions.stream().flatMap(item -> generateOprateList(item.getOperate()).stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
+        List<Long> memberIds = teamMemberMapper.selectList(new LambdaQueryWrapper<TeamMember>()
+                .eq(TeamMember::getUserId, userId)).stream().map(item -> item.getId()).collect(Collectors.toList());
+        memberIds.add(-1L);
+        List<TeamMemberPermissionVo> permissions = baseMapper.getUserMembersPermission(memberIds,userId);
+        Set<String> userPermissions = permissions.stream().flatMap(item -> generateOprateList((Map<String, Boolean>)JSONObject.parseObject(item.getOperateStr(), Map.class)).stream().map(opt -> item.getAuthTargetType() + ":" + opt + ":" + item.getTarget())).collect(Collectors.toSet());
 
         userPermissions.addAll(getCommonUserOptions());
 
@@ -142,5 +154,12 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
     public List<TeamMemberPermissionVo> getVoByUserId(Long userId) {
         return baseMapper.selectVoList(new LambdaQueryWrapper<TeamMemberPermission>()
                 .eq(TeamMemberPermission::getMemberId,userId));
+    }
+
+    @Override
+    public Boolean deleteByTargetIds(Collection<Long> targetIds) {
+        if (CollUtil.isEmpty(targetIds))return true;
+        return baseMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                .in(TeamMemberPermission::getTarget, targetIds))>0;
     }
 }

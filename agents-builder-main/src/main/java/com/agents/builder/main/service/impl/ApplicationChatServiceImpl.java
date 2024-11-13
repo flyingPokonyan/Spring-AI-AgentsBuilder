@@ -1,33 +1,33 @@
 package com.agents.builder.main.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.main.constants.ChatConstants;
+import com.agents.builder.main.domain.ApplicationChat;
 import com.agents.builder.main.domain.bo.ApplicationBo;
-import com.agents.builder.main.domain.vo.ApplicationVo;
-import com.agents.builder.main.service.IApplicationChatRecordService;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
 import com.agents.builder.main.domain.bo.ApplicationChatBo;
 import com.agents.builder.main.domain.vo.ApplicationChatVo;
-import com.agents.builder.main.domain.ApplicationChat;
 import com.agents.builder.main.mapper.ApplicationChatMapper;
+import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.service.IApplicationChatService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
@@ -134,6 +134,15 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
         return chatId;
     }
 
+
+    @Override
+    public String tempWorkflowOpen(LogicFlow workFlow) {
+        String chatId = String.valueOf(IdWorker.getId());
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,workFlow,ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        return chatId;
+    }
+
     @Override
     public String clientOpen(Long appId) {
         ApplicationChat applicationChat = new ApplicationChat();
@@ -157,6 +166,9 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
         }
         return deleteWithValidByIds(chatList.stream().map(ApplicationChat::getId).collect(Collectors.toList()), true);
     }
+
+
+
 
     private List<ApplicationChat> getByAppIds(Collection<Long> appIds) {
         return baseMapper.selectList(new LambdaQueryWrapper<ApplicationChat>()

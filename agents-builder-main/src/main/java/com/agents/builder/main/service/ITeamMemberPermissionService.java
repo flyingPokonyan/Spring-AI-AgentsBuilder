@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.service.DataScopeService;
 import com.agents.builder.main.domain.TeamMemberPermission;
 import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
 import com.agents.builder.main.domain.bo.TeamMemberPermissionBo;
@@ -16,7 +17,7 @@ import java.util.Set;
  * @author Angus
  * @date 2024-10-31
  */
-public interface ITeamMemberPermissionService {
+public interface ITeamMemberPermissionService extends DataScopeService {
 
     /**
      * 查询
@@ -51,4 +52,6 @@ public interface ITeamMemberPermissionService {
     Set<String> getAllPermissions(Long userId);
 
     List<TeamMemberPermissionVo> getVoByUserId(Long userId);
+
+    Boolean deleteByTargetIds(Collection<Long> targetIds);
 }

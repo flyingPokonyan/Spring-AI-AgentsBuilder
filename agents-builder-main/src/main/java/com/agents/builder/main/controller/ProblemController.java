@@ -4,6 +4,9 @@ import java.util.List;
 
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.OperateTargetType;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
@@ -85,6 +88,7 @@ public class ProblemController extends BaseController {
     @RepeatSubmit()
     @PostMapping()
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> add(@PathVariable Long datasetId, @RequestBody List<String> problemList) {
         Assert.notEmpty(problemList,"问题不能为空");
         return toAjax(problemService.insert(datasetId, problemList));
@@ -98,7 +102,8 @@ public class ProblemController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
-    public R<Void> edit(@PathVariable Long id, @RequestBody ProblemBo bo) {
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
+    public R<Void> edit(@PathVariable Long id,@PathVariable Long datasetId, @RequestBody ProblemBo bo) {
         bo.setId(id);
         return toAjax(problemService.updateByBo(bo));
     }
@@ -114,15 +119,17 @@ public class ProblemController extends BaseController {
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{id}")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
     public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long id) {
+                          @PathVariable Long id,@PathVariable Long datasetId) {
         return toAjax(problemService.deleteWithValidByIds(List.of(id), true));
     }
 
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/_batch")
     @SaCheckPermission(PermissionConstants.DATASET_UPDATE)
-    public R<Void> batchRemove(@RequestBody List<Long> ids) {
+    @CheckTargetOperate(value = {"#datasetId"},operateType = OperateType.MANAGE,targetType = OperateTargetType.DATASET)
+    public R<Void> batchRemove(@RequestBody List<Long> ids,@PathVariable Long datasetId) {
         return toAjax(problemService.deleteWithValidByIds(ids, true));
     }
 }

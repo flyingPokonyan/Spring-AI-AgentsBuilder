@@ -86,6 +86,6 @@ public enum PermissionOperate {
     }
 
     public static Set<String> getCommonUserOptions() {
-        return Arrays.stream(PermissionOperate.values()).filter(permissionOperate -> !permissionOperate.getKey().startsWith("USER") && !permissionOperate.getKey().startsWith("SETTING")).map(PermissionOperate::getKey).collect(Collectors.toSet());
+        return Arrays.stream(PermissionOperate.values()).filter(permissionOperate -> !permissionOperate.getKey().startsWith("USER") && !(permissionOperate.getKey().startsWith("SETTING")&&!permissionOperate.getKey().contains("READ"))).map(PermissionOperate::getKey).collect(Collectors.toSet());
     }
 }

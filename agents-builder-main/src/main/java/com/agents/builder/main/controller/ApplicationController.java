@@ -80,6 +80,7 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{appId}/statistics/chat_record_aggregate_trend")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     public R<?> statisticsChatRecordAggregate(@PathVariable Long appId) {
         // todo 统计信息
         return R.ok(Collections.emptyList());
@@ -103,7 +104,7 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{id}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    @CheckTargetOperate(value = {"#id"})
+    @CheckTargetOperate(value = "#id",operateType = OperateType.USE)
     public R<ApplicationVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationService.queryById(id));
@@ -133,6 +134,7 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{id}/hit_test")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#id",operateType = OperateType.USE)
     public R<List<ParagraphVo>> hitTest(@PathVariable Long id, SearchDto dto) {
         dto.setApplication_id(id);
         return R.ok(applicationService.hitTest(dto));
@@ -142,14 +144,16 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{appId}/list_dataset")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public R<List<DatasetVo>> getDataset() {
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<List<DatasetVo>> getDataset(@PathVariable Long appId) {
         return R.ok(datasetService.queryList(new DatasetBo()));
     }
 
 
     @GetMapping("/{appId}/model")
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public R<List<ModelVo>> getModel() {
+    public R<List<ModelVo>> getModel(@PathVariable Long appId) {
         ModelBo modelBo = new ModelBo();
         modelBo.setModelType(ModelType.LLM.getKey());
         return R.ok(modelService.queryList(modelBo));
@@ -157,14 +161,16 @@ public class ApplicationController extends BaseController {
 
     @GetMapping("/{appId}/function_lib")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public R<List<FunctionLibVo>> getFunctionLib() {
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<List<FunctionLibVo>> getFunctionLib(@PathVariable Long appId) {
         return R.ok(functionLibService.queryList(new FunctionLibBo()));
     }
 
 
     @GetMapping("/{appId}/model_params_form/{modelId}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public R<List<ModelFormVo>> getModelParamsForm(@PathVariable Long modelId) {
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<List<ModelFormVo>> getModelParamsForm(@PathVariable Long appId,@PathVariable Long modelId) {
         return R.ok(modelService.getModelParamsForm(modelId));
     }
 
@@ -195,7 +201,7 @@ public class ApplicationController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
-    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE)
+    @CheckTargetOperate(value = "#id",operateType = OperateType.MANAGE)
     public R<Void> edit(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         bo.setId(id);
         return toAjax(applicationService.updateByBo(bo));
@@ -204,7 +210,7 @@ public class ApplicationController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}/publish")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
-    @CheckTargetOperate(value = {"#id"},operateType = OperateType.MANAGE)
+    @CheckTargetOperate(value = "#id",operateType = OperateType.MANAGE)
     public R<Void> publish(@PathVariable Long id,@Validated(EditGroup.class) @RequestBody ApplicationBo bo) {
         return toAjax(applicationService.publish(id,bo.getWorkFlow()));
     }
@@ -214,7 +220,8 @@ public class ApplicationController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/{id}/edit_icon")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
-    public R<Void> editIcon(@Validated(EditGroup.class)  ApplicationBo bo) {
+    @CheckTargetOperate(value = "#id",operateType = OperateType.MANAGE)
+    public R<Void> editIcon(@PathVariable Long id,@Validated(EditGroup.class)  ApplicationBo bo) {
         return toAjax(applicationService.updateByBo(bo));
     }
 
@@ -227,7 +234,7 @@ public class ApplicationController extends BaseController {
     @Log(title = "", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     @SaCheckPermission(PermissionConstants.APPLICATION_DELETE)
-    @CheckTargetOperate(value = {"#ids"},operateType = OperateType.MANAGE)
+    @CheckTargetOperate(value = "#ids",operateType = OperateType.MANAGE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {
         return toAjax(applicationService.deleteWithValidByIds(List.of(ids), true));

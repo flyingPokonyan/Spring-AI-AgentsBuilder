@@ -30,12 +30,12 @@ public enum DataScopeType {
     /**
      * 自定数据权限
      */
-    CUSTOM("USER", " #{#target} IN ( #{@sdss.getUserCustom( #user.id,#targetType,#isSelect )} ) ", " 1 = 0 "),
+    CUSTOM("USER", " #{#target} IN ( #{@sdss.getUserCustom( #user.userId,#targetType,#isSelect )} ) ", " 1 = 0 "),
 
     /**
      * 仅本人数据权限
      */
-    SELF("SIMPLE_USER", " #{#createUser} = #{#user.id} ", " 1 = 0 ");
+    SELF("SIMPLE_USER", " #{#createUser} = #{#user.userId} ", " 1 = 0 ");
 
     private final String code;
 

@@ -11,8 +11,10 @@ import com.agents.builder.common.core.workflow.node.NodeResult;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.service.IModelService;
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
+import org.python.antlr.ast.Str;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -41,11 +43,11 @@ public class AgentNode extends ChainNode {
     }
 
     private ChatClient buildChatClient(Map<String, Object> nodeData) {
-        ModelVo modelVo = modelService.queryById((Long) nodeData.get("model_id"));
+        ModelVo modelVo = modelService.queryById(Long.parseLong((String) nodeData.get("model_id")));
         ChatModelBuilder chatModelBuilder = chatModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
         ChatModel chatModel = chatModelBuilder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase(), modelVo.getModelName());
 
-        Application.ModelParamsSetting modelParamsSetting = ((JSONObject)nodeData.get("model_params_setting")).toJavaObject(Application.ModelParamsSetting.class);
+        Application.ModelParamsSetting modelParamsSetting = JSONObject.parseObject(JSON.toJSONString(nodeData.get("model_params_setting")),Application.ModelParamsSetting.class);
 
         return ChatClient.builder(chatModel)
                 .defaultOptions(modelParamsSetting.getChatOptions()).build();

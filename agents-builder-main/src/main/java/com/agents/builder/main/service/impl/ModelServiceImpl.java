@@ -107,6 +107,8 @@ public class ModelServiceImpl implements IModelService {
     @Override
     public Boolean updateByBo(ModelBo bo) {
         Model update = MapstructUtils.convert(bo, Model.class);
+        Model model = baseMapper.selectById(update.getId());
+        update.setProvider(model.getProvider());
         validEntityBeforeSave(update);
         return baseMapper.updateById(update) > 0;
     }

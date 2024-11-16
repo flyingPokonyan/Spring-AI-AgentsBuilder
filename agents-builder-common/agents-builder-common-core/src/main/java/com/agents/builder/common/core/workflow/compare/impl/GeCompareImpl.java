@@ -1,5 +1,6 @@
 package com.agents.builder.common.core.workflow.compare.impl;
 
+import cn.hutool.core.util.ObjUtil;
 import com.agents.builder.common.core.workflow.enums.CompareType;
 import com.agents.builder.common.core.workflow.compare.Compare;
 import com.agents.builder.common.core.exception.ServiceException;
@@ -26,7 +27,6 @@ public class GeCompareImpl extends Compare {
         if (source instanceof Integer && target instanceof String){
             return ((Integer) source) >= Integer.parseInt((String) target);
         }
-
         throw new ServiceException("类型错误");
     }
 }

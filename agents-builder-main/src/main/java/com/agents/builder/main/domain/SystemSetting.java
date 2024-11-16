@@ -29,7 +29,7 @@ public class SystemSetting extends BaseEntity {
     /**
      *
      */
-    private Long type;
+    private Integer type;
 
     /**
      *

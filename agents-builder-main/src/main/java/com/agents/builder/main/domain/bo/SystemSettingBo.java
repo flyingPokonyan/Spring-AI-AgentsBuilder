@@ -28,7 +28,7 @@ public class SystemSettingBo extends BaseEntity {
      *
      */
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long type;
+    private Integer type;
 
     /**
      *

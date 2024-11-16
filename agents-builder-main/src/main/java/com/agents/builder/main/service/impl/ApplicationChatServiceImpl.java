@@ -16,6 +16,7 @@ import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.mapper.ApplicationChatMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.service.IApplicationChatService;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -129,8 +130,8 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public String tempOpen(ApplicationBo bo) {
         String chatId = String.valueOf(IdWorker.getId());
-        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
-        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId, JSON.toJSONString(new ArrayList<>()), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId().toString(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
     }
 
@@ -138,7 +139,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public String tempWorkflowOpen(LogicFlow workFlow) {
         String chatId = String.valueOf(IdWorker.getId());
-        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,JSON.toJSONString(new ArrayList<>()), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,workFlow,ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
     }

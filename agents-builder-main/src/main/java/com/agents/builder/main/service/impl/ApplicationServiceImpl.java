@@ -28,6 +28,7 @@ import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.agents.builder.main.strategy.context.SearchContext;
 import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -36,6 +37,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.python.antlr.ast.Str;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -347,16 +349,14 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private ApplicationVo getApplicationVO(boolean isTempChat, Object appInfo,ApplicationChatVo chatVo) {
         if (isTempChat){
-            if (appInfo instanceof Long){
-                return queryById((Long) appInfo);
-            }
-            if (appInfo instanceof LogicFlow){
+            if (appInfo instanceof String){
+                return queryById(Long.parseLong((String)appInfo));
+            } else {
                 return ApplicationVo.builder()
-                        .workFlow((LogicFlow) appInfo)
+                        .workFlow((LogicFlow)appInfo)
                         .type(AppType.WORKFLOW.getKey())
                         .build();
             }
-            throw new ServiceException("获取临时会话信息失败");
         }
         return queryById(chatVo.getApplicationId());
     }

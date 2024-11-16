@@ -69,6 +69,9 @@ public class ApplicationChatRecord extends BaseEntity {
             typeHandler = FastjsonTypeHandler.class)
     private List<Map<String, Object>> details;
 
+
+
+
     /**
      *
      */
@@ -92,4 +95,6 @@ public class ApplicationChatRecord extends BaseEntity {
     private Long chatId;
 
     private Long applicationId;
+
+
 }

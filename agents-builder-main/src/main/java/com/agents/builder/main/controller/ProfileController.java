@@ -28,11 +28,9 @@ public class ProfileController {
     /**
      * 访问首页，提示语
      */
-    @PostMapping()
-    @SneakyThrows
+    @GetMapping
     @SaIgnore
     public R<?> index() {
-        Thread.sleep(1000*50);
         return R.ok(Map.of("IS_XPACK",false, "XPACK_LICENSE_IS_VALID",false, "version","v1.6.1"));
     }
 

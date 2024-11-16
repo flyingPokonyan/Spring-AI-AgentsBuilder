@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
+import com.agents.builder.common.core.domain.model.KVObj;
 import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -149,6 +150,21 @@ public class DocumentServiceImpl implements IDocumentService {
             paragraphService.batchGenerateRelated(dto);
         });
         return true;
+    }
+
+    @Override
+    public List<KVObj> getSplitPattern() {
+        return List.of(new KVObj("#","(?<=^)# .*|(?<=\\n)# .*"),
+                new KVObj("##","(?<=\\n)(?<!#)## (?!#).*|(?<=^)(?<!#)## (?!#).*"),
+                new KVObj("###","(?<=\\n)(?<!#)### (?!#).*|(?<=^)(?<!#)### (?!#).*"),
+                new KVObj("####","(?<=\\n)(?<!#)#### (?!#).*|(?<=^)(?<!#)#### (?!#).*"),
+                new KVObj("#####","(?<=\\n)(?<!#)##### (?!#).*|(?<=^)(?<!#)##### (?!#).*"),
+                new KVObj("---","(?<! )--- .*"),
+                new KVObj("空格","(?<! ) (?! )"),
+                new KVObj("分号","(?<!；)；(?!；)"),
+                new KVObj("逗号","(?<!，)，(?!，)"),
+                new KVObj("回车","(?<!\\n)\\n(?!\\n)"),
+                new KVObj("空行","(?<!\\n)\\n\\n(?!\\n)"));
     }
 
     /**

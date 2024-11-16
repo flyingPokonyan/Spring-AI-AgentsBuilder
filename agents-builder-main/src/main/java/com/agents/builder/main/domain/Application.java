@@ -5,6 +5,7 @@ import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -184,6 +185,8 @@ public class Application extends BaseEntity {
 
         @JsonProperty("top_p")
         private Double topP;
+
+        @JsonIgnore
         public ChatOptions getChatOptions() {
             return new ChatOptions() {
                 @Override

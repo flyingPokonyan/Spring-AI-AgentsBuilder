@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.domain.model.KVObj;
 import com.agents.builder.common.core.enums.OperateTargetType;
 import com.agents.builder.common.core.enums.OperateType;
 import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
@@ -69,6 +70,12 @@ public class DocumentController extends BaseController {
     @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<DocumentVo>> split(SplitDto dto) {
         return R.ok(documentService.split(dto));
+    }
+
+    @GetMapping("/document/split_pattern")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
+    public R<List<KVObj>>getSplitPattern() {
+        return R.ok(documentService.getSplitPattern());
     }
 
 

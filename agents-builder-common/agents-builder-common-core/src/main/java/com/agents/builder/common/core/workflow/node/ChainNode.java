@@ -3,6 +3,7 @@ package com.agents.builder.common.core.workflow.node;
 import cn.hutool.core.collection.CollUtil;
 
 import com.agents.builder.common.core.utils.SpringUtils;
+import com.agents.builder.common.core.workflow.DetailMessage;
 import com.agents.builder.common.core.workflow.chain.Chain;
 import com.agents.builder.common.core.workflow.enums.ChainNodeStatus;
 import lombok.Data;
@@ -10,10 +11,8 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
 
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Data
 public abstract class ChainNode {
@@ -98,8 +97,9 @@ public abstract class ChainNode {
                 put("name", properties.get("stepName"));
                 put("run_time", context.get("run_time"));
                 put("type", type);
-                put("status", nodeStatus.getKey());
+                put("status", nodeStatus.getCode());
                 put("err_message", errorMessage);
+                put("global_fields", config.get("globalFields"));
             }
         };
     }
@@ -149,6 +149,12 @@ public abstract class ChainNode {
         String sessionId = (String) thisChain.getGlobalData().get("session_id");
         boolean isTempChat = (Boolean) thisChain.getGlobalData().get("isTempChat");
         return (isTempChat?tempChatMemory:chatMemory).get(sessionId,maxHisWindow);
+    }
+
+    protected List<DetailMessage> convertDetailMessage(List<Message> messages) {
+        if (CollUtil.isEmpty(messages))return Collections.emptyList();
+        return messages.stream().map(message -> new DetailMessage(message.getMessageType().getValue(), message.getContent()))
+                .collect(Collectors.toList());
     }
 
 }

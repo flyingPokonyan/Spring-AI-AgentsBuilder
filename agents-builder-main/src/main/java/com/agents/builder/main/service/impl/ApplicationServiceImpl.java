@@ -324,7 +324,7 @@ public class ApplicationServiceImpl implements IApplicationService {
         }
         boolean isTempChat = chatVo == null && appInfo != null;
 
-        if (!isTempChat) {
+        if (!isTempChat && StringUtils.isEmpty(chatVo.getAbstractName())) {
             // 更新会话名称
             ApplicationChatBo bo = new ApplicationChatBo();
             bo.setId(chatVo.getId());

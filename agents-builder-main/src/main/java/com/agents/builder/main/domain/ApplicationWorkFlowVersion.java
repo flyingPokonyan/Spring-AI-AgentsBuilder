@@ -4,6 +4,7 @@ import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -33,7 +34,7 @@ public class ApplicationWorkFlowVersion extends BaseEntity {
      *
      */
     @TableField(value = "work_flow",
-            typeHandler = FastjsonTypeHandler.class)
+            typeHandler = JacksonTypeHandler.class)
     private LogicFlow workFlow;
 
     /**

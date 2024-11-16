@@ -2,6 +2,7 @@ package com.agents.builder.main.node;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.SpringUtils;
+import com.agents.builder.common.core.workflow.DetailMessage;
 import com.agents.builder.common.core.workflow.chain.Chain;
 import com.agents.builder.common.core.workflow.node.ChainNode;
 import com.agents.builder.common.core.workflow.node.NodeResult;
@@ -9,6 +10,7 @@ import com.agents.builder.main.memory.AiMessageChatMemory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import reactor.core.publisher.Flux;
@@ -38,12 +40,13 @@ public class QuestionNode extends ChainNode {
 
         String system = (String) nodeData.get("system");
 
-        String promptTemplate = system + System.lineSeparator()+ (String) nodeData.get("prompt");
+        String promptTemplate = (String) nodeData.get("prompt");
 
         String prompt = setGolabalProperties(promptTemplate);
 
 
         List<Message> historyMessage = getHistoryMessage(maxHisWindow);
+        historyMessage.add(new SystemMessage(system));
         historyMessage.add(new UserMessage(prompt));
 
         ChatClient.ChatClientRequestSpec request = chatClient.prompt()
@@ -60,10 +63,10 @@ public class QuestionNode extends ChainNode {
             log.info("workflow==> 优化后的问题: {}", answer);
         }
 
-        return new NodeResult(Map.of("prompt", prompt,
+        return new NodeResult(Map.of("system", system,
                 "question", prompt,
                 "prompt", prompt,
-                "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-1),
+                "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-2),
                 "message_list", historyMessage,
                 "result", answer,
                 "answer",answer,
@@ -78,6 +81,7 @@ public class QuestionNode extends ChainNode {
 
     @Override
     public Map<String, Object> getDetails(Integer index) {
+        List<DetailMessage> detailMessages = convertDetailMessage((List<Message>) context.get("history_message"));
         HashMap<String, Object> map = new HashMap<>() {
             {
                 put("system", nodeData.get("system"));
@@ -85,11 +89,13 @@ public class QuestionNode extends ChainNode {
                 put("answer", context.get("answer"));
                 put("message_tokens", context.get("message_tokens"));
                 put("answer_tokens", context.get("answer_tokens"));
-                put("history_message", context.get("history_message"));
+                put("history_message", detailMessages);
                 put("index", index);
             }
         };
         map.putAll(commonDetails());
         return map;
     }
+
+
 }

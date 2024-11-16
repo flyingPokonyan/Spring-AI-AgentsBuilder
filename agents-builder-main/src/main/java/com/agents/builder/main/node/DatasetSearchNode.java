@@ -12,6 +12,7 @@ import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.strategy.SearchStrategy;
 import com.agents.builder.main.strategy.context.SearchContext;
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,7 +44,7 @@ public class DatasetSearchNode extends ChainNode {
         Assert.notEmpty(question,"question is null");
 
         List<Long> datasetIdList = (List<Long>) nodeData.get("dataset_id_list");
-        Application.DatasetSetting datasetSetting = ((JSONObject)nodeData.get("dataset_setting")).toJavaObject(Application.DatasetSetting.class);
+        Application.DatasetSetting datasetSetting =JSON.parseObject(JSON.toJSONString(nodeData.get("dataset_setting")),Application.DatasetSetting.class);
 
 
         SearchStrategy searchStrategy = searchContext.getService(datasetSetting.getSearchMode(), () -> new ServiceException("暂不支持该检索模式"));

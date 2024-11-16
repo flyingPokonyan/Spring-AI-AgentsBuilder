@@ -3,7 +3,7 @@ package com.agents.builder.common.redis.config;
 import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.redis.handler.KeyPrefixHandler;
 import com.agents.builder.common.redis.manager.PlusSpringCacheManager;
-import com.alibaba.fastjson.support.spring.FastJsonRedisSerializer;
+
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.PropertyAccessor;

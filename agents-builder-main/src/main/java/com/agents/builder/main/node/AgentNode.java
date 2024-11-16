@@ -5,6 +5,7 @@ import com.agents.builder.common.ai.strategy.ChatModelBuilder;
 import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.SpringUtils;
+import com.agents.builder.common.core.workflow.DetailMessage;
 import com.agents.builder.common.core.workflow.chain.Chain;
 import com.agents.builder.common.core.workflow.node.ChainNode;
 import com.agents.builder.common.core.workflow.node.NodeResult;
@@ -17,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.python.antlr.ast.Str;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatModel;
@@ -60,7 +62,6 @@ public class AgentNode extends ChainNode {
 
         String promptTemplate = (String) nodeData.get("prompt");
         String system = (String) nodeData.get("system");
-        promptTemplate = system + System.lineSeparator() + promptTemplate;
         Integer dialogueNumber = (Integer) nodeData.get("dialogue_number");
         thisChain = chain;
         log.info("workflow==> 开始执行Agent节点 data: {}",nodeData);
@@ -73,6 +74,7 @@ public class AgentNode extends ChainNode {
 
 
         List<Message> historyMessage = getHistoryMessage(dialogueNumber);
+        historyMessage.add(new SystemMessage(system));
         historyMessage.add(new UserMessage(prompt));
 
         ChatClient.ChatClientRequestSpec request = chatClient.prompt()
@@ -111,7 +113,7 @@ public class AgentNode extends ChainNode {
                 "answer_tokens", generationTokenList.stream().mapToLong(item->item).sum(),
                 "total_tokens", totalTokenList.stream().mapToLong(item->item).sum(),
                 "question", prompt,
-                "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-1),
+                "history_message", CollUtil.sub(historyMessage, 0, historyMessage.size()-2),
                 "message_list", historyMessage,
                 "result", answer,
                 "answer",answer,
@@ -126,6 +128,7 @@ public class AgentNode extends ChainNode {
 
     @Override
     public Map<String, Object> getDetails(Integer index) {
+        List<DetailMessage> detailMessages = convertDetailMessage((List<Message>) context.get("history_message"));
 
         HashMap<String, Object> map = new HashMap<>() {
             {
@@ -136,7 +139,7 @@ public class AgentNode extends ChainNode {
                 put("message_tokens", context.get("message_tokens"));
                 put("answer_tokens", context.get("answer_tokens"));
                 put("total_tokens", context.get("total_tokens"));
-                put("history_message", context.get("history_message"));
+                put("history_message", detailMessages);
             }
         };
         map.putAll(commonDetails());

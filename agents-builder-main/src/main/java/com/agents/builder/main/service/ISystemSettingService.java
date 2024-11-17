@@ -1,6 +1,7 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.common.core.enums.SettingType;
+import com.agents.builder.common.mail.utils.MailAccount;
 import com.agents.builder.main.domain.SystemSetting;
 import com.agents.builder.main.domain.vo.SystemSettingVo;
 import com.agents.builder.main.domain.bo.SystemSettingBo;
@@ -54,4 +55,6 @@ public interface ISystemSettingService {
     Boolean saveOrUpdateEmailSetting(Map<String, Object> emailSetting);
 
     Boolean emailTest(Map<String, Object> emailSetting);
+
+    MailAccount buildEmailAccount(Map<String, Object> emailSetting);
 }

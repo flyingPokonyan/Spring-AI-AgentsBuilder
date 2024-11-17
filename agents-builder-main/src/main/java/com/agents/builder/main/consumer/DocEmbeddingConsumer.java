@@ -2,17 +2,15 @@ package com.agents.builder.main.consumer;
 
 
 import cn.hutool.core.collection.CollUtil;
-import com.agents.builder.common.ai.vector.VectorStoreBuilder;
 import com.agents.builder.common.core.enums.EntityStatus;
 import com.agents.builder.common.core.exception.ServiceException;
+import com.agents.builder.common.mail.utils.MailUtils;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
-import com.agents.builder.main.domain.vo.DatasetVo;
-import com.agents.builder.main.domain.vo.ModelVo;
-import com.agents.builder.main.mapper.DatasetMapper;
+import com.agents.builder.main.domain.User;
 import com.agents.builder.main.mapper.DocumentMapper;
-import com.agents.builder.main.mapper.ModelMapper;
+import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.util.DocConvert;
 import com.agents.builder.main.util.EmbeddingUtil;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +21,6 @@ import org.apache.rocketmq.spring.annotation.RocketMQMessageListener;
 import org.apache.rocketmq.spring.core.RocketMQListener;
 import org.apache.rocketmq.spring.core.RocketMQPushConsumerLifecycleListener;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.vectorstore.MilvusVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
@@ -40,6 +37,8 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
 
     private final DocumentMapper documentMapper;
 
+    private final UserMapper userMapper;
+
     @Override
     public void onMessage(List<EmbedDocument> bizDocuments) {
         if (CollectionUtils.isEmpty(bizDocuments))return;
@@ -49,9 +48,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
         } catch (Exception e) {
             log.error("向量库更新失败",e);
             failHandle(bizDocuments);
-
-            // todo 发送告警邮件
-            throw new RuntimeException(e);
+            throw e;
         }
     }
 
@@ -60,6 +57,11 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
         if (BusinessType.INSERT.equals(optType)){
             updateDocStatus(bizDocuments, EntityStatus.DISABLE.getCode().toString());
         }
+        // 发送邮件
+        Long userId = bizDocuments.get(0).getUserId();
+        User user = userMapper.selectById(userId);
+        String content = String.format("%s 您好，您%s的文档片段向量更新失败，详情：%s", user.getNickName(), optType.getDesc(), bizDocuments.stream().map(EmbedDocument::getTitle).collect(Collectors.toList()));
+        MailUtils.send(user.getEmail(), "知识库文档向量更新失败",content , false);
     }
 
     private void updateDocStatus(List<EmbedDocument> bizDocuments,String status) {

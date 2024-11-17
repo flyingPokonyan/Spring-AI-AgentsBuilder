@@ -7,6 +7,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
 import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.vo.ParagraphVo;
@@ -135,6 +136,7 @@ public class ProblemServiceImpl implements IProblemService {
                 embedDocument.setEmbedId(id.toString());
                 embedDocument.setOptType(BusinessType.DELETE);
                 embedDocument.setDatasetId(mappingVos.get(0).getDatasetId());
+                embedDocument.setUserId(LoginHelper.getUserId());
                 return embedDocument;
             }).collect(Collectors.toList());
 

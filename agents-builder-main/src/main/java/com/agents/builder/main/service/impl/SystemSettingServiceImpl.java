@@ -145,7 +145,7 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
         return true;
     }
 
-    private MailAccount buildEmailAccount(Map<String, Object> emailSetting) {
+    public MailAccount buildEmailAccount(Map<String, Object> emailSetting) {
         MailAccount account = new MailAccount();
         account.setHost((String) emailSetting.get("email_host"));
         account.setPort(Integer.parseInt((String) emailSetting.get("email_port")));

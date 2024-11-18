@@ -49,7 +49,7 @@ public interface IFunctionLibService {
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
-    FunctionDebugVo debug(FunctionDebugDto dto);
+    Object debug(FunctionDebugDto dto);
 
     FunctionDebugVo pylint(FunctionDebugDto dto);
 }

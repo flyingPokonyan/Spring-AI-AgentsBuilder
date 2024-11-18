@@ -121,19 +121,17 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
     }
 
     @Override
-    public FunctionDebugVo debug(FunctionDebugDto dto) {
+    public Object debug(FunctionDebugDto dto) {
         Map<String, Object> params = getParams(dto.getInputFieldList(),dto.getDebugFieldList());
 
         ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
 
-        Object resultObj = null;
         try {
-            resultObj = scriptExecutor.execute(dto.getCode(), params);
+            return scriptExecutor.execute(dto.getCode(), params);
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
 
-        return FunctionDebugVo.builder().result(resultObj).build();
     }
 
     @Override

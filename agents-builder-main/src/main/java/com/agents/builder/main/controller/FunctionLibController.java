@@ -80,7 +80,7 @@ public class FunctionLibController extends BaseController {
 
     @PostMapping("/debug")
     @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
-    public R<FunctionDebugVo> debug(@Validated @RequestBody FunctionDebugDto dto) {
+    public R<?> debug(@Validated @RequestBody FunctionDebugDto dto) {
         return R.ok(functionLibService.debug(dto));
     }
 

@@ -18,7 +18,7 @@ import java.util.Map;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("function_lib")
+@TableName(value = "function_lib",autoResultMap = true)
 public class FunctionLib extends BaseEntity {
 
     @Serial

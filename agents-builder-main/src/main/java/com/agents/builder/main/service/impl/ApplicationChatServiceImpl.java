@@ -8,6 +8,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.redis.utils.RedissonUtils;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ApplicationChat;
 import com.agents.builder.main.domain.bo.ApplicationBo;
@@ -148,7 +149,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     public String clientOpen(Long appId) {
         ApplicationChat applicationChat = new ApplicationChat();
         applicationChat.setApplicationId(appId);
-        applicationChat.setClientId(IdWorker.getId());
+        applicationChat.setClientId(LoginHelper.getLoginUser().getClientId());
         baseMapper.insert(applicationChat);
         return applicationChat.getId().toString();
     }

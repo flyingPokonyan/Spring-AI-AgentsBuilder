@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.exception.ServiceException;
@@ -300,6 +301,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 throw new ServiceException("无权访问，不在白名单范围内");
             }
         }
+
         return userService.loginApplication(token.getCreateBy(), token.getApplicationId());
     }
 

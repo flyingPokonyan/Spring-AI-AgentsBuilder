@@ -6,6 +6,7 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.enums.OperateType;
 import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.bo.ApplicationBo;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.constraints.*;
@@ -85,6 +86,7 @@ public class ApplicationChatController extends BaseController {
         pageQuery.setPageNum(pageNum);
         pageQuery.setPageSize(pageSize);
         bo.setApplicationId(appId);
+        bo.setClientId(LoginHelper.getLoginUser().getClientId());
         return applicationChatService.queryPageList(bo, pageQuery);
     }
 

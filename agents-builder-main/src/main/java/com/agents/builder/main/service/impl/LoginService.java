@@ -18,6 +18,7 @@ import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.event.LogininforEvent;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.service.ITeamMemberPermissionService;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -84,6 +85,7 @@ public class LoginService {
      * 构建登录用户
      */
     public LoginUser buildLoginUser(UserVo user,Long applicationId) {
+        LoginUser old = LoginHelper.getLoginUser();
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(user.getId());
         loginUser.setUsername(user.getUsername());
@@ -91,7 +93,7 @@ public class LoginService {
         loginUser.setRole(user.getRole());
         loginUser.setUserType(UserType.SYS_USER.getUserType());
         loginUser.setAppId(applicationId);
-
+        loginUser.setClientId(old!=null&&old.getClientId()!=null?old.getClientId():IdWorker.getId());
         loginUser.setPermissions(permissionService.getAllPermissions(user.getId()));
         return loginUser;
     }

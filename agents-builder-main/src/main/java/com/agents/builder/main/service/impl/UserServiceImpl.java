@@ -150,6 +150,10 @@ public class UserServiceImpl implements IUserService, UserService {
         LoginUser loginUser = loginService.buildLoginUser(user,applicationId);
 
         SaLoginModel model = new SaLoginModel();
+        if (applicationId != null){
+            // 应用认证 7 天有效期
+            model.setTimeout(60 * 60 * 24 * 7);
+        }
 
         // 生成token
         LoginHelper.login(loginUser, model);

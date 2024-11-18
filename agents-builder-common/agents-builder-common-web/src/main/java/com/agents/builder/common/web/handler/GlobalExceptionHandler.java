@@ -7,6 +7,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.HttpStatus;
 import cn.hutool.json.JSONUtil;
 import com.agents.builder.common.core.domain.R;
+import com.agents.builder.common.core.exception.ChatLimitException;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.exception.base.BaseException;
@@ -31,8 +32,6 @@ import java.util.HashMap;
 
 /**
  * 全局异常处理器
- *
- *
  */
 @Slf4j
 @ControllerAdvice
@@ -75,11 +74,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     @ResponseBody
     public R<Void> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e,
-                                                                HttpServletRequest request) {
+                                                       HttpServletRequest request) {
         String requestURI = request.getRequestURI();
         log.error("请求地址'{}',不支持'{}'请求", requestURI, e.getMethod());
         return R.fail(e.getMessage());
     }
+
+    /**
+     * 对话异常
+     */
+    @ExceptionHandler(ChatLimitException.class)
+    @ResponseBody
+    public void handleChatLimitException(ChatLimitException e, HttpServletResponse response) throws IOException, InterruptedException {
+        log.error(e.getMessage());
+        response.setStatus(e.getCode());
+    }
+
 
     /**
      * 流式对话异常
@@ -91,12 +101,12 @@ public class GlobalExceptionHandler {
         response.setContentType("text/event-stream");
         response.setCharacterEncoding("UTF-8");
         HashMap<String, Object> map = new HashMap<>();
-        map.put("code",500);
+        map.put("code", 500);
         map.put("isEnd", true);
         map.put("content", e.getMessage());
 
-        response.getWriter().write("event:"+"message" + "\n");
-        response.getWriter().write("data:"+JSONUtil.toJsonStr(map) + "\n\n");
+        response.getWriter().write("event:" + "message" + "\n");
+        response.getWriter().write("data:" + JSONUtil.toJsonStr(map) + "\n\n");
 
         response.getWriter().flush();
 
@@ -114,7 +124,6 @@ public class GlobalExceptionHandler {
         Integer code = e.getCode();
         return ObjectUtil.isNotNull(code) ? R.fail(code, e.getMessage()) : R.fail(e.getMessage());
     }
-
 
 
     /**

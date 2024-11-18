@@ -1,6 +1,5 @@
 package com.agents.builder.main.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.exception.ServiceException;
@@ -12,7 +11,6 @@ import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
-import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.*;
@@ -29,7 +27,6 @@ import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.agents.builder.main.strategy.context.SearchContext;
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -38,7 +35,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.python.antlr.ast.Str;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -153,7 +149,7 @@ public class ApplicationServiceImpl implements IApplicationService {
             saveDatasetMapping(bo, add);
         }
 
-        if (AppType.WORKFLOW.getKey().equals(bo.getType())){
+        if (AppType.WORKFLOW.getKey().equals(bo.getType())) {
             add.setWorkFlow(getDefaultWorkflow());
         }
 
@@ -170,11 +166,11 @@ public class ApplicationServiceImpl implements IApplicationService {
     private LogicFlow getDefaultWorkflow() {
         // 获取默认工作流
         File file = FileUtil.file(defaultWorkflowPath);
-        if (!file.exists()){
+        if (!file.exists()) {
             log.error("获取默认工作流失败");
             return null;
         }
-        return JSON.parseObject(FileUtil.readString(file, StandardCharsets.UTF_8),LogicFlow.class);
+        return JSON.parseObject(FileUtil.readString(file, StandardCharsets.UTF_8), LogicFlow.class);
     }
 
     private void saveDatasetMapping(ApplicationBo bo, Application add) {
@@ -314,7 +310,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
         ApplicationChatVo chatVo = chatService.queryById(dto.getChatId());
 
-        Object appInfo =  RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
+        Object appInfo = RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
 
         if (chatVo == null && appInfo == null) {
             return Flux.just(ChatMessageVo.builder()
@@ -326,15 +322,23 @@ public class ApplicationServiceImpl implements IApplicationService {
         }
         boolean isTempChat = chatVo == null && appInfo != null;
 
-        if (!isTempChat && StringUtils.isEmpty(chatVo.getAbstractName())) {
-            // 更新会话名称
-            ApplicationChatBo bo = new ApplicationChatBo();
-            bo.setId(chatVo.getId());
-            bo.setAbstractName(dto.getMessage());
-            chatService.updateByBo(bo);
-        }
 
-        ApplicationVo appVO = getApplicationVO(isTempChat, appInfo,chatVo);
+
+        ApplicationVo appVO = getApplicationVO(isTempChat, appInfo, chatVo);
+
+        if (!isTempChat) {
+
+            if (StringUtils.isEmpty(chatVo.getAbstractName())) {
+                // 更新会话名称
+                ApplicationChatBo bo = new ApplicationChatBo();
+                bo.setId(chatVo.getId());
+                bo.setAbstractName(dto.getMessage());
+                chatService.updateByBo(bo);
+            }
+            if (chatVo.getClientId()!=null){
+                accessTokenService.checkAccessNum(chatVo.getClientId(),appVO.getId());
+            }
+        }
 
         ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
 
@@ -349,13 +353,13 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .build());
     }
 
-    private ApplicationVo getApplicationVO(boolean isTempChat, Object appInfo,ApplicationChatVo chatVo) {
-        if (isTempChat){
-            if (appInfo instanceof String){
-                return queryById(Long.parseLong((String)appInfo));
+    private ApplicationVo getApplicationVO(boolean isTempChat, Object appInfo, ApplicationChatVo chatVo) {
+        if (isTempChat) {
+            if (appInfo instanceof String) {
+                return queryById(Long.parseLong((String) appInfo));
             } else {
                 return ApplicationVo.builder()
-                        .workFlow((LogicFlow)appInfo)
+                        .workFlow((LogicFlow) appInfo)
                         .type(AppType.WORKFLOW.getKey())
                         .build();
             }

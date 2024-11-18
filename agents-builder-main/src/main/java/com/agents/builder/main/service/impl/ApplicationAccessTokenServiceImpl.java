@@ -1,25 +1,31 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateTime;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.UUID;
+import com.agents.builder.common.core.exception.ChatLimitException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.redis.utils.RedisUtils;
+import com.agents.builder.common.redis.utils.RedissonUtils;
+import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.vo.ApplicationAccessTokenVo;
-import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.mapper.ApplicationAccessTokenMapper;
 import com.agents.builder.main.service.IApplicationAccessTokenService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * Service业务层处理
@@ -37,7 +43,7 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
      * 查询
      */
     @Override
-    public ApplicationAccessTokenVo queryById(Long id){
+    public ApplicationAccessTokenVo queryById(Long id) {
         return baseMapper.selectVoById(id);
     }
 
@@ -96,7 +102,7 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(ApplicationAccessToken entity){
+    private void validEntityBeforeSave(ApplicationAccessToken entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -105,7 +111,7 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
@@ -127,10 +133,29 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
 
     @Override
     public Boolean deleteByAppId(Collection<Long> appIds) {
-        if (CollUtil.isEmpty(appIds)){
+        if (CollUtil.isEmpty(appIds)) {
             return true;
         }
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationAccessToken>()
-                .in(ApplicationAccessToken::getApplicationId,appIds)) > 0;
+                .in(ApplicationAccessToken::getApplicationId, appIds)) > 0;
+    }
+
+    @Override
+    public void checkAccessNum(Long clientId, Long appId) {
+        ApplicationAccessToken accessToken = baseMapper.selectById(appId);
+        String key = "access_num:" + appId + ":" + clientId;
+        Long accessNum = accessToken.getAccessNum();
+
+        boolean exists = RedisUtils.hasKey(key);
+
+        if (exists) {
+            long atomicValue = RedisUtils.incr(key,1);
+            if (atomicValue >= accessNum) {
+                throw new ChatLimitException(461, "对话次数超过限制");
+            }
+        }else {
+            DateTime dateTime = DateUtil.beginOfDay(DateUtil.offsetDay(new Date(), 1));
+            RedisUtils.set(key, 0,dateTime.getTime() - System.currentTimeMillis()-1000);
+        }
     }
 }

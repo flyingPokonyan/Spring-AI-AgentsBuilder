@@ -52,4 +52,6 @@ public interface IApplicationAccessTokenService {
     Boolean insertAppDefault(Long appId);
 
     Boolean deleteByAppId(Collection<Long> appIds);
+
+    void checkAccessNum(Long clientId, Long appId);
 }

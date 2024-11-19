@@ -383,6 +383,18 @@ public class ApplicationServiceImpl implements IApplicationService {
         return workFlowVersionService.insert(flowVersion);
     }
 
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> appIdList = getByUser(userId).stream().map(Application::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(appIdList,true);
+    }
+
+    private List<Application> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Application>()
+                .eq(Application::getCreateBy,userId));
+    }
+
+
     private ApplicationVo getByChatId(Long chatId) {
         ApplicationChatVo chatVo = chatService.queryById(chatId);
         if (chatVo == null) return null;

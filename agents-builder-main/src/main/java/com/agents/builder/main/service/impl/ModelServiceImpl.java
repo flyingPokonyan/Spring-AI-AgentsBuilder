@@ -30,6 +30,7 @@ import com.agents.builder.main.service.IModelService;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -193,5 +194,16 @@ public class ModelServiceImpl implements IModelService {
         formVo2.setDefaultValue(800);
         formVo2.setAttrs(Map.of("min",1,"max",100000,"step",1,"precision",0,"show-input-controls",false,"show-input",true));
         return List.of(formVo1, formVo2);
+    }
+
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> modelIds = getByUser(userId).stream().map(Model::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(modelIds,true);
+    }
+
+    private List<Model> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Model>()
+                .eq(Model::getCreateBy,userId));
     }
 }

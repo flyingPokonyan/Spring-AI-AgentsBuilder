@@ -197,4 +197,15 @@ public class DatasetServiceImpl implements IDatasetService {
     public Boolean reEmbedding(Long id) {
         return documentService.reEmbeddingByDatasetId(id);
     }
+
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> datasetIds = getByUser(userId).stream().map(Dataset::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(datasetIds,true);
+    }
+
+    private List<Dataset> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Dataset>()
+                .eq(Dataset::getCreateBy,userId));
+    }
 }

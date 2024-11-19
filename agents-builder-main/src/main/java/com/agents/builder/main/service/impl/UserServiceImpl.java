@@ -21,12 +21,13 @@ import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.bo.UserBo;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.mapper.UserMapper;
-import com.agents.builder.main.service.IUserService;
+import com.agents.builder.main.service.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.List;
@@ -45,6 +46,20 @@ public class UserServiceImpl implements IUserService, UserService {
     private final UserMapper baseMapper;
 
     private final LoginService loginService;
+
+    private final IApplicationService applicationService;
+
+    private final IDatasetService datasetService;
+
+    private final IFunctionLibService functionLibService;
+
+    private final IModelService modelService;
+
+    private final ITeamService teamService;
+
+    private final ITeamMemberService teamMemberService;
+
+
 
     /**
      * 查询
@@ -124,13 +139,26 @@ public class UserServiceImpl implements IUserService, UserService {
      * 批量删除
      */
     @Override
-    public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
+    @Transactional
+    public Boolean deleteWithValidById(Long id, Boolean isValid) {
         if (!LoginHelper.isSuperAdmin())return false;
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
-        // todo 删除所有关联资源
-        return baseMapper.deleteBatchIds(ids) > 0;
+        // 删除创建的应用
+        applicationService.deleteByUser(id);
+        // 删除创建的知识库
+        datasetService.deleteByUser(id);
+        // 删除创建的模型
+        modelService.deleteByUser(id);
+        // 删除创建的函数库
+        functionLibService.deleteByUser(id);
+        // 删除团队
+        teamService.deleteByUser(id);
+
+        // 删除自己所在团队
+        teamMemberService.deleteByUser(id);
+        return baseMapper.deleteById(id) > 0;
     }
 
     @Override

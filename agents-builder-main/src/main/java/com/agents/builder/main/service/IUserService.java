@@ -45,7 +45,7 @@ public interface IUserService {
     /**
      * 校验并批量删除信息
      */
-    Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+    Boolean deleteWithValidById(Long id, Boolean isValid);
 
     String login(PasswordLoginBody loginBody);
 

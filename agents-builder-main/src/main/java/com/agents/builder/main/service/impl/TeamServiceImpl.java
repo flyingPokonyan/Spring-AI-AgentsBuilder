@@ -8,6 +8,7 @@ import com.agents.builder.main.domain.Team;
 import com.agents.builder.main.domain.bo.TeamBo;
 import com.agents.builder.main.domain.vo.TeamVo;
 import com.agents.builder.main.mapper.TeamMapper;
+import com.agents.builder.main.service.ITeamMemberService;
 import com.agents.builder.main.service.ITeamService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -31,6 +33,7 @@ public class TeamServiceImpl implements ITeamService {
 
     private final TeamMapper baseMapper;
 
+    private final ITeamMemberService teamMemberService;
 
     /**
      * 查询
@@ -102,7 +105,21 @@ public class TeamServiceImpl implements ITeamService {
         if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        // 刪除团队成员
+        teamMemberService.deleteByTeamIds(ids);
+
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> teamIds = getByUser(userId).stream().map(Team::getUserId).collect(Collectors.toList());
+        return deleteWithValidByIds(teamIds,true);
+    }
+
+    private List<Team> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<Team>()
+                .eq(Team::getUserId,userId));
     }
 
 

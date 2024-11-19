@@ -52,4 +52,6 @@ public interface IFunctionLibService {
     Object debug(FunctionDebugDto dto);
 
     FunctionDebugVo pylint(FunctionDebugDto dto);
+
+    Boolean deleteByUser(Long userId);
 }

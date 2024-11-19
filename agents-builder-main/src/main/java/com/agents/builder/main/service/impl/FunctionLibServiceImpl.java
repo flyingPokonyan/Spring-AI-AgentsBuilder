@@ -145,6 +145,17 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
         return null;
     }
 
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> functionIds = getByUser(userId).stream().map(FunctionLib::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(functionIds,true);
+    }
+
+    private List<FunctionLib> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<FunctionLib>()
+                .eq(FunctionLib::getCreateBy,userId));
+    }
+
     private Map<String, Object> getParams(List<Map<String, Object>> inputFieldList, List<Map<String, Object>> debugFieldList) {
         return debugFieldList.stream().collect(Collectors.toMap(k -> (String) k.get("name"), v -> v.get("value")));
     }

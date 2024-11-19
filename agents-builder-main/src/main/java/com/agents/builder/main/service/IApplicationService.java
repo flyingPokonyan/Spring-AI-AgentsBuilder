@@ -68,4 +68,6 @@ public interface IApplicationService {
     List<ApplicationVo> getVoByIds(List<Long> appIds);
 
     Boolean publish(Long id, LogicFlow workFlow);
+
+    Boolean deleteByUser(Long userId);
 }

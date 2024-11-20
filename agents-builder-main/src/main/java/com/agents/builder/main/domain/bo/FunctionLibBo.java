@@ -38,7 +38,6 @@ public class FunctionLibBo extends BaseEntity {
     /**
      *
      */
-    @JsonProperty("desc")
     private String description;
 
     /**

@@ -6,6 +6,7 @@ import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.common.core.workflow.DetailMessage;
 import com.agents.builder.common.core.workflow.chain.Chain;
 import com.agents.builder.common.core.workflow.enums.ChainNodeStatus;
+import com.alibaba.fastjson2.JSON;
 import lombok.Data;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.Message;
@@ -102,6 +103,29 @@ public abstract class ChainNode {
                 put("global_fields", config.get("globalFields"));
             }
         };
+    }
+
+    protected Object convertValue(String fieldName, Object value, String type, Boolean isRequired, String source) {
+        Object result = value;
+        if ("reference".equals(source)) {
+            List<String> refList = (List<String>) value;
+            // todo 类型校验
+            result =  getRefField(refList).get(refList.get(1));
+        }
+        if (result == null)return null;
+        switch(type) {
+            case "string":
+                result =  result.toString();
+            case "int":
+                result =  Integer.parseInt(result.toString());
+            case "float":
+                result = Double.parseDouble(result.toString());
+            case "dict":
+                if (result instanceof String)result = JSON.parseObject(result.toString(), Map.class);
+            case "array":
+                result = JSON.parseArray(result.toString(), List.class);
+        }
+        return result;
     }
 
     protected String setGolabalProperties(String text) {

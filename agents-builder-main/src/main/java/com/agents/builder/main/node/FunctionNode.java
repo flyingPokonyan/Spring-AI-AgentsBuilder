@@ -63,17 +63,7 @@ public class FunctionNode extends ChainNode {
                 , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null);
     }
 
-    private Object convertValue(String fieldName, Object value, String type, Boolean isRequired, String source) {
-        if (!isRequired && value == null) {
-            return null;
-        }
-        if ("reference".equals(source)) {
-            List<String> refList = (List<String>) value;
-            // todo 类型校验
-            return getRefField(refList).get(refList.get(1));
-        }
-        return value;
-    }
+
 
     @Override
     public void validate(Chain chain) {

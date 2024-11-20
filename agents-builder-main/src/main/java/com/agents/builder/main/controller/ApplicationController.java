@@ -166,6 +166,13 @@ public class ApplicationController extends BaseController {
         return R.ok(functionLibService.queryList(new FunctionLibBo()));
     }
 
+    @GetMapping("/{appId}/function_lib/{functionLibId}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<FunctionLibVo> getFunctionLibById(@PathVariable Long appId,@PathVariable Long functionLibId) {
+        return R.ok(functionLibService.queryById(functionLibId));
+    }
+
 
     @GetMapping("/{appId}/model_params_form/{modelId}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)

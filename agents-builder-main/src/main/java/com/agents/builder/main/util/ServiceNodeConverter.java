@@ -72,6 +72,8 @@ public class ServiceNodeConverter implements NodeConverter {
                 newChainNode =  new FunctionNode(id, type, name, nodeData, new HashMap<>(), properties, config);
             case API:
                 newChainNode =  new ApiNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+            case FUNCTION_LIB:
+                newChainNode =  new FunctionLibNode(id, type, name, nodeData, new HashMap<>(), properties, config);
             default:
                 newChainNode = null;
         }

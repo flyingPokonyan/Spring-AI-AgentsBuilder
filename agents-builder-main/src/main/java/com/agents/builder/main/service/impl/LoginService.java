@@ -1,14 +1,16 @@
 package com.agents.builder.main.service.impl;
 
 import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.core.constant.Constants;
 import com.agents.builder.common.core.constant.GlobalConstants;
-import com.agents.builder.common.core.domain.dto.RoleDTO;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.enums.LoginType;
 import com.agents.builder.common.core.enums.UserType;
+import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.user.UserException;
 import com.agents.builder.common.core.utils.MessageUtils;
 import com.agents.builder.common.core.utils.ServletUtils;
@@ -17,6 +19,7 @@ import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.event.LogininforEvent;
 import com.agents.builder.main.domain.vo.UserVo;
+import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.service.ITeamMemberPermissionService;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +47,8 @@ public class LoginService {
     private Integer lockTime;
 
     private final ITeamMemberPermissionService permissionService;
+
+    private final UserMapper userMapper;
 
     /**
      * 退出登录
@@ -84,7 +89,7 @@ public class LoginService {
     /**
      * 构建登录用户
      */
-    public LoginUser buildLoginUser(UserVo user,Long applicationId) {
+    public LoginUser buildLoginUser(UserVo user, Long applicationId) {
         LoginUser old = LoginHelper.getLoginUser();
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(user.getId());
@@ -93,11 +98,10 @@ public class LoginService {
         loginUser.setRole(user.getRole());
         loginUser.setUserType(UserType.SYS_USER.getUserType());
         loginUser.setAppId(applicationId);
-        loginUser.setClientId(old!=null&&old.getClientId()!=null?old.getClientId():IdWorker.getId());
+        loginUser.setClientId(old != null && old.getClientId() != null ? old.getClientId() : IdWorker.getId());
         loginUser.setPermissions(permissionService.getAllPermissions(user.getId()));
         return loginUser;
     }
-
 
 
     /**
@@ -135,5 +139,30 @@ public class LoginService {
     }
 
 
+    public String handleLogin(UserVo user, Long applicationId) {
+        LoginUser loginUser = buildLoginUser(user, applicationId);
 
+        SaLoginModel model = new SaLoginModel();
+        if (applicationId != null) {
+            // 应用认证 7 天有效期
+            model.setTimeout(60 * 60 * 24 * 7);
+        }
+
+        // 生成token
+        LoginHelper.login(loginUser, model);
+
+        recordLogininfor(user.getUsername(), Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
+
+        return StpUtil.getTokenValue();
+    }
+
+
+    public String loginApplication(Long userId,Long applicationId) {
+        UserVo userVo = userMapper.selectVoById(userId);
+        Assert.notNull(userVo,"非法访问");
+        if (!userVo.getIsActive()){
+            throw new ServiceException("账号已被禁用");
+        }
+        return handleLogin(userVo,applicationId);
+    }
 }

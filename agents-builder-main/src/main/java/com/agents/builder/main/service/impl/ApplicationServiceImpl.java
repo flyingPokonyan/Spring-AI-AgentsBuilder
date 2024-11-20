@@ -36,6 +36,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Flux;
@@ -71,7 +72,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final IApplicationChatService chatService;
 
-    private final IUserService userService;
+    private final LoginService loginService;
 
     private final IApplicationWorkFlowVersionService workFlowVersionService;
 
@@ -298,7 +299,7 @@ public class ApplicationServiceImpl implements IApplicationService {
             }
         }
 
-        return userService.loginApplication(token.getCreateBy(), token.getApplicationId());
+        return loginService.loginApplication(token.getCreateBy(), token.getApplicationId());
     }
 
     @Override

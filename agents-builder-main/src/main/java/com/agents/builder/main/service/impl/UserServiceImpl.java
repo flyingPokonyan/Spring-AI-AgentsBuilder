@@ -26,6 +26,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -171,35 +172,12 @@ public class UserServiceImpl implements IUserService, UserService {
             throw new ServiceException("账号已被禁用");
         }
         loginService.checkLogin(LoginType.PASSWORD, username, () -> !BCrypt.checkpw(password, user.getPassword()));
-        return handleLogin(user,null);
+        return loginService.handleLogin(user,null);
     }
 
-    private String handleLogin(UserVo user,Long applicationId) {
-        LoginUser loginUser = loginService.buildLoginUser(user,applicationId);
 
-        SaLoginModel model = new SaLoginModel();
-        if (applicationId != null){
-            // 应用认证 7 天有效期
-            model.setTimeout(60 * 60 * 24 * 7);
-        }
 
-        // 生成token
-        LoginHelper.login(loginUser, model);
 
-        loginService.recordLogininfor(user.getUsername(), Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success"));
-
-        return StpUtil.getTokenValue();
-    }
-
-    @Override
-    public String loginApplication(Long userId,Long applicationId) {
-        UserVo userVo = queryById(userId);
-        Assert.notNull(userVo,"非法访问");
-        if (!userVo.getIsActive()){
-            throw new ServiceException("账号已被禁用");
-        }
-        return handleLogin(userVo,applicationId);
-    }
 
     @Override
     public void checkUserAllowed(Long userId) {

@@ -25,7 +25,7 @@ public class ServiceNodeConverter implements NodeConverter {
             // 初始的缓存空间大小
             .initialCapacity(500)
             // 缓存的最大条数
-            .maximumSize(1500)
+            .maximumSize(10000)
             .build();
 
     @Override
@@ -39,6 +39,7 @@ public class ServiceNodeConverter implements NodeConverter {
         String jsonNode = JSON.toJSONString(node);
         ChainNode chainNode = NODE_CACHE.getIfPresent(jsonNode);
         if (chainNode!=null){
+            chainNode.setContext(new HashMap<>());
             return chainNode;
         }
         String id = node.getId();

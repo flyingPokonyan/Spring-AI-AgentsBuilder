@@ -28,7 +28,7 @@ public abstract class ChainNode {
 
     protected final Map<String, Object> nodeData;
 
-    protected final Map<String, Object> context;
+    protected Map<String, Object> context;
 
     protected final Map<String, Object> config;
 
@@ -181,5 +181,6 @@ public abstract class ChainNode {
         return messages.stream().map(message -> new DetailMessage(message.getMessageType().getValue(), message.getContent()))
                 .collect(Collectors.toList());
     }
+
 
 }

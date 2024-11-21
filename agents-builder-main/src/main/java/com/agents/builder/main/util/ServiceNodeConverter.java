@@ -8,6 +8,7 @@ import com.agents.builder.main.node.*;
 import com.alibaba.fastjson2.JSON;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -17,6 +18,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Component
+@Slf4j
 public class ServiceNodeConverter implements NodeConverter {
 
     public static Cache<String, ChainNode> NODE_CACHE = Caffeine.newBuilder()
@@ -39,6 +41,7 @@ public class ServiceNodeConverter implements NodeConverter {
         String jsonNode = JSON.toJSONString(node);
         ChainNode chainNode = NODE_CACHE.getIfPresent(jsonNode);
         if (chainNode!=null){
+            log.info("从缓存获取节点信息");
             chainNode.setContext(new HashMap<>());
             return chainNode;
         }
@@ -52,31 +55,37 @@ public class ServiceNodeConverter implements NodeConverter {
         if (nodeType == null) {
             throw new IllegalStateException("不支持的节点类型: " + type);
         }
-        ChainNode newChainNode;
+        ChainNode newChainNode = null;
         if (NodeType.BASE.equals(nodeType)) {
             newChainNode = new StartNode(NodeType.BASE.getKey(), type, name, nodeData, new HashMap<>(), properties, config);
         }
         switch (nodeType) {
             case START:
                 newChainNode =  new StartNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case AI_CHAT:
                 newChainNode =  new AgentNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case CONDITION:
                 newChainNode =  new ConditionNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case QUESTION:
                 newChainNode =  new QuestionNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case REPLY:
                 newChainNode =  new DirectReplyNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case SEARCH_KNOWLEDGE:
                 newChainNode =  new DatasetSearchNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case FUNCTION:
                 newChainNode =  new FunctionNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case API:
                 newChainNode =  new ApiNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case FUNCTION_LIB:
                 newChainNode =  new FunctionLibNode(id, type, name, nodeData, new HashMap<>(), properties, config);
-            default:
-                newChainNode = null;
         }
         if (newChainNode==null) throw new IllegalStateException("不支持的节点类型: " + type);
 

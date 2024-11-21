@@ -54,7 +54,8 @@ public abstract class ChainNode {
         this.context = context;
         this.properties = properties;
         this.config = config;
-        this.isResult = Optional.ofNullable((Boolean) nodeData.get("is_result")).orElse(false);
+        if (nodeData!=null)this.isResult = Optional.ofNullable((Boolean) nodeData.get("is_result")).orElse(false);
+        else this.isResult = false;
     }
 
     public abstract NodeResult execute(Chain chain);

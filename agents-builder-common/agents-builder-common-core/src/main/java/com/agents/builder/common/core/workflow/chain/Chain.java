@@ -31,7 +31,7 @@ public class Chain {
 
     protected ChainStatus status = ChainStatus.READY;
 
-    protected Flux<ChatResponse> streamResponse;
+    protected Flux<ChatResponse> streamResponse = Flux.just();
 
     protected ChainNode currentNode;
 

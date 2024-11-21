@@ -35,8 +35,8 @@ public class NodeResult {
             variable.put("run_time", System.currentTimeMillis() - startTime);
 
             currentNode.getContext().putAll(variable);
-            if (streamChatResponse != null) {
-                chain.setStreamResponse(streamChatResponse);
+            if (streamChatResponse != null && currentNode.isResult) {
+                chain.setStreamResponse(chain.getStreamResponse().concatWith(streamChatResponse));
             }
         }
         if (CollUtil.isNotEmpty(globalVariable)) {

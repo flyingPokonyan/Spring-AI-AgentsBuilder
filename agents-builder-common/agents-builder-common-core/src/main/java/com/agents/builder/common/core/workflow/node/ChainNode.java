@@ -36,7 +36,7 @@ public abstract class ChainNode {
 
     protected String errorMessage;
 
-    protected Boolean stream = false;
+    protected Boolean isResult;
 
     protected Chain thisChain;
 
@@ -54,6 +54,7 @@ public abstract class ChainNode {
         this.context = context;
         this.properties = properties;
         this.config = config;
+        this.isResult = Optional.ofNullable((Boolean) nodeData.get("is_result")).orElse(false);
     }
 
     public abstract NodeResult execute(Chain chain);

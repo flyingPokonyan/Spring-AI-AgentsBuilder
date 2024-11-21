@@ -66,7 +66,7 @@ public class FunctionLibNode extends ChainNode {
 
     }
 
- @Override
+    @Override
     public Map<String, Object> getDetails(Integer index) {
         HashMap<String, Object> map = new HashMap<>() {
             {

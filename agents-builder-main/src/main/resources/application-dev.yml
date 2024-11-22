@@ -38,18 +38,6 @@ spring:
         # 多久检查一次连接的活性
         keepaliveTime: 30000
   ai:
-    readTimeout: 36000000
-    connectTimeout: 36000000
-    ollama:
-      chat:
-        options:
-          model: qwen2
-          temperature: 0.0
-        enabled: false
-      embedding:
-        options:
-          model: smartcreation/bge-large-zh-v1.5
-      base-url: http://10.1.249.65:11434
     vectorstore:
       milvus:
         client:
@@ -64,25 +52,13 @@ spring:
         metricType: COSINE
         initialize-schema: true
 
-    openai:
-      api-key: sk-4dc19b246ce44fa1a51e862b50a69d9a
-      chat:
-        options:
-          model: qwen2.5-32b-instruct
-          temperature: 0.3
-          max-tokens: 2048
-        enabled: true
-
-      embedding:
-        enabled: false
-      base-url: https://dashscope.aliyuncs.com/compatible-mode
-
+# https://dashscope.aliyuncs.com/compatible-mode
 
 
 milvus:
   db-name: agents_builder
   collection-name: text_default
-  host: 10.1.249.198
+  host: localhost
   port: 19530
   uri: https://${milvus.host}:${milvus.port}
   packages:
@@ -90,7 +66,7 @@ milvus:
 
 rocketmq:
   # 接收消息
-  name-server: 10.1.249.198:9876
+  name-server: localhost:9876
   producer:
     group: ai-agent-group
     # 其他的配置 发送超时时长
@@ -147,29 +123,28 @@ redisson:
 
 
 --- # mail 邮件发送
-mail:
-  enabled: false
-  host: smtp.163.com
-  port: 465
-  # 是否需要用户名密码验证
-  auth: true
-  # 发送方，遵循RFC-822标准
-  from: xxx@163.com
-  # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）
-  user: xxx@163.com
-  # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）
-  pass: xxxxxxxxxx
-  # 使用 STARTTLS安全连接，STARTTLS是对纯文本通信协议的扩展。
-  starttlsEnable: true
-  # 使用SSL安全连接
-  sslEnable: true
-  # SMTP超时时长，单位毫秒，缺省值不超时
-  timeout: 0
-  # Socket连接超时值，单位毫秒，缺省值不超时
-  connectionTimeout: 0
+#mail:
+#  enabled: false
+#  host: smtp.163.com
+#  port: 465
+#  # 是否需要用户名密码验证
+#  auth: true
+#  # 发送方，遵循RFC-822标准
+#  from: xxx@163.com
+#  # 用户名（注意：如果使用foxmail邮箱，此处user为qq号）
+#  user: xxx@163.com
+#  # 密码（注意，某些邮箱需要为SMTP服务单独设置密码，详情查看相关帮助）
+#  pass: xxxxxxxxxx
+#  # 使用 STARTTLS安全连接，STARTTLS是对纯文本通信协议的扩展。
+#  starttlsEnable: true
+#  # 使用SSL安全连接
+#  sslEnable: true
+#  # SMTP超时时长，单位毫秒，缺省值不超时
+#  timeout: 0
+#  # Socket连接超时值，单位毫秒，缺省值不超时
+#  connectionTimeout: 0
 ai:
   agent:
-    docPath: D:\文档\ainms\doc
     workflow:
       defaultJsonPath: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
     app:

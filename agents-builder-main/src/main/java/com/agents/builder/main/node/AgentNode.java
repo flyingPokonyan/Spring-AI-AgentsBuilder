@@ -44,7 +44,7 @@ public class AgentNode extends ChainNode {
         this.chatClient = buildChatClient(nodeData);
     }
 
-    private ChatClient buildChatClient(Map<String, Object> nodeData) {
+    protected ChatClient buildChatClient(Map<String, Object> nodeData) {
         ModelVo modelVo = modelService.queryById(Long.parseLong((String) nodeData.get("model_id")));
         ChatModelBuilder chatModelBuilder = chatModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
         ChatModel chatModel = chatModelBuilder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase(), modelVo.getModelName());

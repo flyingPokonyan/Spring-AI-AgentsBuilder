@@ -119,7 +119,10 @@ redisson:
     # 发布和订阅连接池大小
     subscriptionConnectionPoolSize: 50
 
-
+system-config-resource:
+  jython-path: D:\jython2.7.3
+  embed-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\embed.js
+  default-workflow-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
 
 
 --- # mail 邮件发送
@@ -143,13 +146,4 @@ redisson:
 #  timeout: 0
 #  # Socket连接超时值，单位毫秒，缺省值不超时
 #  connectionTimeout: 0
-ai:
-  agent:
-    workflow:
-      defaultJsonPath: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
-    app:
-      embedJsPath: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\embed.js
-script:
-  python:
-    jythonPath: D:\jython2.7.3
 

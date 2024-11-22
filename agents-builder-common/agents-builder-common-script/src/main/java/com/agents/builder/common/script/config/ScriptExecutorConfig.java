@@ -1,6 +1,8 @@
 package com.agents.builder.common.script.config;
 
+import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.python.core.PySystemState;
 import org.python.util.PythonInterpreter;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,10 +12,11 @@ import org.springframework.context.annotation.Bean;
 import java.util.Properties;
 
 @AutoConfiguration
+@RequiredArgsConstructor
 public class ScriptExecutorConfig {
 
-    @Value("${script.python.jythonPath}")
-    private String jythonPath;
+
+    private final SystemConfigResourceProperties systemConfigResourceProperties;
 
 
 
@@ -21,7 +24,7 @@ public class ScriptExecutorConfig {
     public void init(){
         Properties props = new Properties();
         Properties preprops = System.getProperties();
-        props.put("python.home", jythonPath);
+        props.put("python.home", systemConfigResourceProperties.getJythonPath());
         PythonInterpreter.initialize (preprops, props, new String[]{});
     }
 

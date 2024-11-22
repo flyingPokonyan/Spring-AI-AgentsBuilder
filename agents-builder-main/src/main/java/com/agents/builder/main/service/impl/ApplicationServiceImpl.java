@@ -2,6 +2,7 @@ package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
+import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -57,8 +58,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class ApplicationServiceImpl implements IApplicationService {
 
-    @Value("${ai.agent.workflow.defaultJsonPath}")
-    private String defaultWorkflowPath;
+    private final SystemConfigResourceProperties systemConfigResourceProperties;
 
     private final ApplicationMapper baseMapper;
 
@@ -82,8 +82,6 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private final ITeamMemberPermissionService teamMemberPermissionService;
 
-    @Value("${ai.agent.app.embedJsPath}")
-    private String embedJsPath;
 
     /**
      * 查询
@@ -166,7 +164,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private LogicFlow getDefaultWorkflow() {
         // 获取默认工作流
-        File file = FileUtil.file(defaultWorkflowPath);
+        File file = FileUtil.file(systemConfigResourceProperties.getDefaultWorkflowJsPath());
         if (!file.exists()) {
             log.error("获取默认工作流失败");
             return null;
@@ -239,7 +237,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     @SneakyThrows
     public void embed(EmbedDto dto, HttpServletResponse response) {
-        File file = FileUtil.file(embedJsPath);
+        File file = FileUtil.file(systemConfigResourceProperties.getEmbedJsPath());
         if (!file.exists()) {
             throw new ServiceException("获取应用嵌入js脚本文件失败");
         }

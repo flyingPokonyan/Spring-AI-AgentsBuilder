@@ -30,7 +30,7 @@ public class PyScriptExecutorImpl extends CommonScriptExecutor {
     @Override
     public Object execute(String script, Map<String, Object> params) {
         PythonInterpreter pythonInterpreter = getPythonInterpreter();
-        pythonInterpreter.compile(script);
+        pythonInterpreter.compile(convertScript(script));
 
         params.forEach(pythonInterpreter::set);
         pythonInterpreter.exec(script);

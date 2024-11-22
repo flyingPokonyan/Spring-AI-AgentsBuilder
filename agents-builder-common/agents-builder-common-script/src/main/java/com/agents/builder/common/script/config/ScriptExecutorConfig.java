@@ -18,23 +18,12 @@ public class ScriptExecutorConfig {
 
     private final SystemConfigResourceProperties systemConfigResourceProperties;
 
-
-
     @PostConstruct
-    public void init(){
+    public void init() {
         Properties props = new Properties();
         Properties preprops = System.getProperties();
         props.put("python.home", systemConfigResourceProperties.getJythonPath());
-        PythonInterpreter.initialize (preprops, props, new String[]{});
+        PythonInterpreter.initialize(preprops, props, new String[]{});
     }
-
-    @Bean
-    public PythonInterpreter getPythonInterpreter(){
-        PySystemState systemState = new PySystemState();
-        systemState.setdefaultencoding("UTF-8");
-        return new PythonInterpreter(null, systemState);
-    }
-
-
 
 }

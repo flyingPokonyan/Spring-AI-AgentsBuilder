@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-@RocketMQMessageListener(consumeMode = ConsumeMode.ORDERLY,topic = RocketMQConstants.DOC_EMBED_TOPIC,consumerGroup = RocketMQConstants.DOC_EMBED_TOPIC)
+@RocketMQMessageListener(consumeMode = ConsumeMode.ORDERLY, topic = RocketMQConstants.DOC_EMBED_TOPIC, consumerGroup = RocketMQConstants.DOC_EMBED_TOPIC)
 public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument>>, RocketMQPushConsumerLifecycleListener {
 
     private final DocumentMapper documentMapper;
@@ -41,37 +41,42 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
 
     @Override
     public void onMessage(List<EmbedDocument> bizDocuments) {
-        if (CollectionUtils.isEmpty(bizDocuments))return;
-
-        try {
-            consume(bizDocuments);
-        } catch (Exception e) {
-            log.error("向量库更新失败",e);
+        if (CollectionUtils.isEmpty(bizDocuments)) return;
+        int failCount = 0;
+        while (failCount < 3) {
+            try {
+                consume(bizDocuments);
+                break;
+            } catch (Exception e) {
+                log.error("向量库更新失败", e);
+                failCount++;
+            }
+        }
+        if (failCount >= 3) {
             failHandle(bizDocuments);
-            throw e;
         }
     }
 
     private void failHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
-        if (BusinessType.INSERT.equals(optType)){
+        if (BusinessType.INSERT.equals(optType)) {
             updateDocStatus(bizDocuments, EntityStatus.DISABLE.getCode().toString());
         }
         // 发送邮件
         Long userId = bizDocuments.get(0).getUserId();
         User user = userMapper.selectById(userId);
         String content = String.format("%s 您好，您%s的文档片段向量更新失败，详情：%s", user.getNickName(), optType.getDesc(), bizDocuments.stream().map(EmbedDocument::getTitle).collect(Collectors.toList()));
-        MailUtils.send(user.getEmail(), "知识库文档向量更新失败",content , false);
+        MailUtils.send(user.getEmail(), "知识库文档向量更新失败", content, false);
     }
 
-    private void updateDocStatus(List<EmbedDocument> bizDocuments,String status) {
+    private void updateDocStatus(List<EmbedDocument> bizDocuments, String status) {
         List<com.agents.builder.main.domain.Document> docList = bizDocuments.stream().map(item -> {
             com.agents.builder.main.domain.Document doc = new com.agents.builder.main.domain.Document();
             doc.setId(item.getDocumentId());
             doc.setStatus(status);
             return doc;
         }).collect(Collectors.toList());
-        documentMapper.updateBatchById(CollUtil.distinct(docList, com.agents.builder.main.domain.Document::getId,false));
+        documentMapper.updateBatchById(CollUtil.distinct(docList, com.agents.builder.main.domain.Document::getId, false));
     }
 
     private void consume(List<EmbedDocument> bizDocuments) {
@@ -81,7 +86,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
 
         VectorStore vectorStore = EmbeddingUtil.getVectorStoreByDatasetId(datasetId);
 
-        switch (optType){
+        switch (optType) {
             case INSERT:
                 log.info("添加文档");
                 List<Document> documents = DocConvert.convertDocuments(bizDocuments);
@@ -89,15 +94,15 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
                 break;
             case UPDATE:
                 log.info("更新文档");
-                List<String> documentIds = bizDocuments.stream().map(item->item.getEmbedId()).collect(Collectors.toList());
-                vectorStore.delete(documentIds).orElseThrow(()->new ServiceException("向量库文档删除失败"));
+                List<String> documentIds = bizDocuments.stream().map(item -> item.getEmbedId()).collect(Collectors.toList());
+                vectorStore.delete(documentIds).orElseThrow(() -> new ServiceException("向量库文档删除失败"));
                 List<Document> documents1 = DocConvert.convertDocuments(bizDocuments);
                 vectorStore.add(documents1);
                 break;
             case DELETE:
                 log.info("删除文档");
-                List<String> documentIds1 = bizDocuments.stream().map(item->item.getEmbedId()).collect(Collectors.toList());
-                vectorStore.delete(documentIds1).orElseThrow(()->new ServiceException("向量库文档删除失败"));
+                List<String> documentIds1 = bizDocuments.stream().map(item -> item.getEmbedId()).collect(Collectors.toList());
+                vectorStore.delete(documentIds1).orElseThrow(() -> new ServiceException("向量库文档删除失败"));
                 break;
             default:
                 log.error("向量化文档未知操作");
@@ -109,7 +114,7 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
 
     private void successHandle(List<EmbedDocument> bizDocuments) {
         BusinessType optType = bizDocuments.get(0).getOptType();
-        if (BusinessType.INSERT.equals(optType)){
+        if (BusinessType.INSERT.equals(optType)) {
             updateDocStatus(bizDocuments, EntityStatus.ENABLE.getCode().toString());
         }
     }
@@ -118,6 +123,5 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
     public void prepareStart(DefaultMQPushConsumer consumer) {
         // 设置最大重试次数
         consumer.setMaxReconsumeTimes(3);
-
     }
 }

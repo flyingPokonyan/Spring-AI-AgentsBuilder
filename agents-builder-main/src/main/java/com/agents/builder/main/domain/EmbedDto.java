@@ -14,4 +14,6 @@ public class EmbedDto {
 
     @NotBlank(message = "token 不能为空")
     private String token;
+
+    private String query;
 }

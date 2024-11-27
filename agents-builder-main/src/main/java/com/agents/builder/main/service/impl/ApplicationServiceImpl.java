@@ -275,6 +275,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         String template = render(content, Map.of("is_auth", "true",
                 "protocol", dto.getProtocol(),
+                "query",Optional.ofNullable(dto.getQuery()).orElse(""),
                 "host", dto.getHost(),
                 "token", dto.getToken(),
                 "white_list_str", whiteList == null ? "" : whiteList.stream().collect(Collectors.joining(System.lineSeparator())),

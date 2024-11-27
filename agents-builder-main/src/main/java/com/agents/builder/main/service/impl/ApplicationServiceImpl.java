@@ -23,6 +23,7 @@ import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.mapper.ApplicationMapper;
+import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.service.*;
 import com.agents.builder.main.strategy.ChatMessageStrategy;
 import com.agents.builder.main.strategy.context.ChatMessageContext;
@@ -81,6 +82,8 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final SearchContext searchContext;
 
     private final ITeamMemberPermissionService teamMemberPermissionService;
+
+    private final UserMapper userMapper;
 
 
     /**
@@ -324,7 +327,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
 
         ApplicationVo appVO = getApplicationVO(isTempChat, appInfo, chatVo);
-
+        String contactTemplate = null;
         if (!isTempChat) {
 
             if (StringUtils.isEmpty(chatVo.getAbstractName())) {
@@ -337,9 +340,12 @@ public class ApplicationServiceImpl implements IApplicationService {
             if (chatVo.getClientId()!=null){
                 accessTokenService.checkAccessNum(chatVo.getClientId(),appVO.getId());
             }
+            User user = userMapper.selectById(appVO.getCreateBy());
+            contactTemplate = String.format("如有问题请邮件联系维护人员 %s 邮箱: %s ，邮件主题：%s", user.getNickName(), user.getEmail(), appVO.getName());
         }
 
         ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
+
 
         return service.streamChat(ChatMessage.builder()
                 .app(appVO)
@@ -349,6 +355,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 .recordId(IdWorker.getId())
                 .isTempChat(isTempChat)
                 .startTime(System.currentTimeMillis())
+                .contact(contactTemplate)
                 .build());
     }
 

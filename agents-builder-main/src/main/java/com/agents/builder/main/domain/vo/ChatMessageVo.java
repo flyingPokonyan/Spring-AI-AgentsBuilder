@@ -24,6 +24,4 @@ public class ChatMessageVo {
 
     private Boolean operate;
 
-    private String contact;
-
 }

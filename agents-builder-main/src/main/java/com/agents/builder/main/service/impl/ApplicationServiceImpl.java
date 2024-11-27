@@ -8,7 +8,9 @@ import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.core.workflow.LfNode;
 import com.agents.builder.common.core.workflow.LogicFlow;
+import com.agents.builder.common.core.workflow.enums.NodeType;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
@@ -193,7 +195,7 @@ public class ApplicationServiceImpl implements IApplicationService {
     public Boolean updateByBo(ApplicationBo bo) {
         Application update = MapstructUtils.convert(bo, Application.class);
         validEntityBeforeSave(update);
-
+        Application application = baseMapper.selectById(bo.getId());
         if (CollUtil.isNotEmpty(bo.getDatasetIdList())) {
             // 删除旧数据
             applicationDatasetMappingService.deleteByAppId(List.of(update.getId()));
@@ -201,7 +203,22 @@ public class ApplicationServiceImpl implements IApplicationService {
             saveDatasetMapping(bo, update);
         }
 
+        if (AppType.WORKFLOW.getKey().equals(application.getType())){
+            setBaseInfo(bo.getWorkFlow(),update);
+        }
+
         return baseMapper.updateById(update) > 0;
+    }
+
+    private void setBaseInfo(LogicFlow workFlow, Application app) {
+        LfNode baseNode = CollUtil.findOne(workFlow.getNodes(), node -> node.getId().equals(NodeType.BASE.getKey()));
+        Map<String,Object> nodeData = (Map<String, Object>) baseNode.getProperties().get("node_data");
+        if (nodeData!=null){
+            app.setName((String) nodeData.get("name"));
+            app.setDescription((String) nodeData.get("desc"));
+            app.setTtsType((String) nodeData.get("tts_type"));
+            app.setPrologue((String) nodeData.get("prologue"));
+        }
     }
 
     /**

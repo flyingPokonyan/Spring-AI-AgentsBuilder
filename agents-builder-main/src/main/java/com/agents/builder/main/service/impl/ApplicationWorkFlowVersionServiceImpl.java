@@ -63,6 +63,7 @@ public class ApplicationWorkFlowVersionServiceImpl implements IApplicationWorkFl
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<ApplicationWorkFlowVersion> lqw = Wrappers.lambdaQuery();
         lqw.eq(bo.getApplicationId() != null, ApplicationWorkFlowVersion::getApplicationId, bo.getApplicationId());
+        lqw.orderByDesc(ApplicationWorkFlowVersion::getCreateTime);
         return lqw;
     }
 

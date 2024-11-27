@@ -18,7 +18,7 @@ import java.io.Serial;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("application_work_flow_version")
+@TableName(value = "application_work_flow_version",autoResultMap = true)
 public class ApplicationWorkFlowVersion extends BaseEntity {
 
     @Serial
@@ -29,6 +29,8 @@ public class ApplicationWorkFlowVersion extends BaseEntity {
      */
     @TableId
     private Long id;
+
+    private String name;
 
     /**
      *

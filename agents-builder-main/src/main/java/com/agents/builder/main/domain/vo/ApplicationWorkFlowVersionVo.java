@@ -37,6 +37,7 @@ public class ApplicationWorkFlowVersionVo extends BaseEntity implements Serializ
     @ExcelProperty(value = "")
     private Long id;
 
+    private String name;
     /**
      *
      */

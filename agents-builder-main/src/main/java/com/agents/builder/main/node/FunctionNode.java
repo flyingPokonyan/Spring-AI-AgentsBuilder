@@ -53,7 +53,7 @@ public class FunctionNode extends ChainNode {
 
         Object answer = null;
 
-        if (chain.isEnd()) {
+        if (chain.isEnd(this)) {
             answer = resultObj;
         }
 

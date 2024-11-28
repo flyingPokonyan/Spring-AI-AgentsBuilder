@@ -68,7 +68,7 @@ public class QuestionNode extends ChainNode {
 
         Flux<ChatResponse> streamAnswer = null;
 
-        if (chain.isEnd() || isResult) {
+        if (chain.isEnd(this) || isResult) {
             streamAnswer = request.stream().chatResponse();
         } else {
             answer = request.call().content();

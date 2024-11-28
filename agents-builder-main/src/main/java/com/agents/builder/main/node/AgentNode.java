@@ -90,7 +90,7 @@ public class AgentNode extends ChainNode {
 
         final List<Long> totalTokenList = new ArrayList<>();
 
-        if (chain.isEnd() || isResult) {
+        if (chain.isEnd(this) || isResult) {
             streamAnswer = request.stream().chatResponse();
             streamAnswer.map(res->{
                 Usage usage = res.getMetadata().getUsage();

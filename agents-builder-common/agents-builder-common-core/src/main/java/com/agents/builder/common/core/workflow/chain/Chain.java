@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import reactor.core.publisher.Flux;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class Chain {
 
-    protected static final ThreadPoolExecutor workFlowExecutor = SpringUtils.getBean("workFlowExecutor");
+    protected static final ThreadPoolTaskExecutor workFlowExecutor = SpringUtils.getBean("workFlowExecutor");
 
     protected final List<ChainNode> nodes;
 
@@ -66,6 +67,7 @@ public class Chain {
         try {
             NodeResult result = currentNode.execute(this);
             result.writeContext(currentNode,this);
+            currentNode.setNodeStatus(ChainNodeStatus.SUCCESS);
             nodeContext.add(currentNode);
             return new NodeResultFuture(result, null, 200);
         } catch (Exception e) {
@@ -74,8 +76,8 @@ public class Chain {
             currentNode.setErrorMessage(ExceptionUtil.getMessage(e));
             nodeContext.add(currentNode);
             status = ChainStatus.ERROR;
-            streamResponse = Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))));
-            return new NodeResultFuture(new NodeResult(null, null, Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))))), e, 200);
+            streamResponse = Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常: "+ ExceptionUtil.stacktraceToOneLineString(e) + System.lineSeparator()))));
+            return new NodeResultFuture(new NodeResult(Map.of(), Map.of(), Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))))), e, 200);
         }
     }
 

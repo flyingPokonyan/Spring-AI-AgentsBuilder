@@ -154,17 +154,17 @@ public class DocumentServiceImpl implements IDocumentService {
 
     @Override
     public List<KVObj> getSplitPattern() {
-        return List.of(new KVObj("#","(?<=^)# .*|(?<=\\n)# .*"),
-                new KVObj("##","(?<=\\n)(?<!#)## (?!#).*|(?<=^)(?<!#)## (?!#).*"),
-                new KVObj("###","(?<=\\n)(?<!#)### (?!#).*|(?<=^)(?<!#)### (?!#).*"),
-                new KVObj("####","(?<=\\n)(?<!#)#### (?!#).*|(?<=^)(?<!#)#### (?!#).*"),
-                new KVObj("#####","(?<=\\n)(?<!#)##### (?!#).*|(?<=^)(?<!#)##### (?!#).*"),
-                new KVObj("---","(?<! )--- .*"),
-                new KVObj("空格","(?<! ) (?! )"),
-                new KVObj("分号","(?<!；)；(?!；)"),
-                new KVObj("逗号","(?<!，)，(?!，)"),
-                new KVObj("回车","(?<!\\n)\\n(?!\\n)"),
-                new KVObj("空行","(?<!\\n)\\n\\n(?!\\n)"));
+        return List.of(new KVObj("#","#"),
+                new KVObj("##","##"),
+                new KVObj("###","###"),
+                new KVObj("####","####"),
+                new KVObj("#####","#####"),
+                new KVObj("---","---"),
+                new KVObj("空格","\\s+"),
+                new KVObj("分号",";"),
+                new KVObj("逗号",","),
+                new KVObj("回车","\\n"),
+                new KVObj("空行",System.lineSeparator()));
     }
 
     /**

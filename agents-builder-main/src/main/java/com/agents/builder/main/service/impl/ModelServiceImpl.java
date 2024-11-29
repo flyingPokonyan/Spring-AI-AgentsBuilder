@@ -1,6 +1,7 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.ai.enums.ModelType;
 import com.agents.builder.common.ai.strategy.ChatModelBuilder;
 import com.agents.builder.common.ai.strategy.EmbeddingModelBuilder;
@@ -27,6 +28,7 @@ import com.agents.builder.main.domain.Model;
 import com.agents.builder.main.mapper.ModelMapper;
 import com.agents.builder.main.service.IModelService;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
@@ -170,6 +172,7 @@ public class ModelServiceImpl implements IModelService {
 
     @Override
     public List<ModelVo> getActivedByIdAndType(List<Long> modelIdList, String type) {
+        if (CollUtil.isEmpty(modelIdList))return Collections.emptyList();
         return baseMapper.selectVoList(new LambdaQueryWrapper<Model>()
                 .in(Model::getId, modelIdList)
                 .eq(StringUtils.isNotBlank(type),Model::getModelType, type)

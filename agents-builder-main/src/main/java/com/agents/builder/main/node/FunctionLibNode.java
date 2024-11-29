@@ -42,7 +42,8 @@ public class FunctionLibNode extends ChainNode {
         List<Map<String, Object>> fieldList = (List<Map<String, Object>>) nodeData.get("input_field_list");
 
         Map<String, Object> parameters = fieldList.stream()
-                .collect(Collectors.toMap(k -> (String) k.get("name"), v -> convertValue((String) v.get("name"), v.get("value"), (String) v.get("type"), (Boolean) v.get("is_required"), (String) v.get("source")), (e1, e2) -> e2));
+                .collect(HashMap::new, (map, item) -> map.put((String) item.get("name"), convertValue((String) item.get("name"), item.get("value"), (String) item.get("type"), (Boolean) item.get("is_required"), (String) item.get("source"))),
+                        HashMap::putAll);
 
         context.put("params", parameters);
 

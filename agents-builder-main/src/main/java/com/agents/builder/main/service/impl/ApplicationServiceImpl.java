@@ -323,6 +323,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     public ApplicationVo getProfile() {
+        ApplicationVo applicationVo = queryById(LoginHelper.getLoginUser().getAppId());
+        applicationVo.setWorkFlow(null);
         return queryById(LoginHelper.getLoginUser().getAppId());
     }
 

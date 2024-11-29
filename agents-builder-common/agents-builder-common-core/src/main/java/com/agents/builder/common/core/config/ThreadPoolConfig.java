@@ -49,9 +49,21 @@ public class ThreadPoolConfig {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(core);
         executor.setMaxPoolSize(core * 2);
-        executor.setQueueCapacity(30);
+        executor.setQueueCapacity(128);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("async-mvc-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        return executor;
+    }
+
+    @Bean("workFlowExecutor")
+    public ThreadPoolTaskExecutor workFlowExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(core * core);
+        executor.setMaxPoolSize(core * core * 2);
+        executor.setQueueCapacity(256);
+        executor.setKeepAliveSeconds(60);
+        executor.setThreadNamePrefix("work-flow-");
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         return executor;
     }

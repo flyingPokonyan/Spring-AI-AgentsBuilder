@@ -2,6 +2,7 @@ package com.agents.builder.common.core.workflow.chain;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
+import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.common.core.workflow.LfEdge;
 import com.agents.builder.common.core.workflow.enums.ChainNodeStatus;
 import com.agents.builder.common.core.workflow.enums.ChainStatus;
@@ -13,23 +14,20 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import reactor.core.publisher.Flux;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
 @RequiredArgsConstructor
 public class Chain {
 
-    protected final ThreadPoolExecutor WORK_FLOW_EXECUTOR = new ThreadPoolExecutor(30, 100, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>(500));
+    protected static final ThreadPoolExecutor workFlowExecutor = SpringUtils.getBean("workFlowExecutor");
 
     protected final List<ChainNode> nodes;
 
@@ -57,7 +55,7 @@ public class Chain {
         NodeResultFuture nodeResultFuture = runNodeFuture(currentNode);
         NodeResult result = nodeResultFuture.getNodeResult();
         List<ChainNode> nodeList = getNextNodeList(currentNode, result);
-        List<CompletableFuture<Void>> futureList = nodeList.stream().map(node -> CompletableFuture.runAsync(() -> execute(node), WORK_FLOW_EXECUTOR)).collect(Collectors.toList());
+        List<CompletableFuture<Void>> futureList = nodeList.stream().map(node -> CompletableFuture.runAsync(() -> execute(node), workFlowExecutor)).collect(Collectors.toList());
         CompletableFuture.allOf(futureList.toArray(new CompletableFuture[futureList.size()])).join();
         return this;
     }

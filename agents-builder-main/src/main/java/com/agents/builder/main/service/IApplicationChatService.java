@@ -57,4 +57,6 @@ public interface IApplicationChatService {
     Boolean deleteByAppId(Collection<Long> appIds);
 
     String tempWorkflowOpen(LogicFlow workFlow);
+
+    void cleanExpiredChat();
 }

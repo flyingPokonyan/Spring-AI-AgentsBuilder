@@ -3,6 +3,7 @@ package com.agents.builder.main.strategy.impl;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.enums.DocType;
+import com.agents.builder.main.spliter.CustomizeSplitter;
 import com.agents.builder.main.strategy.common.DocSplitCommon;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.reader.tika.TikaDocumentReader;
@@ -26,7 +27,7 @@ public class DefaultSplitStrategy extends DocSplitCommon {
     @Override
     public DocumentVo split(MultipartFile file, SplitDto dto) {
         TikaDocumentReader reader = new TikaDocumentReader(file.getResource());
-        TokenTextSplitter textSplitter = new TokenTextSplitter(800,350,5,dto.getLimit(),true);
+        CustomizeSplitter textSplitter = new CustomizeSplitter(dto.getPatterns(), dto.getLimit(), dto.getWithFilter());
         List<Document> documentList = textSplitter.split(reader.get());
         return setDocBaseInfo(file, documentList);
     }

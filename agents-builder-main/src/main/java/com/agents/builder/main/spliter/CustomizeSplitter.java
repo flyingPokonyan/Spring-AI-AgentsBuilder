@@ -28,7 +28,7 @@ public class CustomizeSplitter extends TokenTextSplitter {
 
 
     public CustomizeSplitter(List<String> splitPattern, Integer maxLength, boolean autoClean) {
-        super(maxLength, MIN_SEG_LENGTH, MIN_EMBED_LENGTH, Math.min(2 * maxLength, MAX_SEG_LENGTH), true);
+        super(maxLength, maxLength, MIN_EMBED_LENGTH, maxLength, true);
         this.splitPattern = splitPattern;
         this.maxLength = maxLength;
         this.autoClean = autoClean;
@@ -59,16 +59,8 @@ public class CustomizeSplitter extends TokenTextSplitter {
             }
             blocks = list;
         }
-
         for (String block : blocks) {
-            if (block.length() < MIN_EMBED_LENGTH) {
-                continue;
-            }
-            if (block.length() > MAX_SEG_LENGTH) {
-                segments.addAll(super.splitText(block));
-            } else {
-                segments.add(block);
-            }
+            segments.addAll(super.splitText(block));
         }
         return segments;
     }

@@ -15,7 +15,7 @@ import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.main.domain.EmbedDto;
+import com.agents.builder.main.domain.dto.EmbedDto;
 import com.agents.builder.main.domain.bo.*;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;

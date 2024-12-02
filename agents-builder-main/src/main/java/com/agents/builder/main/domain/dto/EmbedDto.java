@@ -1,4 +1,4 @@
-package com.agents.builder.main.domain;
+package com.agents.builder.main.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

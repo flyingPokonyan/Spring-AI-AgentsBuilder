@@ -1,7 +1,11 @@
 package com.agents.builder.common.web.config.properties;
 
+import jodd.net.HttpMethod;
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+
+import java.util.List;
 
 /**
  * Security 配置属性
@@ -17,5 +21,6 @@ public class SecurityProperties {
      */
     private String[] excludes;
 
+    private String[] tempAuthApis;
 
 }

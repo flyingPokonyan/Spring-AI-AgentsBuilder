@@ -10,6 +10,7 @@ import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.config.properties.SecurityProperties;
 import com.agents.builder.common.web.handler.AllUrlHandler;
+import com.agents.builder.common.web.interceptor.TempAuthCheckInterceptor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -69,6 +70,8 @@ public class SecurityConfig implements WebMvcConfigurer {
         })).addPathPatterns("/**")
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes());
+
+        registry.addInterceptor(new TempAuthCheckInterceptor()).addPathPatterns("/**").excludePathPatterns(securityProperties.getTempAuthApis());
     }
 
 }

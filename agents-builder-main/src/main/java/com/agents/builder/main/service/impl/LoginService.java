@@ -146,6 +146,9 @@ public class LoginService {
         if (applicationId != null) {
             // 应用认证 7 天有效期
             model.setTimeout(60 * 60 * 24 * 7);
+            model.setExtra(Constants.TEMP_TOKEN,true);
+        }else {
+            model.setExtra(Constants.TEMP_TOKEN,false);
         }
 
         // 生成token

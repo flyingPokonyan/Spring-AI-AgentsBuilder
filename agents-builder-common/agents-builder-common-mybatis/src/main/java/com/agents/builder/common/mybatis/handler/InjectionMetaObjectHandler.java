@@ -2,19 +2,18 @@ package com.agents.builder.common.mybatis.handler;
 
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.http.HttpStatus;
-import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.reflection.MetaObject;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.reflection.MetaObject;
 
 import java.util.Date;
 
 /**
  * MP注入处理器
- *
  *
  * @date 2021/4/25
  */
@@ -23,26 +22,30 @@ public class InjectionMetaObjectHandler implements MetaObjectHandler {
 
     @Override
     public void insertFill(MetaObject metaObject) {
-        try {
-            if (ObjectUtil.isNotNull(metaObject) && metaObject.getOriginalObject() instanceof BaseEntity baseEntity) {
-                Date current = ObjectUtil.isNotNull(baseEntity.getCreateTime())
+
+
+        if (ObjectUtil.isNotNull(metaObject) && metaObject.getOriginalObject() instanceof BaseEntity baseEntity) {
+            Date current = ObjectUtil.isNotNull(baseEntity.getCreateTime())
                     ? baseEntity.getCreateTime() : new Date();
-                baseEntity.setCreateTime(current);
-                baseEntity.setUpdateTime(current);
+            baseEntity.setCreateTime(current);
+            baseEntity.setUpdateTime(current);
+            try {
                 LoginUser loginUser = getLoginUser();
                 if (ObjectUtil.isNotNull(loginUser)) {
                     Long userId = ObjectUtil.isNotNull(baseEntity.getCreateBy())
-                        ? baseEntity.getCreateBy() : loginUser.getUserId();
+                            ? baseEntity.getCreateBy() : loginUser.getUserId();
                     // 当前已登录 且 创建人为空 则填充
                     baseEntity.setCreateBy(userId);
                     // 当前已登录 且 更新人为空 则填充
                     baseEntity.setUpdateBy(userId);
-//                    baseEntity.setCreateDept(ObjectUtil.isNotNull(baseEntity.getCreateDept())
-//                        ? baseEntity.getCreateDept() : loginUser.getDeptId());
+                }else {
+                    throw new ServiceException("自动注入异常 => ");
                 }
+            } catch (Exception e) {
+                baseEntity.setCreateBy(0L);
+                baseEntity.setUpdateBy(0L);
             }
-        } catch (Exception e) {
-            throw new ServiceException("自动注入异常 => " + e.getMessage(), HttpStatus.HTTP_UNAUTHORIZED);
+
         }
     }
 

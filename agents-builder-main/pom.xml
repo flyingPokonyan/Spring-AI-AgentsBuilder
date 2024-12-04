@@ -33,6 +33,12 @@
 
         <dependency>
             <groupId>com.agents.builder</groupId>
+            <artifactId>agents-builder-common-doc</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.agents.builder</groupId>
             <artifactId>agents-builder-common-redis</artifactId>
             <version>${revision}</version>
         </dependency>

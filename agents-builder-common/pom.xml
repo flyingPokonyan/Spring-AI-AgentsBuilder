@@ -21,6 +21,7 @@
         <module>agents-builder-common-rocketMQ</module>
         <module>agents-builder-common-ai</module>
         <module>agents-builder-common-script</module>
+        <module>agents-builder-common-doc</module>
     </modules>
 
     <properties>

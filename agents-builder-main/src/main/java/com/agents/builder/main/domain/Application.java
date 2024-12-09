@@ -4,6 +4,8 @@ import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -56,14 +58,14 @@ public class Application extends BaseEntity {
      *
      */
     @TableField(value = "dataset_setting",
-            typeHandler = FastjsonTypeHandler.class)
+            typeHandler = JacksonTypeHandler.class)
     private DatasetSetting datasetSetting;
 
     /**
      *
      */
     @TableField(value = "model_setting",
-            typeHandler = FastjsonTypeHandler.class)
+            typeHandler = JacksonTypeHandler.class)
     private ModelSetting modelSetting;
 
     /**
@@ -90,14 +92,14 @@ public class Application extends BaseEntity {
      *
      */
     @TableField(value = "work_flow",
-            typeHandler = FastjsonTypeHandler.class)
+            typeHandler = JacksonTypeHandler.class)
     private LogicFlow workFlow;
 
     /**
      *
      */
     @TableField(value = "model_params_setting",
-            typeHandler = FastjsonTypeHandler.class)
+            typeHandler = JacksonTypeHandler.class)
     private ModelParamsSetting modelParamsSetting;
 
     /**
@@ -134,13 +136,13 @@ public class Application extends BaseEntity {
     @Data
     public static class DatasetSetting {
         @JsonProperty("top_n")
-        private int topN;
+        private Integer topN;
 
         @JsonProperty("similarity")
-        private double similarity;
+        private Double similarity;
 
         @JsonProperty("max_paragraph_char_number")
-        private int maxParagraphCharNumber;
+        private Integer maxParagraphCharNumber;
 
         @JsonProperty("search_mode")
         private String searchMode;
@@ -183,6 +185,8 @@ public class Application extends BaseEntity {
 
         @JsonProperty("top_p")
         private Double topP;
+
+        @JsonIgnore
         public ChatOptions getChatOptions() {
             return new ChatOptions() {
                 @Override

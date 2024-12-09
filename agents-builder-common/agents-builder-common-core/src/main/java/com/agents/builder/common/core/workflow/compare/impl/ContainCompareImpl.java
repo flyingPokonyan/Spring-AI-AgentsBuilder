@@ -1,5 +1,6 @@
 package com.agents.builder.common.core.workflow.compare.impl;
 
+import cn.hutool.core.util.ObjUtil;
 import com.agents.builder.common.core.workflow.enums.CompareType;
 import com.agents.builder.common.core.workflow.compare.Compare;
 import com.agents.builder.common.core.exception.ServiceException;
@@ -16,12 +17,7 @@ public class ContainCompareImpl extends Compare {
 
     @Override
     public Boolean compare(Object source, Object target) {
-        if (source instanceof String && target instanceof String){
-            return ((String)target).contains((String)source);
-        }
-        if (source instanceof Collection && target instanceof Collection){
-            return ((Collection)target).containsAll((Collection)source);
-        }
-        throw new ServiceException("类型错误");
+        return ObjUtil.contains(source,target);
+
     }
 }

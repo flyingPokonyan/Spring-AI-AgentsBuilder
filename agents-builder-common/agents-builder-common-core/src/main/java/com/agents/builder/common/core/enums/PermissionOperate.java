@@ -54,7 +54,7 @@ public enum PermissionOperate {
 
     SETTING_CREATE(PermissionConstants.SETTING_CREATE),
 
-    SETTING_UPDATE(PermissionConstants.TEAM_UPDATE),
+    SETTING_UPDATE(PermissionConstants.SETTING_UPDATE),
 
     SETTING_DELETE(PermissionConstants.DATASET_DELETE),
 

@@ -10,6 +10,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
 import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Paragraph;
@@ -403,6 +404,7 @@ public class ParagraphServiceImpl implements IParagraphService {
             embedDocument.setEmbedId(item.toString());
             embedDocument.setOptType(BusinessType.DELETE);
             embedDocument.setDatasetId(datasetId);
+            embedDocument.setUserId(LoginHelper.getUserId());
             return embedDocument;
         }).collect(Collectors.toList());
 

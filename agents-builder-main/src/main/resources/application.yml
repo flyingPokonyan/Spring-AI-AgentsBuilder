@@ -80,7 +80,6 @@ spring:
   mvc:
     format:
       date-time: yyyy-MM-dd HH:mm:ss
-    static-path-pattern: /static/**
   jackson:
     # 日期格式化
     date-format: yyyy-MM-dd HH:mm:ss
@@ -117,6 +116,15 @@ sa-token:
 
 # security配置
 security:
+  temp-auth-apis:
+    - /profile
+    - /application/authentication
+    - /application/profile
+    - /application/chat_message/{chatId}
+    - /application/{appId}/chat/client/{pageNum}/{pageSize}
+    - /application/{appId}/chat/open
+    - /application/{appId}/chat/{chatId}/chat_record/{pageNum}/{pageSize}
+    - /application/{appId}/chat/{chatId}/chat_record/{recordId}/vote
   # 排除路径
   excludes:
     # 静态资源
@@ -130,6 +138,8 @@ security:
     # swagger 文档配置
     - /*/api-docs
     - /*/api-docs/**
+    - /doc.html/**
+    - /swagger-ui/**
     # actuator 监控配置
     - /actuator
     - /actuator/**
@@ -174,20 +184,6 @@ mybatis-plus:
     logImpl: org.apache.ibatis.logging.nologging.NoLoggingImpl
   type-handlers-package: com.agents.builder.common.mybatis.handler
 
-# 数据加密
-mybatis-encryptor:
-  # 是否开启加密
-  enable: false
-  # 默认加密算法
-  algorithm: BASE64
-  # 编码方式 BASE64/HEX。默认BASE64
-  encode: BASE64
-  # 安全秘钥 对称算法的秘钥 如：AES，SM4
-  password:
-  # 公私钥 非对称算法的公私钥 如：SM2，RSA
-  publicKey:
-  privateKey:
-
 # api接口加密
 api-decrypt:
   # 是否开启全局接口加密
@@ -197,6 +193,51 @@ api-decrypt:
   # 公私钥 非对称算法的公私钥 如：SM2，RSA 使用者请自行更换
   publicKey: MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAKoR8mX0rGKLqzcWmOzbfj64K8ZIgOdHnzkXSOVOZbFu/TJhZ7rFAN+eaGkl3C4buccQd/EjEsj9ir7ijT7h96MCAwEAAQ==
   privateKey: MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAqhHyZfSsYourNxaY7Nt+PrgrxkiA50efORdI5U5lsW79MmFnusUA355oaSXcLhu5xxB38SMSyP2KvuKNPuH3owIDAQABAkAfoiLyL+Z4lf4Myxk6xUDgLaWGximj20CUf+5BKKnlrK+Ed8gAkM0HqoTt2UZwA5E2MzS4EI2gjfQhz5X28uqxAiEA3wNFxfrCZlSZHb0gn2zDpWowcSxQAgiCstxGUoOqlW8CIQDDOerGKH5OmCJ4Z21v+F25WaHYPxCFMvwxpcw99EcvDQIgIdhDTIqD2jfYjPTY8Jj3EDGPbH2HHuffvflECt3Ek60CIQCFRlCkHpi7hthhYhovyloRYsM+IS9h/0BzlEAuO0ktMQIgSPT3aFAgJYwKpqRYKlLDVcflZFCKY7u3UP8iWi1Qw0Y=
+
+springdoc:
+  api-docs:
+    # 是否开启接口文档
+    path: /v3/api-docs
+  info:
+    # 标题
+    title: '标题：${agent.name}系统_接口文档'
+    # 描述
+    description: '描述：用于外部业务系统对接'
+    # 版本
+    version: '版本号: ${agent.version}'
+    # 作者信息
+    contact:
+      name: YangChao
+      email: 1543373971@qq.com
+  components:
+    # 鉴权方式配置
+    security-schemes:
+      apiKey:
+        type: APIKEY
+        in: HEADER
+        name: ${sa-token.token-name}
+  #这里定义了两个分组，可定义多个，也可以不定义
+  group-configs:
+    - group: 1.Agent模块
+      packages-to-scan: com.agents.builder.main
+  swagger-ui:
+    path: /swagger-ui
+    tags-sorter: alpha
+    # tags-sorter: 接口文档中的tags排序规则,默认为alpha,可选值为alpha(按字母顺序排序)或as-is(按照在代码中定义的顺序排序)
+    operations-sorter: alpha
+# knife4j项目访问访问地址:http://127.0.0.1:8080/doc.html#/home
+knife4j:
+  enable: true
+  setting:
+    # language: 设置Knife4j UI的语言,默认为zh_cn,可选值为zh_cn或en
+    language: zh_cn
+  #开启生产环境屏蔽
+  production: false
+  #是否启用登录认证
+  basic:
+    enable: false
+    username: admin
+    password: admin123
 
 # 防止XSS攻击
 xss:

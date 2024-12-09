@@ -1,5 +1,6 @@
 package com.agents.builder.main.strategy.common;
 
+import cn.hutool.core.util.StrUtil;
 import com.agents.builder.common.ai.strategy.ChatModelBuilder;
 import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
 import com.agents.builder.common.core.exception.StreamException;
@@ -53,8 +54,8 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     protected SearchContext searchContext;
 
 
-    protected String problemOptimize(String message,String prompt) {
-        return chatClient.prompt().user(setPromptParams(prompt, message,"")).call().content();
+    protected String problemOptimize(String message, String prompt) {
+        return chatClient.prompt().user(setPromptParams(prompt, message, "")).call().content();
     }
 
     protected List<ParagraphVo> getSimilarityDoc(String question, List<Long> datasetIdList, Application.DatasetSetting datasetSetting) {
@@ -70,45 +71,44 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     }
 
 
-
-
-
     protected Map<String, Object> getBaseParams(ChatMessage chatMessage) {
         return Map.of(
                 CHAT_RECORD_ID, chatMessage.getRecordId(),
                 START_TIME, chatMessage.getStartTime(),
-                APP_ID,chatMessage.getApp().getId(),
-                QUESTION,chatMessage.getMessage(),
+                APP_ID, chatMessage.getApp().getId(),
+                QUESTION, chatMessage.getMessage(),
                 OPTIMIZED_QUESTION, Optional.ofNullable(chatMessage.getOptimizedProblem()).orElse(chatMessage.getMessage()),
                 MEMORY_HISTORY, Optional.ofNullable(chatMessage.getApp().getDialogueNumber()).orElse(0));
     }
 
-    protected ChatModel buildChatModel(ModelVo modelVo){
+    protected ChatModel buildChatModel(ModelVo modelVo) {
         ChatModelBuilder builder = chatModelBuilderContext.getService(modelVo.getProvider(), () -> new StreamException("未找到匹配的模型构建器"));
-        if (builder==null){
+        if (builder == null) {
             throw new StreamException("未找到匹配的模型构建器");
         }
-        return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(),modelVo.getModelName());
+        return builder.build(modelVo.getCredential().getApiKey(), modelVo.getCredential().getApiBase(), modelVo.getModelName());
     }
 
 
-
-
-    protected String setPromptParams(String prompt,String question,String data) {
-        return prompt.replace("{question}", question).replace("{data}",data);
+    protected String setPromptParams(String prompt, String question, String data) {
+        return prompt.replace("{question}", question).replace("{data}", data);
     }
 
-    protected Flux<ChatMessageVo> buildStreamReply(String content,ChatMessage chatMessage,boolean isEnd){
-        return Flux.just(buildChatMessageVo(content,chatMessage,isEnd));
+    protected Flux<ChatMessageVo> buildStreamReply(String content, ChatMessage chatMessage, boolean isEnd) {
+        return Flux.just(buildChatMessageVo(content, chatMessage, isEnd));
     }
 
-    protected ChatMessageVo buildChatMessageVo(String content,ChatMessage chatMessage,boolean isEnd){
-        return ChatMessageVo.builder()
+    protected ChatMessageVo buildChatMessageVo(String content, ChatMessage chatMessage, boolean isEnd) {
+        ChatMessageVo messageVo = ChatMessageVo.builder()
                 .id(chatMessage.getRecordId())
                 .chatId(chatMessage.getChatId())
                 .content(content)
                 .operate(true)
                 .isEnd(isEnd)
                 .build();
+        if (isEnd && StrUtil.isNotEmpty(chatMessage.getContact())) {
+            messageVo.setContent(Optional.ofNullable(content).orElse("") + System.lineSeparator() + "> " + chatMessage.getContact());
+        }
+        return messageVo;
     }
 }

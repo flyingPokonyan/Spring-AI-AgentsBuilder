@@ -47,6 +47,7 @@ public class FunctionLibVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
+    @JsonProperty("desc")
     private String description;
 
     /**

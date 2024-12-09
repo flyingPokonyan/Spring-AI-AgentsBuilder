@@ -49,4 +49,5 @@ public interface ITeamService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
 
+    Boolean deleteByUser(Long userId);
 }

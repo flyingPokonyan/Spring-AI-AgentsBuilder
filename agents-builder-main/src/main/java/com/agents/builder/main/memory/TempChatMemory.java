@@ -7,6 +7,7 @@ import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ApplicationChatRecord;
 import com.agents.builder.main.domain.vo.ParagraphVo;
+import com.alibaba.fastjson2.JSON;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -87,24 +88,25 @@ public class TempChatMemory implements ChatMemory {
     }
 
     public void saveToCache(ApplicationChatRecord chatRecords) {
-        List<ApplicationChatRecord> chatRecordList = (List<ApplicationChatRecord>) RedisUtils.hGet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString());
+        String info = (String) RedisUtils.hGet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString());
+        List<ApplicationChatRecord> chatRecordList = JSON.parseArray(info, ApplicationChatRecord.class);
         RedisUtils.expire(TEMP_CHAT_APP_MAPPING_KEY+ chatRecords.getChatId().toString(),TEMP_CHAT_RECORD_EXPIRED_TIME);
         if (Objects.isNull(chatRecordList)){
             List<ApplicationChatRecord> cacheList = new ArrayList<>();
             cacheList.add(chatRecords);
-            RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),cacheList, ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+            RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),JSON.toJSONString(cacheList), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
             return;
         }
         chatRecordList.add(chatRecords);
-        RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),chatRecordList,ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.hSet(TEMP_CHAT_RECORD_CACHE_KEY, chatRecords.getChatId().toString(),JSON.toJSONString(chatRecordList),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
     }
 
 
     @Override
     public List<Message> get(String conversationId, int lastN) {
 
-        List<ApplicationChatRecord> chatRecordsList = (List<ApplicationChatRecord>) RedisUtils.hGet(TEMP_CHAT_RECORD_CACHE_KEY, conversationId);
-
+        String info = (String) RedisUtils.hGet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY, conversationId);
+        List<ApplicationChatRecord> chatRecordsList = JSON.parseArray(info, ApplicationChatRecord.class);
         if (CollectionUtils.isEmpty(chatRecordsList)){
             return new ArrayList<>();
         }

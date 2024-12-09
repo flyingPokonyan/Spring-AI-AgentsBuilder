@@ -35,7 +35,7 @@ public class SystemSettingVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    private Long type;
+    private Integer type;
 
     /**
      *

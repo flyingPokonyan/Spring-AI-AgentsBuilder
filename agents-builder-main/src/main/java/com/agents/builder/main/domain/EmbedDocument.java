@@ -44,4 +44,6 @@ public class EmbedDocument {
     private BusinessType optType;
 
     private Long problemId;
+
+    private Long userId;
 }

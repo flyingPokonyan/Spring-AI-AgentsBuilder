@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.domain.model.KVObj;
 import com.agents.builder.main.domain.Document;
 import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
@@ -66,4 +67,6 @@ public interface IDocumentService {
     Boolean batchHitHandling(DocumentBo bo);
 
     Boolean batchGenerateRelated(DocGenerateRelatedDto dto);
+
+    List<KVObj> getSplitPattern();
 }

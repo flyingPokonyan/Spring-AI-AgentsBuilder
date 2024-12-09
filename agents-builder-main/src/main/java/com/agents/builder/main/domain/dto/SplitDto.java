@@ -24,7 +24,7 @@ public class SplitDto {
     private Integer limit;
 
     @JsonProperty("with_filter")
-    private Boolean withFilter;
+    private Boolean withFilter=false;
 
     private List<String> patterns;
 

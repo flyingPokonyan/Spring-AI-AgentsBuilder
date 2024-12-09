@@ -60,4 +60,6 @@ public interface IDatasetService {
     List<ParagraphVo> hitTest(SearchDto dto);
 
     Boolean reEmbedding(Long id);
+
+    Boolean deleteByUser(Long userId);
 }

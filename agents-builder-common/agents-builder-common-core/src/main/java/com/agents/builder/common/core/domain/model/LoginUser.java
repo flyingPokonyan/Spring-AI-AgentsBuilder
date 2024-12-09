@@ -101,6 +101,8 @@ public class LoginUser implements Serializable {
 
     private Long appId;
 
+    private Long clientId;
+
     @JsonProperty("is_edit_password")
     private Boolean isEditPassword = false;
 

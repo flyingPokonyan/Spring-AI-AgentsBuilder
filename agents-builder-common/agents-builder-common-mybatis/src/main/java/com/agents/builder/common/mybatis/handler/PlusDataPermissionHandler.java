@@ -64,6 +64,7 @@ public class PlusDataPermissionHandler {
         LoginUser currentUser = DataPermissionHelper.getVariable("user");
         if (ObjectUtil.isNull(currentUser)) {
             currentUser = LoginHelper.getLoginUser();
+            if (ObjectUtil.isNull(currentUser))return where;
             DataPermissionHelper.setVariable("user", currentUser);
             DataPermissionHelper.setVariable("targetType", dataPermissionCacheMap.get(mappedStatementId).targetType().getKey());
         }

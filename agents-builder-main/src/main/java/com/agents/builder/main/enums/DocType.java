@@ -23,7 +23,11 @@ public enum DocType {
 
     TXT("txt"),
 
-    MD("md");
+    MD("md"),
+
+    HTML("html"),
+
+    CSV("csv");
 
     private String type;
 

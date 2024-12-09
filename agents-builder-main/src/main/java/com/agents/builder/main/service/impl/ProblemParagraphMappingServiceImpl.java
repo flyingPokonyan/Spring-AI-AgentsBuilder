@@ -8,6 +8,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
 import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Problem;
@@ -167,6 +168,7 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
         embedDocument.setEmbedId(mappingId.toString());
         embedDocument.setOptType(BusinessType.DELETE);
         embedDocument.setDatasetId(datasetId);
+        embedDocument.setUserId(LoginHelper.getUserId());
 
         mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, List.of(embedDocument), UUID.randomUUID().toString(),true);
     }

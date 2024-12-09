@@ -1,4 +1,4 @@
-package com.agents.builder.main.domain;
+package com.agents.builder.main.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -14,4 +14,6 @@ public class EmbedDto {
 
     @NotBlank(message = "token 不能为空")
     private String token;
+
+    private String query;
 }

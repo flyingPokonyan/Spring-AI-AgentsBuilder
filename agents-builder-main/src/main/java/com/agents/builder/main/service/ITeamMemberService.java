@@ -56,8 +56,6 @@ public interface ITeamMemberService {
 
     Boolean batchSaveMembers(List<Long> userIdList, Long teamId);
 
-    Boolean removeByUserId(Long userId);
-
     Map<String, List<TeamMemberPermissionVo>> getRootInfos(Long userId);
 
     Boolean updatePersmissionByBo(TeamMemberBo bo);
@@ -65,4 +63,8 @@ public interface ITeamMemberService {
     Map<String, List<TeamMemberPermissionVo>> getUserInfos(Long userId);
 
     Boolean remove(Long id);
+
+    Boolean deleteByTeamIds(Collection<Long> teamIdList);
+
+    Boolean deleteByUser(Long userId);
 }

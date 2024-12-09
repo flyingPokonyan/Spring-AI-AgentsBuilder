@@ -39,4 +39,5 @@ public class ChatMessage {
 
     private Boolean isTempChat;
 
+    private String contact;
 }

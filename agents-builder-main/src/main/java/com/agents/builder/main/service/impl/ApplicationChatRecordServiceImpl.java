@@ -20,6 +20,9 @@ import com.agents.builder.main.mapper.ApplicationChatRecordMapper;
 import com.agents.builder.main.mapper.DatasetMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.service.IParagraphService;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -59,7 +62,8 @@ public class ApplicationChatRecordServiceImpl implements IApplicationChatRecordS
     public ApplicationChatRecordVo getDetail(Long id, Long chatId) {
         ApplicationChatRecordVo chatRecordVo = baseMapper.selectVoById(id);
         if (chatRecordVo==null){
-            List<ApplicationChatRecord> chatRecords = (List<ApplicationChatRecord>) RedisUtils.hGet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY, chatId.toString());
+            String info = (String) RedisUtils.hGet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY, chatId.toString());
+            List<ApplicationChatRecord> chatRecords = JSON.parseArray(info, ApplicationChatRecord.class);
             if (chatRecords!=null){
                 chatRecordVo = MapstructUtils.convert(chatRecords.stream().filter(item->item.getId().equals(id)).findFirst().orElse(new ApplicationChatRecord()),ApplicationChatRecordVo.class);
             }

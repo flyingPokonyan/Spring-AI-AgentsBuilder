@@ -14,6 +14,7 @@ import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,7 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
         ChatModel chatModel = buildChatModel(modelVo);
 
         this.chatClient = ChatClient.builder(chatModel)
+                .defaultFunctions("getDevice")
                 .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
 
 

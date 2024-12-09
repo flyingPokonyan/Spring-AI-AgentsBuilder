@@ -23,7 +23,7 @@ public class WorkflowExecutor {
 
         List<ChainNode> chainNodes = nodeConverter.lfToChainNodes(logicFlow.getNodes());
 
-        Chain chain = new Chain(chainNodes, logicFlow.getEdges(), new ArrayList<ChainNode>(), new HashMap<>(globalData)).execute();
+        Chain chain = new Chain(chainNodes, logicFlow.getEdges(), new ArrayList<ChainNode>(), new HashMap<>(globalData)).execute(null);
 
         return new ChainResult(chain.getNodeContext(), chain.getGlobalData(), chain.getStatus(), chain.getStreamResponse());
     }

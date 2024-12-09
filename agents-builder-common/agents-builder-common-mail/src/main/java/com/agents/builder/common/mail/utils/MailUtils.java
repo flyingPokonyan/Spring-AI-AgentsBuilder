@@ -25,13 +25,17 @@ import java.util.Map;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class MailUtils {
 
-    private static final MailAccount ACCOUNT = SpringUtils.getBean(MailAccount.class);
+    public static MailAccount ACCOUNT;
 
     /**
      * 获取邮件发送实例
      */
     public static MailAccount getMailAccount() {
         return ACCOUNT;
+    }
+
+    public static void setMailAccount(MailAccount account) {
+        ACCOUNT = account;
     }
 
     /**
@@ -183,6 +187,7 @@ public class MailUtils {
      * @since 3.2.0
      */
     public static String send(MailAccount mailAccount, String to, String subject, String content, boolean isHtml, File... files) {
+        setMailAccount(mailAccount);
         return send(mailAccount, splitAddress(to), subject, content, isHtml, files);
     }
 

@@ -121,19 +121,17 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
     }
 
     @Override
-    public FunctionDebugVo debug(FunctionDebugDto dto) {
+    public Object debug(FunctionDebugDto dto) {
         Map<String, Object> params = getParams(dto.getInputFieldList(),dto.getDebugFieldList());
 
         ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
 
-        Object resultObj = null;
         try {
-            resultObj = scriptExecutor.execute(dto.getCode(), params);
+            return scriptExecutor.execute(dto.getCode(), params);
         } catch (Exception e) {
             throw new ServiceException(e.getMessage());
         }
 
-        return FunctionDebugVo.builder().result(resultObj).build();
     }
 
     @Override
@@ -145,6 +143,17 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
             throw new ServiceException(e.getMessage());
         }
         return null;
+    }
+
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> functionIds = getByUser(userId).stream().map(FunctionLib::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(functionIds,true);
+    }
+
+    private List<FunctionLib> getByUser(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<FunctionLib>()
+                .eq(FunctionLib::getCreateBy,userId));
     }
 
     private Map<String, Object> getParams(List<Map<String, Object>> inputFieldList, List<Map<String, Object>> debugFieldList) {

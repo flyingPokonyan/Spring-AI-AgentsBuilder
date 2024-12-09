@@ -32,7 +32,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/workFlowVersion")
+@RequestMapping("/application/{appId}/work_flow_version")
 public class ApplicationWorkFlowVersionController extends BaseController {
 
     private final IApplicationWorkFlowVersionService applicationWorkFlowVersionService;
@@ -40,23 +40,14 @@ public class ApplicationWorkFlowVersionController extends BaseController {
     /**
      * 查询列表
      */
-
-    @GetMapping("/list")
+    @GetMapping
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public TableDataInfo<ApplicationWorkFlowVersionVo> list(ApplicationWorkFlowVersionBo bo, PageQuery pageQuery) {
-        return applicationWorkFlowVersionService.queryPageList(bo, pageQuery);
+    public R<List<ApplicationWorkFlowVersionVo>> list(@PathVariable Long appId, ApplicationWorkFlowVersionBo bo) {
+        bo.setApplicationId(appId);
+        return R.ok(applicationWorkFlowVersionService.queryList(bo));
     }
 
-    /**
-     * 导出列表
-     */
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(ApplicationWorkFlowVersionBo bo, HttpServletResponse response) {
-        List<ApplicationWorkFlowVersionVo> list = applicationWorkFlowVersionService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", ApplicationWorkFlowVersionVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -89,9 +80,10 @@ public class ApplicationWorkFlowVersionController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
+    @PutMapping("/{id}")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody ApplicationWorkFlowVersionBo bo) {
+    public R<Void> edit(@PathVariable Long id,@RequestBody ApplicationWorkFlowVersionBo bo) {
+        bo.setId(id);
         return toAjax(applicationWorkFlowVersionService.updateByBo(bo));
     }
 

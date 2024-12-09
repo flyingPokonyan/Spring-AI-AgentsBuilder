@@ -1,8 +1,11 @@
 package com.agents.builder.main.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import com.agents.builder.common.core.constant.PermissionConstants;
+import com.agents.builder.common.core.enums.SettingType;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
@@ -32,31 +35,25 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 @Validated
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/setting")
+@RequestMapping()
 public class SystemSettingController extends BaseController {
 
     private final ISystemSettingService systemSettingService;
+
+
+
 
     /**
      * 查询列表
      */
 
-    @GetMapping("/list")
+    @GetMapping("/setting/list")
     @SaCheckPermission(PermissionConstants.SETTING_READ)
     public TableDataInfo<SystemSettingVo> list(SystemSettingBo bo, PageQuery pageQuery) {
         return systemSettingService.queryPageList(bo, pageQuery);
     }
 
-    /**
-     * 导出列表
-     */
 
-    @Log(title = "", businessType = BusinessType.EXPORT)
-    @PostMapping("/export")
-    public void export(SystemSettingBo bo, HttpServletResponse response) {
-        List<SystemSettingVo> list = systemSettingService.queryList(bo);
-        ExcelUtil.exportExcel(list, "", SystemSettingVo.class, response);
-    }
 
     /**
      * 获取详细信息
@@ -64,11 +61,19 @@ public class SystemSettingController extends BaseController {
      * @param 主键
      */
 
-    @GetMapping("/{id}")
+    @GetMapping("/setting/{id}")
     @SaCheckPermission(PermissionConstants.SETTING_READ)
     public R<SystemSettingVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(systemSettingService.queryById(id));
+    }
+
+
+    @GetMapping("/email_setting")
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
+    public R<?> getEmailSetting() {
+        SystemSettingVo settingVo = systemSettingService.getByType(SettingType.EMAIL);
+        return R.ok(settingVo==null?null:settingVo.getMeta());
     }
 
     /**
@@ -77,10 +82,11 @@ public class SystemSettingController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.INSERT)
     @RepeatSubmit()
-    @PostMapping()
+    @PutMapping("/email_setting")
     @SaCheckPermission(PermissionConstants.SETTING_CREATE)
-    public R<Void> add(@Validated(AddGroup.class) @RequestBody SystemSettingBo bo) {
-        return toAjax(systemSettingService.insertByBo(bo));
+    public R<Void> saveOrUpdateEmailSetting(@RequestBody Map<String, Object> emailSetting) {
+
+        return toAjax(systemSettingService.saveOrUpdateEmailSetting(emailSetting));
     }
 
     /**
@@ -89,10 +95,10 @@ public class SystemSettingController extends BaseController {
 
     @Log(title = "", businessType = BusinessType.UPDATE)
     @RepeatSubmit()
-    @PutMapping()
+    @PostMapping("/email_setting")
     @SaCheckPermission(PermissionConstants.SETTING_UPDATE)
-    public R<Void> edit(@Validated(EditGroup.class) @RequestBody SystemSettingBo bo) {
-        return toAjax(systemSettingService.updateByBo(bo));
+    public R<Void> testEmailSetting(@RequestBody Map<String, Object> emailSetting) {
+        return toAjax(systemSettingService.emailTest(emailSetting));
     }
 
     /**
@@ -102,7 +108,7 @@ public class SystemSettingController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/{ids}")
+    @DeleteMapping("/setting/{ids}")
     @SaCheckPermission(PermissionConstants.SETTING_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
                           @PathVariable Long ids) {

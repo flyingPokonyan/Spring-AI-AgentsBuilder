@@ -1,5 +1,6 @@
 package com.agents.builder.main.controller;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.agents.builder.common.core.constant.PermissionConstants;
@@ -80,14 +81,14 @@ public class FunctionLibController extends BaseController {
 
     @PostMapping("/debug")
     @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
-    public R<FunctionDebugVo> debug(@Validated @RequestBody FunctionDebugDto dto) {
+    public R<?> debug(@Validated @RequestBody FunctionDebugDto dto) {
         return R.ok(functionLibService.debug(dto));
     }
 
     @PostMapping("/pylint")
     @SaCheckPermission(PermissionConstants.FUNCTION_LIB_READ)
-    public R<FunctionDebugVo> pylint(@RequestBody FunctionDebugDto dto) {
-        return R.ok(functionLibService.pylint(dto));
+    public R<?> pylint(@RequestBody FunctionDebugDto dto) {
+        return R.ok(Collections.emptyList());
     }
 
     /**

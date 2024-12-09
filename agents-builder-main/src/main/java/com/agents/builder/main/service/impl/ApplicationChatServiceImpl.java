@@ -1,6 +1,7 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.date.DateUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.core.workflow.LogicFlow;
@@ -8,6 +9,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.redis.utils.RedissonUtils;
+import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ApplicationChat;
 import com.agents.builder.main.domain.bo.ApplicationBo;
@@ -16,6 +18,7 @@ import com.agents.builder.main.domain.vo.ApplicationChatVo;
 import com.agents.builder.main.mapper.ApplicationChatMapper;
 import com.agents.builder.main.service.IApplicationChatRecordService;
 import com.agents.builder.main.service.IApplicationChatService;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -24,10 +27,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -121,6 +121,7 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollUtil.isEmpty(ids))return true;
         // 删除对话日志
         chatRecordService.deleteByChatId(ids);
         return baseMapper.deleteBatchIds(ids) > 0;
@@ -129,8 +130,8 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public String tempOpen(ApplicationBo bo) {
         String chatId = String.valueOf(IdWorker.getId());
-        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
-        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId, JSON.toJSONString(new ArrayList<>()), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId().toString(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
     }
 
@@ -138,16 +139,24 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     @Override
     public String tempWorkflowOpen(LogicFlow workFlow) {
         String chatId = String.valueOf(IdWorker.getId());
-        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,new ArrayList<>(), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId,JSON.toJSONString(new ArrayList<>()), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,workFlow,ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
+    }
+
+    @Override
+    public void cleanExpiredChat() {
+        List<Long> chatIds = baseMapper.selectList(new LambdaQueryWrapper<ApplicationChat>()
+                        .lt(ApplicationChat::getCreateTime, DateUtil.offsetDay(new Date(), -60)))
+                .stream().map(ApplicationChat::getId).collect(Collectors.toList());
+        deleteWithValidByIds(chatIds, true);
     }
 
     @Override
     public String clientOpen(Long appId) {
         ApplicationChat applicationChat = new ApplicationChat();
         applicationChat.setApplicationId(appId);
-        applicationChat.setClientId(IdWorker.getId());
+        applicationChat.setClientId(LoginHelper.getLoginUser().getClientId());
         baseMapper.insert(applicationChat);
         return applicationChat.getId().toString();
     }

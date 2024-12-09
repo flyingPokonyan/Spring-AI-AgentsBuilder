@@ -1,5 +1,7 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.enums.SettingType;
+import com.agents.builder.common.mail.utils.MailAccount;
 import com.agents.builder.main.domain.SystemSetting;
 import com.agents.builder.main.domain.vo.SystemSettingVo;
 import com.agents.builder.main.domain.bo.SystemSettingBo;
@@ -8,6 +10,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Service接口
@@ -46,4 +49,12 @@ public interface ISystemSettingService {
      * 校验并批量删除信息
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    SystemSettingVo getByType(SettingType settingType);
+
+    Boolean saveOrUpdateEmailSetting(Map<String, Object> emailSetting);
+
+    Boolean emailTest(Map<String, Object> emailSetting);
+
+    MailAccount buildEmailAccount(Map<String, Object> emailSetting);
 }

@@ -28,17 +28,19 @@ public class ApplicationWorkFlowVersionBo extends BaseEntity {
     @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
     private Long id;
 
+    private String name;
+
     /**
      *
      */
-    @NotBlank(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotBlank(message = "不能为空", groups = { AddGroup.class })
     @JsonProperty("work_flow")
     private LogicFlow workFlow;
 
     /**
      *
      */
-    @NotNull(message = "不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "不能为空", groups = { AddGroup.class })
     @JsonProperty("application")
     private Long applicationId;
 

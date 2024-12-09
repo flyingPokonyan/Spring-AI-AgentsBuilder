@@ -36,7 +36,12 @@ public class DataPermissionHelper {
     }
 
     public static Map<String, Object> getContext() {
-        SaStorage saStorage = SaHolder.getStorage();
+        SaStorage saStorage = null;
+        try {
+            saStorage = SaHolder.getStorage();
+        } catch (Exception e) {
+            return new HashMap<>(1);
+        }
         Object attribute = saStorage.get(DATA_PERMISSION_KEY);
         if (ObjectUtil.isNull(attribute)) {
             saStorage.set(DATA_PERMISSION_KEY, new HashMap<>());

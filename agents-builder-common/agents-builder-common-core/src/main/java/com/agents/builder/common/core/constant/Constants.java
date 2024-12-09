@@ -72,6 +72,8 @@ public interface Constants {
      */
     String TOKEN = "token";
 
+    String TEMP_TOKEN = "temp_token";
+
     String INIT = "init";
 
     /**

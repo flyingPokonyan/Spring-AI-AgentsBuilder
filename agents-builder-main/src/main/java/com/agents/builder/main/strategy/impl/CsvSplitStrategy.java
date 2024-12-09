@@ -4,13 +4,11 @@ import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.enums.DocType;
 import com.agents.builder.main.strategy.common.DocSplitCommon;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
-@Service
-public class PdfSplitStrategy extends DocSplitCommon {
+public class CsvSplitStrategy extends DocSplitCommon {
     @Override
     public DocumentVo smartSplit(MultipartFile file) {
         return null;
@@ -23,6 +21,6 @@ public class PdfSplitStrategy extends DocSplitCommon {
 
     @Override
     public Set<DocType> docTypes() {
-        return Set.of(DocType.PDF);
+        return Set.of(DocType.CSV);
     }
 }

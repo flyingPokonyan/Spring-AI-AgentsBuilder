@@ -7,6 +7,7 @@ import com.agents.builder.common.script.enums.ScriptLanguage;
 import lombok.RequiredArgsConstructor;
 import org.python.core.PyCode;
 import org.python.core.PyObject;
+import org.python.core.PySystemState;
 import org.python.util.PythonInterpreter;
 import org.springframework.stereotype.Service;
 
@@ -21,8 +22,6 @@ public class PyScriptExecutorImpl extends CommonScriptExecutor {
 
     private final String RESULT_KEY = "result";
 
-    private final PythonInterpreter pythonInterpreter;
-
     @Override
     public ScriptLanguage type() {
         return ScriptLanguage.PYTHON;
@@ -30,24 +29,26 @@ public class PyScriptExecutorImpl extends CommonScriptExecutor {
 
     @Override
     public Object execute(String script, Map<String, Object> params) {
-        compile(script);
+        PythonInterpreter pythonInterpreter = getPythonInterpreter();
+        pythonInterpreter.compile(convertScript(script));
+
         params.forEach(pythonInterpreter::set);
         pythonInterpreter.exec(script);
 
         PyObject result = pythonInterpreter.get(RESULT_KEY);
 
-        if (result == null){
+        if (result == null) {
             return null;
         }
 
-        pythonInterpreter.cleanup();
+        pythonInterpreter.close();
 
         return result.__tojava__(Object.class);
     }
 
     @Override
     public PyCode compile(String script) {
-        return pythonInterpreter.compile(convertScript(script));
+        return null;
     }
 
     private String convertScript(String script) {
@@ -64,5 +65,11 @@ public class PyScriptExecutorImpl extends CommonScriptExecutor {
         noBlankLineList.forEach(s -> scriptSB.append(StrUtil.format("{}\n", s.replaceFirst(blankStr, StrUtil.EMPTY))));
 
         return scriptSB.toString().replace("return", RESULT_KEY + "=");
+    }
+
+    public PythonInterpreter getPythonInterpreter() {
+        PySystemState systemState = new PySystemState();
+        systemState.setdefaultencoding("UTF-8");
+        return new PythonInterpreter(null, systemState);
     }
 }

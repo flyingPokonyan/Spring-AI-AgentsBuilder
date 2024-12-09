@@ -120,6 +120,16 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
         if(isValid){
             //TODO 做一些业务上的校验,判断是否需要校验
         }
+        if (CollUtil.isEmpty(ids))return true;
+
+        teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
+                .in(TeamMemberPermission::getMemberId, ids));
+
+        List<TeamMember> teamMembers = baseMapper.selectBatchIds(ids);
+        teamMembers.forEach(teamMember->{
+            StpUtil.logout(teamMember.getUserId().toString());
+        });
+
         return baseMapper.deleteBatchIds(ids) > 0;
     }
 
@@ -167,33 +177,45 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
         return baseMapper.insertBatch(teamMemberList);
     }
 
-    @Override
-    @Transactional
-    public Boolean removeByUserId(Long userId) {
-        // 删除权限
-        List<Long> targetIdList = teamMemberPermissionMapper.getRootInfos(LoginHelper.getUserId())
-                .stream().map(TeamMemberPermissionVo::getId).collect(Collectors.toList());
-        if (CollUtil.isNotEmpty(targetIdList)) {
-            teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
-                    .eq(TeamMemberPermission::getMemberId, userId)
-                    .in(TeamMemberPermission::getTarget, targetIdList));
-        }
-        // 删除成员
-        return baseMapper.delete(new LambdaQueryWrapper<TeamMember>()
-                .eq(TeamMember::getUserId, userId)
-                .eq(TeamMember::getTeamId, LoginHelper.getUserId()))>0;
-    }
+
 
     @Override
     @Transactional
     public Boolean remove(Long id) {
-        // 删除权限
-        teamMemberPermissionMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
-                .eq(TeamMemberPermission::getMemberId, id));
-        TeamMember teamMember = baseMapper.selectById(id);
-        StpUtil.logout(teamMember.getUserId().toString());
-        return baseMapper.deleteById(id) > 0;
+
+        return deleteWithValidByIds(List.of(id),true);
     }
+
+
+    @Override
+    public Boolean deleteByTeamIds(Collection<Long> teamIdList) {
+        if (CollUtil.isEmpty(teamIdList)){
+            return true;
+        }
+        List<Long> memberIds = getByTeamIds(teamIdList).stream().map(TeamMember::getId).collect(Collectors.toList());
+
+        return deleteWithValidByIds(memberIds,true);
+    }
+
+    private List<TeamMember> getByTeamIds(Collection<Long> teamIdList) {
+        if (CollUtil.isEmpty(teamIdList)){
+            return Collections.emptyList();
+        }
+        return baseMapper.selectList(new LambdaQueryWrapper<TeamMember>()
+                .in(TeamMember::getTeamId, teamIdList));
+    }
+
+    @Override
+    public Boolean deleteByUser(Long userId) {
+        List<Long> memberIds = getByUserId(userId).stream().map(TeamMember::getId).collect(Collectors.toList());
+        return deleteWithValidByIds(memberIds, true);
+    }
+
+    private List<TeamMember> getByUserId(Long userId) {
+        return baseMapper.selectList(new LambdaQueryWrapper<TeamMember>()
+                .eq(TeamMember::getUserId, userId));
+    }
+
 
     @Override
     public Map<String, List<TeamMemberPermissionVo>> getRootInfos(Long userId) {

@@ -52,4 +52,6 @@ public interface IModelService {
     List<ModelVo> getActivedByIdAndType(List<Long> modelIdList, String type);
 
     List<ModelFormVo> getModelParamsForm(Long modelId);
+
+    Boolean deleteByUser(Long userId);
 }

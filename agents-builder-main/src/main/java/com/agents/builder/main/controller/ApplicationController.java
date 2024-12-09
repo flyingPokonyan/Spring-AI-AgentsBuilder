@@ -15,7 +15,7 @@ import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.annotation.RepeatSubmit;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.main.domain.EmbedDto;
+import com.agents.builder.main.domain.dto.EmbedDto;
 import com.agents.builder.main.domain.bo.*;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
@@ -67,6 +67,8 @@ public class ApplicationController extends BaseController {
                 //发生异常时发送空对象
                 .onErrorResume(e -> Flux.empty());
     }
+
+
 
     /**
      * 查询列表
@@ -164,6 +166,13 @@ public class ApplicationController extends BaseController {
     @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
     public R<List<FunctionLibVo>> getFunctionLib(@PathVariable Long appId) {
         return R.ok(functionLibService.queryList(new FunctionLibBo()));
+    }
+
+    @GetMapping("/{appId}/function_lib/{functionLibId}")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<FunctionLibVo> getFunctionLibById(@PathVariable Long appId,@PathVariable Long functionLibId) {
+        return R.ok(functionLibService.queryById(functionLibId));
     }
 
 

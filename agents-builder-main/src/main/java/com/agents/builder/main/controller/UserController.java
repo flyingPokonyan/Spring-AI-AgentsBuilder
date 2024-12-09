@@ -7,14 +7,12 @@ import cn.dev33.satoken.secure.BCrypt;
 import cn.hutool.core.lang.Assert;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.constant.UserConstants;
-import com.agents.builder.common.core.domain.model.LoginBody;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
 import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.service.impl.LoginService;
 import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
@@ -25,9 +23,7 @@ import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.domain.bo.UserBo;
 import com.agents.builder.main.service.IUserService;
@@ -138,11 +134,11 @@ public class UserController extends BaseController {
      */
 
     @Log(title = "", businessType = BusinessType.DELETE)
-    @DeleteMapping("/user_manage/{ids}")
+    @DeleteMapping("/user_manage/{id}")
     @SaCheckPermission(PermissionConstants.USER_DELETE)
     public R<Void> remove(@NotNull(message = "主键不能为空")
-                          @PathVariable Long[] ids) {
-        return toAjax(userService.deleteWithValidByIds(List.of(ids), true));
+                          @PathVariable Long id) {
+        return toAjax(userService.deleteWithValidById(id, true));
     }
 
 

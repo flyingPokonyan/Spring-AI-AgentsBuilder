@@ -19,15 +19,15 @@ const guideHtml=`
 </div>
 `
 const chatButtonHtml=
-`<div class="maxkb-chat-button" >
+    `<div class="maxkb-chat-button" >
 <img style="height:100%;width:100%;" src="{{float_icon}}">
 </div>`
 
- 
 
-const getChatContainerHtml=(protocol,host,token)=>{
- return `<div id="maxkb-chat-container">
-<iframe id="maxkb-chat" src=${protocol}://${host}/ui/chat/${token}?mode=embed></iframe>
+
+const getChatContainerHtml=(protocol,host,token,query)=>{
+    return `<div id="maxkb-chat-container">
+<iframe id="maxkb-chat" allow="microphone" src=${protocol}://${host}/ui/chat/${token}?mode=embed${query}></iframe>
 <div class="maxkb-operate"><div class="maxkb-closeviewport maxkb-viewportnone"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
 <path d="M7.507 11.6645C7.73712 11.6645 7.94545 11.7578 8.09625 11.9086C8.24706 12.0594 8.34033 12.2677 8.34033 12.4978V16.7976C8.34033 17.0277 8.15378 17.2143 7.92366 17.2143H7.09033C6.86021 17.2143 6.67366 17.0277 6.67366 16.7976V14.5812L3.41075 17.843C3.24803 18.0057 2.98421 18.0057 2.82149 17.843L2.23224 17.2537C2.06952 17.091 2.06952 16.8272 2.23224 16.6645L5.56668 13.3311H3.19634C2.96622 13.3311 2.77967 13.1446 2.77967 12.9145V12.0811C2.77967 11.851 2.96622 11.6645 3.19634 11.6645H7.507ZM16.5991 2.1572C16.7619 1.99448 17.0257 1.99448 17.1884 2.1572L17.7777 2.74645C17.9404 2.90917 17.9404 3.17299 17.7777 3.33571L14.4432 6.66904H16.8136C17.0437 6.66904 17.2302 6.85559 17.2302 7.08571V7.91904C17.2302 8.14916 17.0437 8.33571 16.8136 8.33571H12.5029C12.2728 8.33571 12.0644 8.24243 11.9136 8.09163C11.7628 7.94082 11.6696 7.73249 11.6696 7.50237V3.20257C11.6696 2.97245 11.8561 2.7859 12.0862 2.7859H12.9196C13.1497 2.7859 13.3362 2.97245 13.3362 3.20257V5.419L16.5991 2.1572Z" fill="#646A73"/>
 </svg></div>
@@ -43,94 +43,98 @@ const getChatContainerHtml=(protocol,host,token)=>{
 }
 /**
  * 初始化引导
- * @param {*} root  
+ * @param {*} root
  */
 const initGuide=(root)=>{
-   root.insertAdjacentHTML("beforeend",guideHtml)
-   const button=root.querySelector(".maxkb-button")
-   const close_icon=root.querySelector('.maxkb-close')
-   const close_func=()=>{
-     root.removeChild(root.querySelector('.maxkb-tips'))
-     root.removeChild(root.querySelector('.maxkb-mask'))
-     localStorage.setItem('maxkbMaskTip',true)
-   }
-   button.onclick=close_func
-   close_icon.onclick=close_func
+    root.insertAdjacentHTML("beforeend",guideHtml)
+    const button=root.querySelector(".maxkb-button")
+    const close_icon=root.querySelector('.maxkb-close')
+    const close_func=()=>{
+        root.removeChild(root.querySelector('.maxkb-tips'))
+        root.removeChild(root.querySelector('.maxkb-mask'))
+        localStorage.setItem('maxkbMaskTip',true)
+    }
+    button.onclick=close_func
+    close_icon.onclick=close_func
 }
 const initChat=(root)=>{
-  // 添加对话icon
-  root.insertAdjacentHTML("beforeend",chatButtonHtml)
-  // 添加对话框
-  root.insertAdjacentHTML('beforeend',getChatContainerHtml('{{protocol}}','{{host}}','{{token}}'))
-  // 按钮元素
-  const chat_button=root.querySelector('.maxkb-chat-button')
-  //  对话框元素
-  const chat_container=root.querySelector('#maxkb-chat-container')
+    // 添加对话icon
+    root.insertAdjacentHTML("beforeend",chatButtonHtml)
+    // 添加对话框
+    root.insertAdjacentHTML('beforeend',getChatContainerHtml('{{protocol}}','{{host}}','{{token}}','{{query}}'))
+    // 按钮元素
+    const chat_button=root.querySelector('.maxkb-chat-button')
+    const chat_button_img=root.querySelector('.maxkb-chat-button > img')
+    //  对话框元素
+    const chat_container=root.querySelector('#maxkb-chat-container')
 
-  const viewport=root.querySelector('.maxkb-openviewport')
-  const closeviewport=root.querySelector('.maxkb-closeviewport')
-  const close_func=()=>{
-    chat_container.style['display']=chat_container.style['display']=='block'?'none':'block'
-    chat_button.style['display']=chat_container.style['display']=='block'?'none':'block'
-  }
-  close_icon=chat_container.querySelector('.maxkb-chat-close')
-  chat_button.onclick = close_func
-  close_icon.onclick=close_func
-  const viewport_func=()=>{
-    if(chat_container.classList.contains('maxkb-enlarge')){
-      chat_container.classList.remove("maxkb-enlarge");
-      viewport.classList.remove('maxkb-viewportnone')
-      closeviewport.classList.add('maxkb-viewportnone')
-    }else{
-      chat_container.classList.add("maxkb-enlarge");
-      viewport.classList.add('maxkb-viewportnone')
-      closeviewport.classList.remove('maxkb-viewportnone')
+    const viewport=root.querySelector('.maxkb-openviewport')
+    const closeviewport=root.querySelector('.maxkb-closeviewport')
+    const close_func=()=>{
+        chat_container.style['display']=chat_container.style['display']=='block'?'none':'block'
+        chat_button.style['display']=chat_container.style['display']=='block'?'none':'block'
     }
-  }
-     const drag=(e)=>{
-            if (['touchmove','touchstart'].includes(e.type)) {
-             chat_button.style.top=(e.touches[0].clientY-25)+'px'
-             chat_button.style.left=(e.touches[0].clientX-25)+'px'
-          } else {
-             chat_button.style.top=(e.y-25)+'px'
-             chat_button.style.left=(e.x-25)+'px'
-          }
+    close_icon=chat_container.querySelector('.maxkb-chat-close')
+    chat_button.onclick = close_func
+    close_icon.onclick=close_func
+    const viewport_func=()=>{
+        if(chat_container.classList.contains('maxkb-enlarge')){
+            chat_container.classList.remove("maxkb-enlarge");
+            viewport.classList.remove('maxkb-viewportnone')
+            closeviewport.classList.add('maxkb-viewportnone')
+        }else{
+            chat_container.classList.add("maxkb-enlarge");
+            viewport.classList.add('maxkb-viewportnone')
+            closeviewport.classList.remove('maxkb-viewportnone')
         }
-  if({{is_draggable}}){
-  chat_button.addEventListener("drag",drag)
-  chat_button.addEventListener("dragover",(e)=>{
-             e.preventDefault()
-   })
-  chat_button.addEventListener("dragend",drag)
-  chat_button.addEventListener("touchstart",drag)
-  chat_button.addEventListener("touchmove",drag)
-  }
-  viewport.onclick=viewport_func
-  closeviewport.onclick=viewport_func
+    }
+    const drag=(e)=>{
+        if (['touchmove','touchstart'].includes(e.type)) {
+            chat_button.style.top=(e.touches[0].clientY-25)+'px'
+            chat_button.style.left=(e.touches[0].clientX-25)+'px'
+        } else {
+            chat_button.style.top=(e.y-25)+'px'
+            chat_button.style.left=(e.x-25)+'px'
+        }
+        chat_button.style.width =chat_button_img.naturalWidth+'px'
+        chat_button.style.height =chat_button_img.naturalHeight+'px'
+    }
+    if({{is_draggable}}){
+        console.dir(chat_button_img)
+        chat_button.addEventListener("drag",drag)
+        chat_button.addEventListener("dragover",(e)=>{
+            e.preventDefault()
+        })
+        chat_button.addEventListener("dragend",drag)
+        chat_button.addEventListener("touchstart",drag)
+        chat_button.addEventListener("touchmove",drag)
+    }
+    viewport.onclick=viewport_func
+    closeviewport.onclick=viewport_func
 }
 /**
  * 第一次进来的引导提示
  */
 function initMaxkb(){
-  const maxkb=document.createElement('div')
-  const root=document.createElement('div')
-  root.id="maxkb"
-  initMaxkbStyle(maxkb)
-  maxkb.appendChild(root)
-  document.body.appendChild(maxkb)
-  const maxkbMaskTip=localStorage.getItem('maxkbMaskTip')
-  if(maxkbMaskTip==null && {{show_guide}}){
-    initGuide(root)
-  }
-  initChat(root)
+    const maxkb=document.createElement('div')
+    const root=document.createElement('div')
+    root.id="maxkb"
+    initMaxkbStyle(maxkb)
+    maxkb.appendChild(root)
+    document.body.appendChild(maxkb)
+    const maxkbMaskTip=localStorage.getItem('maxkbMaskTip')
+    if(maxkbMaskTip==null && {{show_guide}}){
+        initGuide(root)
+    }
+    initChat(root)
 }
 
- 
+
 // 初始化全局样式
 function initMaxkbStyle(root){
-  style=document.createElement('style')
-  style.type='text/css'
-  style.innerText=  `
+    style=document.createElement('style')
+    style.type='text/css'
+    style.innerText=  `
   /* 放大 */
   #maxkb .maxkb-enlarge {
       width: 50%!important;
@@ -159,18 +163,18 @@ function initMaxkbStyle(root){
       left: 0;
   }
   #maxkb .maxkb-mask .maxkb-content {
-      width: 50px;
-      height: 50px;
+      width: 64px;
+      height: 64px;
       box-shadow: 1px 1px 1px 2000px rgba(0,0,0,.6);
       position: absolute;
-      right: 0;
-      bottom: 30px;
+      {{x_type}}: {{x_value}}px;
+      {{y_type}}: {{y_value}}px;
       z-index: 1000;
   }
   #maxkb .maxkb-tips {
       position: fixed;
-      bottom: 30px;
-      right: 66px;
+      {{x_type}}:calc({{x_value}}px + 75px);
+      {{y_type}}: calc({{y_value}}px + 0px);
       padding: 22px 24px 24px;
       border-radius: 6px;
       color: #ffffff;
@@ -187,8 +191,8 @@ function initMaxkbStyle(root){
       transform: rotate(45deg);
       box-sizing: border-box;
       /* left  */
-      right: -5px;
-      bottom: 33px;
+      {{x_type}}: -5px;
+      {{y_type}}: 33px;
       border-left-color: transparent;
       border-bottom-color: transparent
   }
@@ -221,7 +225,7 @@ function initMaxkbStyle(root){
   
   }
   #maxkb-chat-container {
-        width: 420px;
+        width: 450px;
         height: 600px;
         display:none;
       }
@@ -235,11 +239,11 @@ function initMaxkbStyle(root){
       
       #maxkb .maxkb-chat-button{
         position: fixed;
-        bottom: 30px;
-        right: 0;
+        {{x_type}}: {{x_value}}px;
+        {{y_type}}: {{y_value}}px;
         cursor: pointer;
-        height:50px;
-        width:50px;
+        max-height:500px;
+        max-width:500px;
     }
     #maxkb #maxkb-chat-container{
         z-index:10000;position: relative;
@@ -289,16 +293,16 @@ function initMaxkbStyle(root){
                   height: 600px;
                 }
               }`
-  root.appendChild(style)
+    root.appendChild(style)
 }
 
 function embedChatbot() {
-  white_list_str='{{white_list_str}}'
-  white_list=white_list_str.split(',')
+    white_list_str='{{white_list_str}}'
+    white_list=white_list_str.split(',')
 
-  if ({{is_auth}}&&({{white_active}}?white_list.includes(window.location.origin):true)) {
-    // 初始化maxkb智能小助手
-    initMaxkb()
-  } else console.error('invalid parameter')
+    if ({{is_auth}}&&({{white_active}}?white_list.includes(window.location.origin):true)) {
+        // 初始化maxkb智能小助手
+        initMaxkb()
+    } else console.error('invalid parameter')
 }
 window.onload = embedChatbot

@@ -3,7 +3,7 @@
 <h3 align="center">基于大语言模型的智能应用构建中台</h3>
 
 <hr/>
-本项目为作者开发的MaxKB的Java版本
+本项目为作者开发的MaxKB的Java版本，基础功能已经开发完成仅供学习交流使用，细节部分仍在完善开发中尽请期待...
 
 ## 郑重声明
 
@@ -34,12 +34,18 @@
 
 ## 赞助本项目
 如果觉得此项目对你有帮助，可以请作者喝杯咖啡，
-<img src= "./images/wx_pay.jpg" />
+<div>
+<img style="width: 300px;" src= "./images/wx_pay.jpg" />
+</div>
 
 ## 交流群
-加群备注：AI
-QQ:
-<img src= "./images/qq_chat.jpg" />
+<br/>
+加群备注：AI <br/>
+QQ群:
+<div>
+<img style="width: 300px;" src= "./images/qq_chat.jpg" />
+
+</div>
 ## License
 
 Copyright (c) 2024-2025 Angus, All rights reserved.

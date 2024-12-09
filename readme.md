@@ -32,6 +32,14 @@
 - 大模型：各种本地私有或者公共大模型
 
 
+## 赞助本项目
+如果觉得此项目对你有帮助，可以请作者喝杯咖啡，
+<img src= "./images/wx_pay.jpg" />
+
+## 交流群
+加群备注：AI
+QQ:
+<img src= "./images/qq_chat.jpg" />
 ## License
 
 Copyright (c) 2024-2025 Angus, All rights reserved.

@@ -11,6 +11,7 @@ import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
 import com.agents.builder.common.core.enums.UserType;
 import com.agents.builder.common.satoken.utils.LoginHelper;
+import com.agents.builder.main.domain.vo.UserTargetVo;
 import com.agents.builder.main.service.impl.LoginService;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.constraints.*;
@@ -83,6 +84,12 @@ public class UserController extends BaseController {
     @SaCheckPermission(PermissionConstants.USER_READ)
     public R<List<UserVo>> getAllList(UserBo bo) {
         return R.ok(userService.queryList(bo));
+    }
+
+    @GetMapping("/user/list/{targetType}")
+    @SaCheckPermission(PermissionConstants.USER_READ)
+    public R<List<UserTargetVo>> getUserTargetList(@PathVariable String targetType) {
+        return R.ok(userService.getUserTargetList(targetType));
     }
 
 

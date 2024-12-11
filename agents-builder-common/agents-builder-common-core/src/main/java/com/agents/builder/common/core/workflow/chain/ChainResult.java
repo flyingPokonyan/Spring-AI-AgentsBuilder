@@ -25,6 +25,8 @@ public class ChainResult {
 
     protected Flux<ChatResponse> streamResponse;
 
+    protected ChatResponse response;
+
     public List<Map<String,Object>> getNodeDetails() {
         if (CollectionUtils.isEmpty(nodeContext)){
             return Collections.emptyList();

@@ -4,6 +4,7 @@ import cn.dev33.satoken.secure.BCrypt;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.lang.Assert;
+import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.core.constant.Constants;
 import com.agents.builder.common.core.domain.model.LoginUser;
@@ -19,6 +20,7 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.bo.UserBo;
+import com.agents.builder.main.domain.vo.UserTargetVo;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.service.*;
@@ -205,6 +207,13 @@ public class UserServiceImpl implements IUserService, UserService {
         if (ObjectUtil.isNull(baseMapper.selectById(userId))) {
             throw new ServiceException("没有权限访问用户数据！");
         }
+    }
+
+    @Override
+    public List<UserTargetVo> getUserTargetList(String targetType) {
+        return List.of(UserTargetVo.builder().id("all").username("全部").build(),
+                UserTargetVo.builder().id(LoginHelper.getUserId().toString()).username("我的").build()
+                );
     }
 
     private UserVo loadUserByUsername(String username) {

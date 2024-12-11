@@ -38,15 +38,21 @@ public class Chain {
 
     protected final Map<String,Object> globalData;
 
+    protected final Boolean stream = true;
+
     protected ChainStatus status = ChainStatus.READY;
 
     protected Flux<ChatResponse> streamResponse = Flux.just();
+
+    protected String output;
 
     protected ChainNode currentNode;
 
     protected NodeResult currentResult;
 
     protected NodeResult lastResult;
+
+
 
     public Chain execute(ChainNode currentNode){
         if (currentNode == null){
@@ -76,8 +82,9 @@ public class Chain {
             currentNode.setErrorMessage(ExceptionUtil.getMessage(e));
             nodeContext.add(currentNode);
             status = ChainStatus.ERROR;
-            streamResponse = Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常: "+ ExceptionUtil.stacktraceToOneLineString(e) + System.lineSeparator()))));
-            return new NodeResultFuture(new NodeResult(Map.of(), Map.of(), Flux.just(new ChatResponse(List.of(new Generation("节点："+ currentNode.getName()+" 执行发生异常"))))), e, 200);
+            String msg = "节点："+ currentNode.getName()+" 执行发生异常";
+            streamResponse = Flux.just(new ChatResponse(List.of(new Generation(msg+ ExceptionUtil.stacktraceToOneLineString(e) + System.lineSeparator()))));
+            return new NodeResultFuture(new NodeResult(Map.of(), Map.of(), Flux.just(new ChatResponse(List.of(new Generation(msg)))), isSimpleResult(currentNode)?msg:null), e, 200);
         }
     }
 
@@ -232,5 +239,26 @@ public class Chain {
 
     public void setStreamResponse(Flux<ChatResponse> streamResponse) {
         this.streamResponse = streamResponse;
+    }
+
+
+    public String getOutput() {
+        return output;
+    }
+
+    public void setOutput(String output) {
+        this.output = output;
+    }
+
+    public Boolean getStream() {
+        return stream;
+    }
+
+    public boolean isStreamResult(ChainNode node) {
+        return (isEnd(node) || node.getIsResult()) && stream;
+    }
+
+    public boolean isSimpleResult(ChainNode node) {
+        return (isEnd(node) || node.getIsResult()) && !stream;
     }
 }

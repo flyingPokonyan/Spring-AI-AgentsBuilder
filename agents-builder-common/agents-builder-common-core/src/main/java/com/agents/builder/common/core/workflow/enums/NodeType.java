@@ -26,6 +26,8 @@ public enum NodeType {
     START("start-node", "开始节点"),
 
     AI_CHAT("ai-chat-node", "智能聊天节点"),
+
+    APPLICATION("application-node", "应用节点"),
     ;
 
     private String key;

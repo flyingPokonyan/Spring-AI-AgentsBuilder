@@ -81,5 +81,8 @@ public interface Constants {
      */
     Long TOP_PARENT_ID = 0L;
 
+    String TOKEN_KEY = "Authorization";
+
+    String APPLICATION = "application";
 }
 

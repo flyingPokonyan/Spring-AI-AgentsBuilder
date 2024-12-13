@@ -59,9 +59,9 @@ public class SecurityConfig implements WebMvcConfigurer {
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes());
 
-        registry.addInterceptor(new TempAuthCheckInterceptor()).addPathPatterns("/**")
-                .excludePathPatterns(securityProperties.getTempAuthApis())
-                .excludePathPatterns(securityProperties.getExcludes());
+//        registry.addInterceptor(new TempAuthCheckInterceptor()).addPathPatterns("/**")
+//                .excludePathPatterns(securityProperties.getTempAuthApis())
+//                .excludePathPatterns(securityProperties.getExcludes());
     }
 
 

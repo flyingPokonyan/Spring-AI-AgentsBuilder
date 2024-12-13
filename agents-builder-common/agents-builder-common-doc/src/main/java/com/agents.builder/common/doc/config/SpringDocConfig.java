@@ -1,13 +1,13 @@
 package com.agents.builder.common.doc.config;
 
+import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.doc.config.properties.SpringDocProperties;
+import com.agents.builder.common.doc.handler.OpenApiHandler;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
-import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.doc.config.properties.SpringDocProperties;
-import com.agents.builder.common.doc.handler.OpenApiHandler;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.customizers.OpenApiBuilderCustomizer;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -24,7 +24,7 @@ import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +40,7 @@ import java.util.Set;
 @AutoConfiguration(before = SpringDocConfiguration.class)
 @EnableConfigurationProperties(SpringDocProperties.class)
 @ConditionalOnProperty(name = "springdoc.api-docs.enabled", havingValue = "true", matchIfMissing = true)
-public class SpringDocConfig extends WebMvcConfigurationSupport {
+public class SpringDocConfig implements WebMvcConfigurer {
 
     private final ServerProperties serverProperties;
 
@@ -49,10 +49,11 @@ public class SpringDocConfig extends WebMvcConfigurationSupport {
      *
      * @param registry
      */
-    protected void addResourceHandlers (ResourceHandlerRegistry registry) {
-        registry.addResourceHandler ("/doc.html","/swagger-ui").addResourceLocations ("classpath:/META-INF/resources/");
-        registry.addResourceHandler ("/webjars/**").addResourceLocations ("classpath:/META-INF/resources/webjars/");
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/doc.html", "/swagger-ui").addResourceLocations("classpath:/META-INF/resources/");
+        registry.addResourceHandler("/webjars/**").addResourceLocations("classpath:/META-INF/resources/webjars/");
     }
+
 
     @Bean
     @ConditionalOnMissingBean(OpenAPI.class)

@@ -38,7 +38,7 @@ import java.util.List;
 
 /**
  *
- *
+ * 应用接口
  * @author Angus
  * @date 2024-10-31
  */
@@ -56,9 +56,16 @@ public class ApplicationController extends BaseController {
 
     private final IFunctionLibService functionLibService;
 
+    /**
+     * 对话
+     *
+     * @param chatId chat id
+     * @param dto    dto
+     * @return {@link Flux }<{@link ServerSentEvent }<{@link ChatMessageVo }>>
+     */
     @PostMapping(value = "/chat_message/{chatId}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
-    public Flux<ServerSentEvent<ChatMessageVo>> chat(@PathVariable Long chatId, @RequestBody ChatMessageDto dto) {
+    public Flux<ServerSentEvent<ChatMessageVo>> streamChat(@PathVariable Long chatId, @RequestBody ChatMessageDto dto) {
         dto.setChatId(chatId);
         return applicationService.streamChat(dto) .map(res->  ServerSentEvent.<ChatMessageVo>builder()
                                 .data(res)
@@ -125,7 +132,12 @@ public class ApplicationController extends BaseController {
     }
 
 
-
+    /**
+     * 嵌入第三方
+     *
+     * @param dto      dto
+     * @param response response
+     */
     @GetMapping("/embed")
     @SaIgnore
     public void embed(EmbedDto dto, HttpServletResponse response) {

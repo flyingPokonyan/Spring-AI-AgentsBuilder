@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
@@ -114,7 +115,9 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     public List<ApplicationVo> queryList(ApplicationBo bo) {
         LambdaQueryWrapper<Application> lqw = buildQueryWrapper(bo);
-        return baseMapper.selectVoList(lqw);
+        List<ApplicationVo> applicationVos = baseMapper.selectVoList(lqw);
+        applicationVos.forEach(item->item.setUserId(item.getCreateBy().toString()));
+        return applicationVos;
     }
 
     private LambdaQueryWrapper<Application> buildQueryWrapper(ApplicationBo bo) {
@@ -202,8 +205,8 @@ public class ApplicationServiceImpl implements IApplicationService {
             saveDatasetMapping(bo, update);
         }
 
-        if (AppType.WORKFLOW.getKey().equals(application.getType())){
-            setBaseInfo(bo.getWorkFlow(),update);
+        if (AppType.WORKFLOW.getKey().equals(application.getType())) {
+            setBaseInfo(bo.getWorkFlow(), update);
         }
 
         return baseMapper.updateById(update) > 0;
@@ -211,8 +214,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     private void setBaseInfo(LogicFlow workFlow, Application app) {
         LfNode baseNode = CollUtil.findOne(workFlow.getNodes(), node -> node.getId().equals(NodeType.BASE.getKey()));
-        Map<String,Object> nodeData = (Map<String, Object>) baseNode.getProperties().get("node_data");
-        if (nodeData!=null){
+        Map<String, Object> nodeData = (Map<String, Object>) baseNode.getProperties().get("node_data");
+        if (nodeData != null) {
             app.setName((String) nodeData.get("name"));
             app.setDescription((String) nodeData.get("desc"));
             app.setTtsType((String) nodeData.get("tts_type"));
@@ -274,7 +277,7 @@ public class ApplicationServiceImpl implements IApplicationService {
 
         String template = render(content, Map.of("is_auth", "true",
                 "protocol", dto.getProtocol(),
-                "query",Optional.ofNullable(dto.getQuery()).orElse(""),
+                "query", Optional.ofNullable(dto.getQuery()).orElse(""),
                 "host", dto.getHost(),
                 "token", dto.getToken(),
                 "white_list_str", whiteList == null ? "" : whiteList.stream().collect(Collectors.joining(System.lineSeparator())),
@@ -316,8 +319,7 @@ public class ApplicationServiceImpl implements IApplicationService {
                 throw new ServiceException("无权访问，不在白名单范围内");
             }
         }
-
-        return loginService.loginApplication(token.getCreateBy(), token.getApplicationId());
+        return loginService.loginApplication(token.getCreateBy(), token);
     }
 
     @Override
@@ -327,23 +329,22 @@ public class ApplicationServiceImpl implements IApplicationService {
         return applicationVo;
     }
 
-    @Override
-    public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
+
+    private Object doChat(ChatMessageDto dto, boolean isStream) {
         ApplicationChatVo chatVo = chatService.queryById(dto.getChatId());
 
         Object appInfo = RedisUtils.get(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY + dto.getChatId().toString());
 
         if (chatVo == null && appInfo == null) {
-            return Flux.just(ChatMessageVo.builder()
+            ChatMessageVo messageVo = ChatMessageVo.builder()
                     .content("会话已过期或不存在")
                     .chatId(dto.getChatId())
                     .operate(true)
                     .isEnd(true)
-                    .build());
+                    .build();
+            return isStream ? Flux.just(messageVo) : messageVo;
         }
         boolean isTempChat = chatVo == null && appInfo != null;
-
-
 
         ApplicationVo appVO = getApplicationVO(isTempChat, appInfo, chatVo);
         String contactTemplate = null;
@@ -356,27 +357,43 @@ public class ApplicationServiceImpl implements IApplicationService {
                 bo.setAbstractName(dto.getMessage());
                 chatService.updateByBo(bo);
             }
-            if (chatVo.getClientId()!=null){
-                accessTokenService.checkAccessNum(chatVo.getClientId(),appVO.getId());
+            if (chatVo.getClientId() != null) {
+                accessTokenService.checkAccessNum(chatVo.getClientId(), appVO.getId());
             }
             User user = userMapper.selectById(appVO.getCreateBy());
-            contactTemplate = String.format("如有问题请邮件联系维护人员 %s 邮箱: %s ，邮件主题：%s", user.getNickName(), user.getEmail(), appVO.getName());
+            if (isStream) {
+                contactTemplate = String.format("如有问题请邮件联系维护人员 %s 邮箱: %s ，邮件主题：%s", user.getNickName(), user.getEmail(), appVO.getName());
+            }
         }
 
         ChatMessageStrategy service = chatMessageContext.getService(appVO.getType(), () -> new StreamException("未知的应用类型"));
 
-
-        return service.streamChat(ChatMessage.builder()
+        ChatMessage chatMessage = ChatMessage.builder()
                 .app(appVO)
                 .chatId(dto.getChatId())
                 .message(dto.getMessage())
                 .reChat(dto.getReChat())
                 .recordId(IdWorker.getId())
+                .userParams(dto.getFormData())
+                .apiParams(dto.getApiParams())
                 .isTempChat(isTempChat)
                 .startTime(System.currentTimeMillis())
                 .contact(contactTemplate)
-                .build());
+                .build();
+
+        return isStream?service.streamChat(chatMessage) : service.chat(chatMessage);
     }
+
+    @Override
+    public ChatMessageVo chat(ChatMessageDto dto) {
+        return (ChatMessageVo) doChat(dto, false);
+    }
+
+    @Override
+    public Flux<ChatMessageVo> streamChat(ChatMessageDto dto) {
+        return (Flux<ChatMessageVo>) doChat(dto, true);
+    }
+
 
     private ApplicationVo getApplicationVO(boolean isTempChat, Object appInfo, ApplicationChatVo chatVo) {
         if (isTempChat) {
@@ -411,12 +428,12 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> appIdList = getByUser(userId).stream().map(Application::getId).collect(Collectors.toList());
-        return deleteWithValidByIds(appIdList,true);
+        return deleteWithValidByIds(appIdList, true);
     }
 
     private List<Application> getByUser(Long userId) {
         return baseMapper.selectList(new LambdaQueryWrapper<Application>()
-                .eq(Application::getCreateBy,userId));
+                .eq(Application::getCreateBy, userId));
     }
 
 

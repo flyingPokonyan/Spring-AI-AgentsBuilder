@@ -84,5 +84,7 @@ public interface Constants {
     String TOKEN_KEY = "Authorization";
 
     String APPLICATION = "application";
+
+    String ACCESS_TOKEN = "access_token";
 }
 

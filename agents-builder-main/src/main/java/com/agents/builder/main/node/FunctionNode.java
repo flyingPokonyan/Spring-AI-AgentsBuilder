@@ -53,14 +53,14 @@ public class FunctionNode extends ChainNode {
 
         Object answer = null;
 
-        if (chain.isEnd(this)) {
+        if (chain.isStreamResult(this)) {
             answer = resultObj;
         }
 
         // todo 结果解析
 
         return new NodeResult(Map.of("result", resultObj
-                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null);
+                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
     }
 
 

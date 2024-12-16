@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * chat message context
@@ -40,4 +41,8 @@ public class ChatMessage {
     private Boolean isTempChat;
 
     private String contact;
+
+    private Map<String, Object> userParams;
+
+    private Map<String, Object> apiParams;
 }

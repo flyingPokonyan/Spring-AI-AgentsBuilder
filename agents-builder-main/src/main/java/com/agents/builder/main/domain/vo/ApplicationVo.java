@@ -165,5 +165,7 @@ public class ApplicationVo extends BaseEntity implements Serializable {
     @JsonProperty("dataset_id_list")
     private List<Long> datasetIdList;
 
+    @JsonProperty("user_id")
+    private String userId;
 
 }

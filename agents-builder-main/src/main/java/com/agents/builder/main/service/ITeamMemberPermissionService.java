@@ -54,4 +54,6 @@ public interface ITeamMemberPermissionService extends DataScopeService {
     List<TeamMemberPermissionVo> getVoByUserId(Long userId);
 
     Boolean deleteByTargetIds(Collection<Long> targetIds);
+
+    Set<String> getTempPermissions(Long applicationId);
 }

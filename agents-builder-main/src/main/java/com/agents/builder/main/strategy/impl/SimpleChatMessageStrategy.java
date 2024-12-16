@@ -13,10 +13,7 @@ import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -31,16 +28,33 @@ import static org.springframework.ai.chat.client.advisor.QuestionAnswerAdvisor.R
 public class SimpleChatMessageStrategy extends ChatMessageCommon {
     @Override
     public Flux<ChatMessageVo> streamChat(ChatMessage chatMessage) {
+        return doChat(chatMessage,true,Flux.class);
+    }
+
+
+
+    @Override
+    public ChatMessageVo chat(ChatMessage chatMessage) {
+        return doChat(chatMessage,false,ChatMessageVo.class);
+    }
+
+
+    @Override
+    public AppType type() {
+        return AppType.SIMPLE;
+    }
+
+    private <T> T doChat(ChatMessage chatMessage, boolean isStream,Class<T> clazz) {
         ApplicationVo app = chatMessage.getApp();
 
         if (app.getModelId() == null) {
-            return buildStreamReply("请先配置模型", chatMessage, true);
+            return buildReply("请先配置模型", chatMessage, true,isStream,clazz);
         }
 
         ModelVo modelVo = modelService.queryById(app.getModelId());
 
         if (modelVo == null || !StrStatus.SUCCESS.getKey().equals(modelVo.getStatus())) {
-            return buildStreamReply("模型不可用或不存在", chatMessage, true);
+            return buildReply("模型不可用或不存在", chatMessage, true,isStream,clazz);
         }
 
         ChatModel chatModel = buildChatModel(modelVo);
@@ -76,26 +90,20 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
             // 没有相关知识库文档
             if (ChatConstants.DESGINATED_ANSWER.equals(app.getDatasetSetting().getNoReferencesSetting().getStatus())) {
                 // 指定回复
-                return buildStreamReply(app.getDatasetSetting().getNoReferencesSetting().getValue(), chatMessage, true);
+                return buildReply(app.getDatasetSetting().getNoReferencesSetting().getValue(), chatMessage, true,isStream,clazz);
             }
             // 继续向AI提问
-            return chatClientRequest
-                    .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(), chatMessage.getMessage(), ""))
-                    .stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false))
-                    .concatWith(buildStreamReply("", chatMessage, true));
+            ChatClient.ChatClientRequestSpec chatRequest = chatClientRequest
+                    .user(setPromptParams(app.getModelSetting().getNoReferencesPrompt(), chatMessage.getMessage(), ""));
+            return isStream? buildReply(chatRequest.stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false)), chatMessage, true,clazz): buildReply(chatRequest.call().content(), chatMessage, true,isStream,clazz);
         }
 
         String data = similarityDocList.stream().map(ParagraphVo::getContent).collect(Collectors.joining(System.lineSeparator()));
+        ChatClient.ChatClientRequestSpec chatRequest = chatClientRequest
+                .user(setPromptParams(app.getModelSetting().getPrompt(), chatMessage.getMessage(), data));
+        return isStream? buildReply(chatRequest.stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false)), chatMessage, true,clazz): buildReply(chatRequest.call().content(), chatMessage, true,isStream,clazz);
 
-        return chatClientRequest
-                .user(setPromptParams(app.getModelSetting().getPrompt(), chatMessage.getMessage(), data))
-                .stream().content().map(answer -> buildChatMessageVo(answer, chatMessage, false))
-                .concatWith(buildStreamReply("", chatMessage, true));
     }
 
 
-    @Override
-    public AppType type() {
-        return AppType.SIMPLE;
-    }
 }

@@ -94,8 +94,12 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
         return prompt.replace("{question}", question).replace("{data}", data);
     }
 
-    protected Flux<ChatMessageVo> buildStreamReply(String content, ChatMessage chatMessage, boolean isEnd) {
-        return Flux.just(buildChatMessageVo(content, chatMessage, isEnd));
+    protected <T> T buildReply(String content, ChatMessage chatMessage, boolean isEnd, boolean isStream, Class<T> clazz) {
+        return isStream?clazz.cast(Flux.just(buildChatMessageVo(content, chatMessage, isEnd))):clazz.cast(buildChatMessageVo(content, chatMessage, isEnd));
+    }
+
+    protected <T> T buildReply(Flux<ChatMessageVo> content, ChatMessage chatMessage, boolean isEnd,  Class<T> clazz) {
+        return clazz.cast(content.concatWith(Flux.just(buildChatMessageVo("", chatMessage, isEnd))));
     }
 
     protected ChatMessageVo buildChatMessageVo(String content, ChatMessage chatMessage, boolean isEnd) {

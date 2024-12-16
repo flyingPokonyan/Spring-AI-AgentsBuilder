@@ -12,4 +12,5 @@ public interface ChatMessageStrategy {
 
     AppType type();
 
+    ChatMessageVo chat(ChatMessage chatMessage);
 }

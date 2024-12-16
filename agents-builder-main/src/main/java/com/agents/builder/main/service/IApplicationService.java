@@ -64,6 +64,8 @@ public interface IApplicationService {
 
     Flux<ChatMessageVo> streamChat(ChatMessageDto dto);
 
+    ChatMessageVo chat(ChatMessageDto dto);
+
     List<ApplicationVo> getVoByIds(List<Long> appIds);
 
     Boolean publish(Long id, LogicFlow workFlow);

@@ -26,7 +26,7 @@ import com.agents.builder.main.service.IApplicationChatService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 
 /**
- *
+ * 会话接口
  *
  * @author Angus
  * @date 2024-10-31
@@ -39,6 +39,12 @@ public class ApplicationChatController extends BaseController {
 
     private final IApplicationChatService applicationChatService;
 
+    /**
+     * 开启临时会话
+     *
+     * @param bo bo
+     * @return {@link R }<{@link String }>
+     */
     @PostMapping("/chat/open")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     @CheckTargetOperate(value = "#bo.id",operateType = OperateType.USE)
@@ -53,7 +59,12 @@ public class ApplicationChatController extends BaseController {
     }
 
 
-
+    /**
+     * 用户端开启会话
+     *
+     * @param appId app id
+     * @return {@link R }<{@link String }>
+     */
     @GetMapping("/{appId}/chat/open")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
@@ -77,6 +88,16 @@ public class ApplicationChatController extends BaseController {
         return applicationChatService.queryPageList(bo, pageQuery);
     }
 
+    /**
+     * 获取用户端会话列表
+     *
+     * @param pageNum   page num
+     * @param pageSize  page size
+     * @param appId     app id
+     * @param bo        bo
+     * @param pageQuery page query
+     * @return {@link TableDataInfo }<{@link ApplicationChatVo }>
+     */
     @GetMapping("/{appId}/chat/client/{pageNum}/{pageSize}")
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public TableDataInfo<ApplicationChatVo> getClientList(@PathVariable Integer pageNum,

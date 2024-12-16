@@ -129,9 +129,14 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
 
     @Override
     public String tempOpen(ApplicationBo bo) {
+        return tempOpen(bo.getId());
+    }
+
+    @Override
+    public String tempOpen(Long appId) {
         String chatId = String.valueOf(IdWorker.getId());
         RedisUtils.hSet(ChatConstants.TEMP_CHAT_RECORD_CACHE_KEY,chatId, JSON.toJSONString(new ArrayList<>()), ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
-        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,bo.getId().toString(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
+        RedisUtils.set(ChatConstants.TEMP_CHAT_APP_MAPPING_KEY+chatId,appId.toString(),ChatConstants.TEMP_CHAT_RECORD_EXPIRED_TIME);
         return chatId;
     }
 
@@ -151,6 +156,8 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
                 .stream().map(ApplicationChat::getId).collect(Collectors.toList());
         deleteWithValidByIds(chatIds, true);
     }
+
+
 
     @Override
     public String clientOpen(Long appId) {

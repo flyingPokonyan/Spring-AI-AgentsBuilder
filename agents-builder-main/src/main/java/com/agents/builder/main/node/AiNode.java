@@ -15,7 +15,6 @@ import com.agents.builder.main.service.IModelService;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
-import org.python.antlr.ast.Str;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -31,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 @Slf4j
-public class AgentNode extends ChainNode {
+public class AiNode extends ChainNode {
 
     private static ChatModelBuilderContext chatModelBuilderContext =  SpringUtils.getBean(ChatModelBuilderContext.class);
 
@@ -39,7 +38,7 @@ public class AgentNode extends ChainNode {
 
     private final ChatClient chatClient;
 
-    public AgentNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
+    public AiNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
         super(id, type, name, nodeData, context, properties, config);
         this.chatClient = buildChatClient(nodeData);
     }
@@ -90,7 +89,7 @@ public class AgentNode extends ChainNode {
 
         final List<Long> totalTokenList = new ArrayList<>();
 
-        if (chain.isEnd(this) || isResult) {
+        if (chain.isStreamResult(this)) {
             streamAnswer = request.stream().chatResponse();
             streamAnswer.map(res->{
                 Usage usage = res.getMetadata().getUsage();
@@ -118,7 +117,7 @@ public class AgentNode extends ChainNode {
                 "result", answer,
                 "answer",answer,
                 "start_time", startTime
-        ), Map.of(), streamAnswer);
+        ), Map.of(), streamAnswer,chain.isSimpleResult(this)?answer:null);
     }
 
     @Override

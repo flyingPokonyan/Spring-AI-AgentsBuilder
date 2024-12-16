@@ -68,7 +68,7 @@ public class QuestionNode extends ChainNode {
 
         Flux<ChatResponse> streamAnswer = null;
 
-        if (chain.isEnd(this) || isResult) {
+        if (chain.isStreamResult(this)) {
             streamAnswer = request.stream().chatResponse();
         } else {
             answer = request.call().content();
@@ -83,7 +83,7 @@ public class QuestionNode extends ChainNode {
                 "result", answer,
                 "answer", answer,
                 "start_time", startTime
-        ), Map.of(), streamAnswer);
+        ), Map.of(), streamAnswer,chain.isSimpleResult(this)?answer:null);
     }
 
     @Override

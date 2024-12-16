@@ -1,6 +1,9 @@
 package com.agents.builder.main.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
+import com.agents.builder.common.core.enums.OperateTargetType;
+import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.core.enums.PermissionOperate;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -122,6 +125,13 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
         return null;
     }
 
+
+    @Override
+    public Set<String> getTempPermissions(Long applicationId) {
+        return Set.of(OperateTargetType.APP.getKey()+ ":" + OperateType.USE + ":" + applicationId,
+                PermissionOperate.APPLICATION_READ.getKey());
+    }
+
     @Override
     public Set<String> getAllPermissions(Long userId) {
 
@@ -162,4 +172,6 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
         return baseMapper.delete(new LambdaQueryWrapper<TeamMemberPermission>()
                 .in(TeamMemberPermission::getTarget, targetIds))>0;
     }
+
+
 }

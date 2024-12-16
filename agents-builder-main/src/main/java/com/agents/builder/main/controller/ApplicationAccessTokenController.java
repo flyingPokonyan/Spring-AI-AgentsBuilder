@@ -85,7 +85,8 @@ public class ApplicationAccessTokenController extends BaseController {
         if (bo.getAccessTokenReset()){
             bo.setAccessToken(UUID.fastUUID().toString(true));
         }
-        return R.ok(applicationAccessTokenService.updateByBo(bo));
+        applicationAccessTokenService.updateByBo(bo);
+        return R.ok(bo);
     }
 
     /**

@@ -77,7 +77,7 @@ public class ApiNode extends ChainNode {
                 "headers",headers,
                 "params",params,
                 "method",method,
-                "url",url),Map.of(), null);
+                "url",url),Map.of(), null,null);
     }
 
     private Map<String, String> handleHeaders(Object headers) {

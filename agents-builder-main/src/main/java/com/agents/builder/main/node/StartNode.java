@@ -26,7 +26,7 @@ public class StartNode extends ChainNode {
         log.info("workflow==> 开始执行Start节点 data: {}",nodeData);
         return new NodeResult(Map.of("question",chain.getGlobalData().get("question"),
                 "start_time",System.currentTimeMillis()),
-                Map.of("start_time",System.currentTimeMillis()),null);
+                Map.of("start_time",System.currentTimeMillis()),null,null);
     }
 
     @Override

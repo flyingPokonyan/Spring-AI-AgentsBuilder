@@ -119,4 +119,10 @@ public class ApplicationApiKeyServiceImpl implements IApplicationApiKeyService {
         return baseMapper.delete(new LambdaQueryWrapper<ApplicationApiKey>()
                 .in(ApplicationApiKey::getApplicationId, appIds)) > 0;
     }
+
+    @Override
+    public ApplicationApiKeyVo getBySecretKey(String secretKey) {
+        return baseMapper.selectVoOne(new LambdaQueryWrapper<ApplicationApiKey>()
+                .eq(ApplicationApiKey::getSecretKey, secretKey));
+    }
 }

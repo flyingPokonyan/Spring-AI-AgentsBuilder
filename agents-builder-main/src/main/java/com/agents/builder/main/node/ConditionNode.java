@@ -36,7 +36,7 @@ public class ConditionNode extends ChainNode {
 
         return new NodeResult(Map.of("branch_id", branch.get("id"),
                 "branch_name", branch.get("type"),
-                "start_time", startTime), Map.of(), null);
+                "start_time", startTime), Map.of(), null,null);
     }
 
     @Override

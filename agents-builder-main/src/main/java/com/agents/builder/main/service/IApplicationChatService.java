@@ -59,4 +59,7 @@ public interface IApplicationChatService {
     String tempWorkflowOpen(LogicFlow workFlow);
 
     void cleanExpiredChat();
+
+    String tempOpen(Long appId)
+            ;
 }

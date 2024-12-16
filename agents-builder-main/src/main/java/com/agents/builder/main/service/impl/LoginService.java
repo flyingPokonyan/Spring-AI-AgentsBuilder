@@ -18,6 +18,7 @@ import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.event.LogininforEvent;
+import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.mapper.UserMapper;
 import com.agents.builder.main.service.ITeamMemberPermissionService;
@@ -89,7 +90,7 @@ public class LoginService {
     /**
      * 构建登录用户
      */
-    public LoginUser buildLoginUser(UserVo user, Long applicationId) {
+    public LoginUser buildLoginUser(UserVo user, ApplicationAccessToken accessToken) {
         LoginUser old = LoginHelper.getLoginUser();
         LoginUser loginUser = new LoginUser();
         loginUser.setUserId(user.getId());
@@ -97,9 +98,11 @@ public class LoginService {
         loginUser.setNickname(user.getNickName());
         loginUser.setRole(user.getRole());
         loginUser.setUserType(UserType.SYS_USER.getUserType());
-        loginUser.setAppId(applicationId);
+        if (accessToken!=null) {
+            loginUser.setAppId(accessToken.getApplicationId());
+        }
         loginUser.setClientId(old != null && old.getClientId() != null ? old.getClientId() : IdWorker.getId());
-        loginUser.setPermissions(permissionService.getAllPermissions(user.getId()));
+        loginUser.setPermissions(accessToken==null?permissionService.getAllPermissions(user.getId()):permissionService.getTempPermissions(accessToken.getApplicationId()));
         return loginUser;
     }
 
@@ -139,14 +142,15 @@ public class LoginService {
     }
 
 
-    public String handleLogin(UserVo user, Long applicationId) {
-        LoginUser loginUser = buildLoginUser(user, applicationId);
+    public String handleLogin(UserVo user, ApplicationAccessToken accessToken) {
+        LoginUser loginUser = buildLoginUser(user, accessToken);
 
         SaLoginModel model = new SaLoginModel();
-        if (applicationId != null) {
+        if (accessToken != null) {
             // 应用认证 7 天有效期
             model.setTimeout(60 * 60 * 24 * 7);
             model.setExtra(Constants.TEMP_TOKEN,true);
+            model.setExtra(Constants.ACCESS_TOKEN,accessToken.getAccessToken());
         }else {
             model.setExtra(Constants.TEMP_TOKEN,false);
         }
@@ -160,12 +164,12 @@ public class LoginService {
     }
 
 
-    public String loginApplication(Long userId,Long applicationId) {
+    public String loginApplication(Long userId, ApplicationAccessToken accessToken) {
         UserVo userVo = userMapper.selectVoById(userId);
         Assert.notNull(userVo,"非法访问");
         if (!userVo.getIsActive()){
             throw new ServiceException("账号已被禁用");
         }
-        return handleLogin(userVo,applicationId);
+        return handleLogin(userVo,accessToken);
     }
 }

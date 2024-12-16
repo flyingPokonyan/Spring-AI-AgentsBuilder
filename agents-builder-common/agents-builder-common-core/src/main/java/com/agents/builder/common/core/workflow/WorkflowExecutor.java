@@ -33,8 +33,12 @@ public class WorkflowExecutor {
     }
 
     private Map<String, Object> buildGlobalData(Map<String, Object> globalData, Map<String, Object> userParams, Map<String, Object> apiParams) {
-        globalData.putAll(userParams);
-        globalData.putAll(apiParams);
+        if (CollUtil.isNotEmpty(userParams)) {
+            globalData.putAll(userParams);
+        }
+        if (CollUtil.isNotEmpty(apiParams)) {
+            globalData.putAll(apiParams);
+        }
         return globalData;
     }
 

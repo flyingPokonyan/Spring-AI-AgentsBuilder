@@ -56,15 +56,16 @@ public class ServiceNodeConverter implements NodeConverter {
             throw new IllegalStateException("不支持的节点类型: " + type);
         }
         ChainNode newChainNode = null;
-        if (NodeType.BASE.equals(nodeType)) {
-            newChainNode = new StartNode(NodeType.BASE.getKey(), type, name, nodeData, new HashMap<>(), properties, config);
-        }
+
         switch (nodeType) {
+            case BASE:
+                newChainNode = new BaseNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
             case START:
                 newChainNode =  new StartNode(id, type, name, nodeData, new HashMap<>(), properties, config);
                 break;
             case AI_CHAT:
-                newChainNode =  new AgentNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                newChainNode =  new AiNode(id, type, name, nodeData, new HashMap<>(), properties, config);
                 break;
             case CONDITION:
                 newChainNode =  new ConditionNode(id, type, name, nodeData, new HashMap<>(), properties, config);
@@ -86,6 +87,10 @@ public class ServiceNodeConverter implements NodeConverter {
                 break;
             case FUNCTION_LIB:
                 newChainNode =  new FunctionLibNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
+            case APPLICATION:
+                newChainNode =  new AppNode(id, type, name, nodeData, new HashMap<>(), properties, config);
+                break;
         }
         if (newChainNode==null) throw new IllegalStateException("不支持的节点类型: " + type);
 

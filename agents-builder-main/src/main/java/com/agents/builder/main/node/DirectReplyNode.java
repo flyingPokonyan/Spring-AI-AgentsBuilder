@@ -43,8 +43,8 @@ public class DirectReplyNode extends ChainNode {
         }else {
             result = setGolabalProperties(content);
         }
-        return new NodeResult(Map.of("answer",content,
-                "start_time",startTime),Map.of(), Flux.just(new ChatResponse(List.of(new Generation(result)))));
+        return new NodeResult(Map.of("answer",result,
+                "start_time",startTime),Map.of(), Flux.just(new ChatResponse(List.of(new Generation(result)))),chain.isSimpleResult(this)?result:null);
     }
 
 

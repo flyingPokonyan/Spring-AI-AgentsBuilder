@@ -48,4 +48,6 @@ public interface IApplicationApiKeyService {
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
 
     Boolean deleteByAppId(Collection<Long> appIds);
+
+    ApplicationApiKeyVo getBySecretKey(String secretKey);
 }

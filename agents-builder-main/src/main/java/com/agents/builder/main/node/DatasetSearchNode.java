@@ -64,7 +64,7 @@ public class DatasetSearchNode extends ChainNode {
         return new NodeResult(Map.of("paragraph_list",paragraphVoList,
                 "question", question,
                 "data",documentText,
-                "start_time", startTime),Map.of(),null);
+                "start_time", startTime),Map.of(),null,null);
     }
 
     @Override

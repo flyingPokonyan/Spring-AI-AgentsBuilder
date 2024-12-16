@@ -1,25 +1,28 @@
 package com.agents.builder.common.web.config;
 
-import cn.dev33.satoken.exception.NotLoginException;
-import cn.dev33.satoken.interceptor.SaInterceptor;
+import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.stp.StpUtil;
-import com.agents.builder.common.core.constant.Constants;
-import com.agents.builder.common.core.utils.ServletUtils;
+import cn.hutool.core.util.ClassUtil;
+import cn.hutool.core.util.ReUtil;
+import cn.hutool.core.util.ReflectUtil;
 import com.agents.builder.common.core.utils.SpringUtils;
-import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.common.web.config.properties.SecurityProperties;
 import com.agents.builder.common.web.handler.AllUrlHandler;
 import com.agents.builder.common.web.interceptor.AuthInterceptor;
-import com.agents.builder.common.web.interceptor.TempAuthCheckInterceptor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+import org.springframework.web.util.pattern.PathPattern;
+
+import java.util.*;
 
 /**
  * 权限安全配置
@@ -41,10 +44,11 @@ public class SecurityConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
 
+        AllUrlHandler allUrlHandler = SpringUtils.getBean(AllUrlHandler.class);
 
         // 注册路由拦截器，自定义验证规则
         registry.addInterceptor(new AuthInterceptor(handler -> {
-            AllUrlHandler allUrlHandler = SpringUtils.getBean(AllUrlHandler.class);
+
             // 登录验证 -- 排除多个路径
             SaRouter
                 // 获取所有的
@@ -59,10 +63,10 @@ public class SecurityConfig implements WebMvcConfigurer {
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes());
 
-//        registry.addInterceptor(new TempAuthCheckInterceptor()).addPathPatterns("/**")
-//                .excludePathPatterns(securityProperties.getTempAuthApis())
-//                .excludePathPatterns(securityProperties.getExcludes());
     }
+
+
+
 
 
 

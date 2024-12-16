@@ -40,7 +40,7 @@ public class PlusWebInvokeTimeInterceptor implements HandlerInterceptor {
             // 打印请求参数
             if (isJsonRequest(request)) {
                 String jsonParam = "";
-                if (request instanceof RepeatedlyRequestWrapper) {
+                if (request instanceof RepeatedlyRequestWrapper && !request.getRequestURI().endsWith("/login")) {
                     BufferedReader reader = request.getReader();
                     jsonParam = IoUtil.read(reader);
                 }

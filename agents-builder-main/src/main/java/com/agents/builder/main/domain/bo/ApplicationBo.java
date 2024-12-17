@@ -141,4 +141,7 @@ public class ApplicationBo extends BaseEntity {
     @JsonProperty("dataset_id_list")
     private List<Long> datasetIdList;
 
+    @JsonProperty("clean_time")
+    private Integer cleanTime;
+
 }

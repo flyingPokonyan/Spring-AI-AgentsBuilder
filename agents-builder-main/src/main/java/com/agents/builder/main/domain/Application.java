@@ -133,6 +133,9 @@ public class Application extends BaseEntity {
     private String problemOptimizationPrompt;
 
 
+    private Integer cleanTime;
+
+
     @Data
     public static class DatasetSetting {
         @JsonProperty("top_n")

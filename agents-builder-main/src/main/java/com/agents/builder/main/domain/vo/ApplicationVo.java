@@ -168,4 +168,7 @@ public class ApplicationVo extends BaseEntity implements Serializable {
     @JsonProperty("user_id")
     private String userId;
 
+    @JsonProperty("clean_time")
+    private Integer cleanTime;
+
 }

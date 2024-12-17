@@ -150,9 +150,10 @@ public class ApplicationChatServiceImpl implements IApplicationChatService {
     }
 
     @Override
-    public void cleanExpiredChat() {
+    public void cleanExpiredChat(Long appId,Integer saveDay) {
         List<Long> chatIds = baseMapper.selectList(new LambdaQueryWrapper<ApplicationChat>()
-                        .lt(ApplicationChat::getCreateTime, DateUtil.offsetDay(new Date(), -60)))
+                        .lt(ApplicationChat::getCreateTime, DateUtil.offsetDay(new Date(), -saveDay))
+                        .eq(ApplicationChat::getApplicationId, appId))
                 .stream().map(ApplicationChat::getId).collect(Collectors.toList());
         deleteWithValidByIds(chatIds, true);
     }

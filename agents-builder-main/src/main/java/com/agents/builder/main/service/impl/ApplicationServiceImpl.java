@@ -205,7 +205,7 @@ public class ApplicationServiceImpl implements IApplicationService {
             saveDatasetMapping(bo, update);
         }
 
-        if (AppType.WORKFLOW.getKey().equals(application.getType())) {
+        if (AppType.WORKFLOW.getKey().equals(application.getType()) && bo.getWorkFlow()!=null) {
             setBaseInfo(bo.getWorkFlow(), update);
         }
 

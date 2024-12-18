@@ -1,5 +1,6 @@
 package com.agents.builder.main.service;
 
+import com.agents.builder.common.core.enums.OperateTargetType;
 import com.agents.builder.common.core.service.DataScopeService;
 import com.agents.builder.main.domain.TeamMemberPermission;
 import com.agents.builder.main.domain.vo.TeamMemberPermissionVo;
@@ -56,4 +57,6 @@ public interface ITeamMemberPermissionService extends DataScopeService {
     Boolean deleteByTargetIds(Collection<Long> targetIds);
 
     Set<String> getTempPermissions(Long applicationId);
+
+    List<TeamMemberPermissionVo> getUserTargetPermissions(Long userId, OperateTargetType targetType);
 }

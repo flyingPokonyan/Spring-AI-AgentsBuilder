@@ -67,4 +67,6 @@ public interface ApplicationMapper extends BaseMapperPlus<Application, Applicati
             @DataColumn(key = "userName", value = "create_by")
     })
     int updateById(@Param(Constants.ENTITY) Application entity);
+
+
 }

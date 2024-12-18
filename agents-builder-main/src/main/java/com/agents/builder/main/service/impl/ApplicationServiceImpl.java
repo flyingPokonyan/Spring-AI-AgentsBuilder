@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
+import com.agents.builder.common.core.enums.OperateTargetType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
@@ -429,6 +430,22 @@ public class ApplicationServiceImpl implements IApplicationService {
     public Boolean deleteByUser(Long userId) {
         List<Long> appIdList = getByUser(userId).stream().map(Application::getId).collect(Collectors.toList());
         return deleteWithValidByIds(appIdList, true);
+    }
+
+    @Override
+    public List<ApplicationVo> getAvailableAppList(Long appId) {
+        Application application = baseMapper.selectById(appId);
+
+        List<TeamMemberPermissionVo> userTargetPermissions = teamMemberPermissionService.getUserTargetPermissions(application.getCreateBy(), OperateTargetType.APP);
+
+        if (CollUtil.isEmpty(userTargetPermissions)){
+            return baseMapper.selectVoList(new LambdaQueryWrapper<Application>()
+                    .eq(Application::getCreateBy,application.getCreateBy())
+                    .ne(Application::getId,appId));
+        }
+        List<Long> appIds = userTargetPermissions.stream().filter(item -> !appId.equals(item.getTarget()) && item.getOperate().get("USE") || item.getOperate().get("MANAGE")).map(TeamMemberPermissionVo::getTarget).collect(Collectors.toList());
+
+        return baseMapper.selectVoBatchIds(appIds);
     }
 
     private List<Application> getByUser(Long userId) {

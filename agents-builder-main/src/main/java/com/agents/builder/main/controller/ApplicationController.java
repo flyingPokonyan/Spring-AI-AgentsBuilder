@@ -35,6 +35,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -85,6 +86,7 @@ public class ApplicationController extends BaseController {
     public R<List<ApplicationVo>> list(ApplicationBo bo) {
         return R.ok(applicationService.queryList(bo));
     }
+
 
 
     @GetMapping("/{appId}/statistics/chat_record_aggregate_trend")
@@ -163,6 +165,12 @@ public class ApplicationController extends BaseController {
         return R.ok(datasetService.queryList(new DatasetBo()));
     }
 
+    @GetMapping("/{appId}/application")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)
+    public R<List<ApplicationVo>> getAvailableAppList(@PathVariable Long appId) {
+        return R.ok(applicationService.queryList(new ApplicationBo()).stream().filter(item->!appId.equals(item.getId())).collect(Collectors.toList()));
+    }
 
     @GetMapping("/{appId}/model")
     @CheckTargetOperate(value = "#appId",operateType = OperateType.USE)

@@ -133,6 +133,22 @@ public class TeamMemberPermissionServiceImpl implements ITeamMemberPermissionSer
     }
 
     @Override
+    public List<TeamMemberPermissionVo> getUserTargetPermissions(Long userId, OperateTargetType targetType) {
+        List<Long> memberIdList = teamMemberMapper.selectList(new LambdaQueryWrapper<TeamMember>()
+                        .eq(TeamMember::getTeamId, userId)
+                        .or().eq(TeamMember::getUserId, userId))
+                .stream().map(TeamMember::getId).collect(Collectors.toList());
+
+        if (CollUtil.isEmpty(memberIdList)){
+            return Collections.emptyList();
+        }
+
+        return baseMapper.selectVoList(new LambdaQueryWrapper<TeamMemberPermission>()
+                .in(TeamMemberPermission::getMemberId, memberIdList)
+                .eq(TeamMemberPermission::getAuthTargetType, targetType.getKey()));
+    }
+
+    @Override
     public Set<String> getAllPermissions(Long userId) {
 
         if (LoginHelper.isSuperAdmin(userId)){

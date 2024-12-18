@@ -71,4 +71,6 @@ public interface IApplicationService {
     Boolean publish(Long id, LogicFlow workFlow);
 
     Boolean deleteByUser(Long userId);
+
+    List<ApplicationVo> getAvailableAppList(Long appId);
 }

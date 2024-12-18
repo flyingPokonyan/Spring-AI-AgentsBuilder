@@ -5,10 +5,13 @@ import cn.hutool.http.HttpStatus;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
+import com.agents.builder.common.satoken.interceptor.UserContextHolderInterceptor;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
@@ -18,7 +21,11 @@ import java.util.Date;
  * @date 2021/4/25
  */
 @Slf4j
+@Component
+@RequiredArgsConstructor
 public class InjectionMetaObjectHandler implements MetaObjectHandler {
+
+    private final UserContextHolderInterceptor userContextHolderInterceptor;
 
     @Override
     public void insertFill(MetaObject metaObject) {
@@ -75,8 +82,7 @@ public class InjectionMetaObjectHandler implements MetaObjectHandler {
         try {
             loginUser = LoginHelper.getLoginUser();
         } catch (Exception e) {
-            log.warn("自动注入警告 => 用户未登录");
-            return null;
+            loginUser = userContextHolderInterceptor.getLoginUser();
         }
         return loginUser;
     }

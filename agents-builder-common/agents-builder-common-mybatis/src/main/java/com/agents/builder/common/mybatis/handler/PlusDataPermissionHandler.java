@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ClassUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.agents.builder.common.mybatis.helper.DataPermissionHelper;
+import com.agents.builder.common.satoken.interceptor.UserContextHolderInterceptor;
 import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.JSQLParserException;
 import net.sf.jsqlparser.expression.Expression;
@@ -63,7 +64,7 @@ public class PlusDataPermissionHandler {
         DataColumn[] dataColumns = findAnnotation(mappedStatementId);
         LoginUser currentUser = DataPermissionHelper.getVariable("user");
         if (ObjectUtil.isNull(currentUser)) {
-            currentUser = LoginHelper.getLoginUser();
+            currentUser = getCurrentUser();
             if (ObjectUtil.isNull(currentUser))return where;
             DataPermissionHelper.setVariable("user", currentUser);
             DataPermissionHelper.setVariable("targetType", dataPermissionCacheMap.get(mappedStatementId).targetType().getKey());
@@ -89,6 +90,17 @@ public class PlusDataPermissionHandler {
         } catch (JSQLParserException e) {
             throw new ServiceException("数据权限解析异常 => " + e.getMessage());
         }
+    }
+
+    private LoginUser getCurrentUser() {
+        LoginUser loginUser = null;
+        try {
+            loginUser = LoginHelper.getLoginUser();
+        } catch (Exception e) {
+            UserContextHolderInterceptor userContextHolderInterceptor = SpringUtils.getBean(UserContextHolderInterceptor.class);
+            loginUser = userContextHolderInterceptor.getLoginUser();
+        }
+        return loginUser;
     }
 
     /**

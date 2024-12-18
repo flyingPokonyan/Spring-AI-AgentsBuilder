@@ -33,11 +33,6 @@
             <version>${revision}</version>
         </dependency>
 
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>transmittable-thread-local</artifactId>
-        </dependency>
-
 
         <!-- SpringBoot Web容器 -->
         <dependency>

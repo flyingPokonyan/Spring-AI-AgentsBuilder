@@ -68,13 +68,7 @@ public class MybatisPlusConfig {
         return new OptimisticLockerInnerInterceptor();
     }
 
-    /**
-     * 元对象字段填充控制器
-     */
-    @Bean
-    public MetaObjectHandler metaObjectHandler() {
-        return new InjectionMetaObjectHandler();
-    }
+
 
     /**
      * 使用网卡信息绑定雪花生成器

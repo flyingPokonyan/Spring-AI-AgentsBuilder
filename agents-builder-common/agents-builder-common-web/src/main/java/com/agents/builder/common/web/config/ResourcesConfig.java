@@ -1,6 +1,8 @@
 package com.agents.builder.common.web.config;
 
+import com.agents.builder.common.satoken.interceptor.UserContextHolderInterceptor;
 import com.agents.builder.common.web.interceptor.PlusWebInvokeTimeInterceptor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.cors.CorsConfiguration;
@@ -16,12 +18,16 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  *
  */
 @AutoConfiguration
+@RequiredArgsConstructor
 public class ResourcesConfig implements WebMvcConfigurer {
+
+    private final UserContextHolderInterceptor userContextHolderInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // 全局访问性能拦截
         registry.addInterceptor(new PlusWebInvokeTimeInterceptor());
+        registry.addInterceptor(userContextHolderInterceptor);
     }
 
     @Override

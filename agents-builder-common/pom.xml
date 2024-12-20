@@ -22,6 +22,7 @@
         <module>agents-builder-common-ai</module>
         <module>agents-builder-common-script</module>
         <module>agents-builder-common-doc</module>
+        <module>agents-builder-common-oss</module>
     </modules>
 
     <properties>

@@ -34,7 +34,7 @@ import java.util.Set;
 /**
  * Swagger 文档配置
  *
- * @author Lion Li
+ * @author Angus
  */
 @RequiredArgsConstructor
 @AutoConfiguration(before = SpringDocConfiguration.class)
@@ -127,7 +127,7 @@ public class SpringDocConfig implements WebMvcConfigurer {
     /**
      * 单独使用一个类便于判断 解决springdoc路径拼接重复问题
      *
-     * @author Lion Li
+     * @author Angus
      */
     static class PlusPaths extends Paths {
 

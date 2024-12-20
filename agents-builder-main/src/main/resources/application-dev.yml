@@ -124,6 +124,17 @@ system-config-resource:
   embed-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\embed.js
   default-workflow-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
 
+oss:
+  enabled: true
+  access-key: xxxxxxx
+  secret-key: xxxxxxxxxxxxxx
+  endpoint: oss-cn-hangzhou.aliyuncs.com
+  bucket-name: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  prefix: /agents-builder
+  domian:
+  region: cn-hangzhou
+  is-https: N
+  access-policy: public-read
 
 --- # mail 邮件发送
 #mail:

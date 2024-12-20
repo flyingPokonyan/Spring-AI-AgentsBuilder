@@ -20,7 +20,7 @@
 
         <dependency>
             <groupId>com.agents.builder</groupId>
-            <artifactId>agents-builder-common-redis</artifactId>
+            <artifactId>agents-builder-common-core</artifactId>
             <version>${revision}</version>
         </dependency>
 

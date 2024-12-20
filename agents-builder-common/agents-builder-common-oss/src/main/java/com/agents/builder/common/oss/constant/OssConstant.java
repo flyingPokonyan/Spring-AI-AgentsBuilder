@@ -11,16 +11,6 @@ import java.util.List;
 public interface OssConstant {
 
     /**
-     * 默认配置KEY
-     */
-    String DEFAULT_CONFIG_KEY = "sys_oss:default_config";
-
-    /**
-     * 预览列表资源开关Key
-     */
-    String PEREVIEW_LIST_RESOURCE_KEY = "sys.oss.previewListResource";
-
-    /**
      * 系统数据ids
      */
     List<Long> SYSTEM_DATA_IDS = Arrays.asList(1L, 2L, 3L, 4L);

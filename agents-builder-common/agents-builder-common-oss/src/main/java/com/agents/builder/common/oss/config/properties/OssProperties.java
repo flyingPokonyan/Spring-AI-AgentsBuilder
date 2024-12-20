@@ -1,6 +1,7 @@
-package com.agents.builder.common.oss.properties;
+package com.agents.builder.common.oss.config.properties;
 
 import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * OSS对象存储 配置属性
@@ -8,12 +9,8 @@ import lombok.Data;
  * @author Angus
  */
 @Data
+@ConfigurationProperties(prefix = "oss")
 public class OssProperties {
-
-    /**
-     * 租户id
-     */
-    private String tenantId;
 
     /**
      * 访问站点

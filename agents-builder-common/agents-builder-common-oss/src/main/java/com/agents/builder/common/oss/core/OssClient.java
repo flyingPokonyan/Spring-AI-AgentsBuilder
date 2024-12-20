@@ -21,7 +21,7 @@ import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.oss.constant.OssConstant;
 import com.agents.builder.common.oss.entity.UploadResult;
 import com.agents.builder.common.oss.exception.OssException;
-import com.agents.builder.common.oss.properties.OssProperties;
+import com.agents.builder.common.oss.config.properties.OssProperties;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -37,14 +37,11 @@ import java.util.Date;
  */
 public class OssClient {
 
-    private final String configKey;
-
     private final OssProperties properties;
 
     private final AmazonS3 client;
 
-    public OssClient(String configKey, OssProperties ossProperties) {
-        this.configKey = configKey;
+    public OssClient(OssProperties ossProperties) {
         this.properties = ossProperties;
         try {
             AwsClientBuilder.EndpointConfiguration endpointConfig =
@@ -196,9 +193,6 @@ public class OssClient {
     }
 
 
-    public String getConfigKey() {
-        return configKey;
-    }
 
     /**
      * 获取私有URL链接

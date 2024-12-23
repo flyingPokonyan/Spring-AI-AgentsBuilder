@@ -128,6 +128,15 @@ public class ApplicationController extends BaseController {
         return R.ok(applicationAccessTokenService.queryById(id));
     }
 
+    @PutMapping("/{id}/setting")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#id",operateType = OperateType.USE)
+    public R<?> updateSetting(@NotNull(message = "主键不能为空")
+                           @PathVariable Long id,ApplicationAccessTokenBo bo) {
+        bo.setApplicationId(id);
+        return R.ok(applicationAccessTokenService.updateByBo(bo));
+    }
+
     /**
      * 获取详细信息
      *

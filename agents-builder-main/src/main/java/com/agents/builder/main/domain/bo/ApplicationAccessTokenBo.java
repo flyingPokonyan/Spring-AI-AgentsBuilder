@@ -74,4 +74,44 @@ public class ApplicationAccessTokenBo extends BaseEntity {
 
     @JsonProperty("access_token_reset")
     private Boolean accessTokenReset = false;
+
+
+    @JsonProperty("show_history")
+    private Boolean showHistory;
+
+    @JsonProperty("draggable")
+    private Boolean draggable;
+
+    @JsonProperty("show_guide")
+    private Boolean showGuide;
+
+    @JsonProperty("avatar")
+    private String avatar;
+
+    @JsonProperty("avatar_url")
+    private String avatarUrl;
+
+    @JsonProperty("float_icon")
+    private String floatIcon;
+
+    @JsonProperty("float_icon_url")
+    private String floatIconUrl;
+
+    @JsonProperty("user_avatar")
+    private String userAvatar;
+
+    @JsonProperty("user_avatar_url")
+    private String userAvatarUrl;
+
+    @JsonProperty("disclaimer")
+    private Boolean disclaimer;
+
+    @JsonProperty("disclaimer_value")
+    private String disclaimerValue;
+
+    @JsonProperty("custom_theme")
+    private ApplicationAccessToken.CustomTheme customTheme;
+
+    @JsonProperty("float_location")
+    private ApplicationAccessToken.FloatLocation floatLocation;
 }

@@ -20,10 +20,7 @@ import com.agents.builder.main.domain.bo.*;
 import com.agents.builder.main.domain.dto.ChatMessageDto;
 import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
-import com.agents.builder.main.service.IApplicationService;
-import com.agents.builder.main.service.IDatasetService;
-import com.agents.builder.main.service.IFunctionLibService;
-import com.agents.builder.main.service.IModelService;
+import com.agents.builder.main.service.*;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +53,8 @@ public class ApplicationController extends BaseController {
     private final IModelService modelService;
 
     private final IFunctionLibService functionLibService;
+
+    private final IApplicationAccessTokenService applicationAccessTokenService;
 
     /**
      * 对话
@@ -119,6 +118,14 @@ public class ApplicationController extends BaseController {
     public R<ApplicationVo> getInfo(@NotNull(message = "主键不能为空")
                                      @PathVariable Long id) {
         return R.ok(applicationService.queryById(id));
+    }
+
+    @GetMapping("/{id}/setting")
+    @SaCheckPermission(PermissionConstants.APPLICATION_READ)
+    @CheckTargetOperate(value = "#id",operateType = OperateType.USE)
+    public R<?> getSetting(@NotNull(message = "主键不能为空")
+                                    @PathVariable Long id) {
+        return R.ok(applicationAccessTokenService.queryById(id));
     }
 
     /**

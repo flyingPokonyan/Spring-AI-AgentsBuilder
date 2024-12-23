@@ -2,7 +2,7 @@ package com.agents.builder.main.service;
 
 import com.agents.builder.common.core.enums.SettingType;
 import com.agents.builder.common.mail.utils.MailAccount;
-import com.agents.builder.main.domain.SystemSetting;
+import com.agents.builder.main.domain.dto.DisplaySettingsDto;
 import com.agents.builder.main.domain.vo.SystemSettingVo;
 import com.agents.builder.main.domain.bo.SystemSettingBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -57,4 +57,6 @@ public interface ISystemSettingService {
     Boolean emailTest(Map<String, Object> emailSetting);
 
     MailAccount buildEmailAccount(Map<String, Object> emailSetting);
+
+    Boolean saveOrUpdateDisplaySetting(DisplaySettingsDto dto);
 }

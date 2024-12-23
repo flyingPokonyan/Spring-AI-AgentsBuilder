@@ -4,9 +4,13 @@ import cn.hutool.core.io.FileUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.codec.binary.Hex;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 
 /**
  * 文件处理工具类
@@ -39,5 +43,35 @@ public class FileUtils extends FileUtil {
     public static String percentEncode(String s) {
         String encode = URLEncoder.encode(s, StandardCharsets.UTF_8);
         return encode.replaceAll("\\+", "%20");
+    }
+
+
+    /**
+     * 获取文件md5值
+     *
+     * @param inputStream 文件输入流
+     * @return {@link String} 文件md5值
+     */
+    public static String getMd5(InputStream inputStream) {
+        try {
+            MessageDigest md5 = MessageDigest.getInstance("md5");
+            byte[] buffer = new byte[8192];
+            int length;
+            while ((length = inputStream.read(buffer)) != -1) {
+                md5.update(buffer, 0, length);
+            }
+            return new String(Hex.encodeHex(md5.digest()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        } finally {
+            try {
+                if (inputStream != null) {
+                    inputStream.close();
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }

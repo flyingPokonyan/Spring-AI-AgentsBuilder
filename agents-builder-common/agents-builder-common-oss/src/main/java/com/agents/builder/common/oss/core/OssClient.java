@@ -2,8 +2,14 @@ package com.agents.builder.common.oss.core;
 
 import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.util.IdUtil;
+import com.agents.builder.common.core.utils.DateUtils;
+import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.oss.config.properties.OssProperties;
+import com.agents.builder.common.oss.constant.OssConstant;
+import com.agents.builder.common.oss.entity.UploadResult;
 import com.agents.builder.common.oss.enumd.AccessPolicyType;
 import com.agents.builder.common.oss.enumd.PolicyType;
+import com.agents.builder.common.oss.exception.OssException;
 import com.amazonaws.ClientConfiguration;
 import com.amazonaws.HttpMethod;
 import com.amazonaws.Protocol;
@@ -16,12 +22,6 @@ import com.amazonaws.services.s3.AmazonS3;
 import com.amazonaws.services.s3.AmazonS3Client;
 import com.amazonaws.services.s3.AmazonS3ClientBuilder;
 import com.amazonaws.services.s3.model.*;
-import com.agents.builder.common.core.utils.DateUtils;
-import com.agents.builder.common.core.utils.StringUtils;
-import com.agents.builder.common.oss.constant.OssConstant;
-import com.agents.builder.common.oss.entity.UploadResult;
-import com.agents.builder.common.oss.exception.OssException;
-import com.agents.builder.common.oss.config.properties.OssProperties;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -252,5 +252,8 @@ public class OssClient {
         builder.append("/*\"\n}\n],\n\"Version\": \"2012-10-17\"\n}\n");
         return builder.toString();
     }
+
+
+
 
 }

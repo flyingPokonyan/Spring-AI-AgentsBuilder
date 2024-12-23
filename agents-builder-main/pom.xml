@@ -24,6 +24,12 @@
             <version>${revision}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.agents.builder</groupId>
+            <artifactId>agents-builder-common-oss</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
 
         <dependency>
             <groupId>com.agents.builder</groupId>

@@ -126,15 +126,17 @@ system-config-resource:
 
 oss:
   enabled: true
-  access-key: xxxxxxx
-  secret-key: xxxxxxxxxxxxxx
-  endpoint: oss-cn-hangzhou.aliyuncs.com
-  bucket-name: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-  prefix: /agents-builder
-  domian:
-  region: cn-hangzhou
+  access-key: minioadmin
+  secret-key: minioadmin
+  # 云服务厂商必填
+  endpoint: 10.1.249.198:9000
+  bucket-name: ai-app-builder
+  prefix:
+  # minio必填
+  domain:
+  region:
   is-https: N
-  access-policy: public-read
+  access-policy: 2
 
 --- # mail 邮件发送
 #mail:

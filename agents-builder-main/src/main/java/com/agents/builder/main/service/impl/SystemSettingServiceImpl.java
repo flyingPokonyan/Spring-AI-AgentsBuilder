@@ -1,29 +1,37 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.enums.SettingType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
-import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.core.utils.file.FileUtils;
 import com.agents.builder.common.mail.utils.MailAccount;
 import com.agents.builder.common.mail.utils.MailUtils;
-import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import jakarta.mail.Session;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import com.agents.builder.main.domain.bo.SystemSettingBo;
-import com.agents.builder.main.domain.vo.SystemSettingVo;
+import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.oss.core.OssClient;
+import com.agents.builder.common.oss.entity.UploadResult;
 import com.agents.builder.main.domain.SystemSetting;
+import com.agents.builder.main.domain.bo.SystemSettingBo;
+import com.agents.builder.main.domain.dto.DisplaySettingsDto;
+import com.agents.builder.main.domain.vo.SystemSettingVo;
 import com.agents.builder.main.mapper.SystemSettingMapper;
 import com.agents.builder.main.service.ISystemSettingService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.tools.imageio.ImageIOUtil;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Collection;
 
 /**
  * Service业务层处理
@@ -38,11 +46,13 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
 
     private final SystemSettingMapper baseMapper;
 
+    private final OssClient ossClient;
+
     /**
      * 查询
      */
     @Override
-    public SystemSettingVo queryById(Long id){
+    public SystemSettingVo queryById(Long id) {
         return baseMapper.selectVoById(id);
     }
 
@@ -99,7 +109,7 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
     /**
      * 保存前的数据校验
      */
-    private void validEntityBeforeSave(SystemSetting entity){
+    private void validEntityBeforeSave(SystemSetting entity) {
         //TODO 做一些数据校验,如唯一约束
     }
 
@@ -108,7 +118,7 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
      */
     @Override
     public Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid) {
-        if(isValid){
+        if (isValid) {
             //TODO 做一些业务上的校验,判断是否需要校验
         }
         return baseMapper.deleteBatchIds(ids) > 0;
@@ -117,30 +127,62 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
     @Override
     public SystemSettingVo getByType(SettingType settingType) {
         return baseMapper.selectVoOne(new LambdaQueryWrapper<SystemSetting>()
-                .eq(SystemSetting::getType,settingType.getCode()));
+                .eq(SystemSetting::getType, settingType.getCode()));
     }
 
     @Override
     public Boolean saveOrUpdateEmailSetting(Map<String, Object> emailSetting) {
-        SystemSettingVo settingVo = getByType(SettingType.EMAIL);
+        return saveOrUpdate(SettingType.EMAIL, emailSetting);
+    }
+
+    private Boolean saveOrUpdate(SettingType settingType, Map<String, Object> settingMap) {
+        SystemSettingVo settingVo = getByType(settingType);
         SystemSettingBo settingBo = new SystemSettingBo();
-        settingBo.setMeta(emailSetting);
-        if (settingVo!=null) {
+        settingBo.setMeta(settingMap);
+        if (settingVo != null) {
             settingBo.setId(settingVo.getId());
             return updateByBo(settingBo);
         }
-        settingBo.setType(SettingType.EMAIL.getCode());
+        settingBo.setType(settingType.getCode());
         return insertByBo(settingBo);
+    }
+
+
+    @Override
+    @SneakyThrows
+    public Boolean saveOrUpdateDisplaySetting(DisplaySettingsDto dto) {
+        Map<String, Object> map = BeanUtil.beanToMap(dto);
+
+        String basePath = SettingType.DISPLAY.getName() + "/";
+        if (dto.getLoginLogo() != null && !(dto.getLoginLogo() instanceof String)) {
+            MultipartFile loginLogo = (MultipartFile) dto.getLoginLogo();
+            UploadResult loginLogoRes = ossClient.upload(loginLogo.getInputStream(), basePath + FileUtils.getMd5(loginLogo.getInputStream()), MediaType.IMAGE_JPEG_VALUE);
+            map.put("loginLogo", loginLogoRes.getUrl());
+        }
+
+        if (dto.getIcon() != null && !(dto.getIcon() instanceof String)) {
+            MultipartFile icon = (MultipartFile) dto.getIcon();
+            UploadResult iconRes = ossClient.upload(icon.getInputStream(), basePath + FileUtils.getMd5(icon.getInputStream()), MediaType.IMAGE_JPEG_VALUE);
+            map.put("icon", iconRes.getUrl());
+        }
+
+        if (dto.getLoginImage() != null && !(dto.getLoginImage() instanceof String)) {
+            MultipartFile loginImage = (MultipartFile) dto.getLoginImage();
+            UploadResult loginImageRes = ossClient.upload(loginImage.getInputStream(), basePath + FileUtils.getMd5(loginImage.getInputStream()), MediaType.IMAGE_JPEG_VALUE);
+            map.put("loginImage", loginImageRes.getUrl());
+        }
+
+        return saveOrUpdate(SettingType.DISPLAY, map);
     }
 
     @Override
     public Boolean emailTest(Map<String, Object> emailSetting) {
         MailAccount mailAccount = buildEmailAccount(emailSetting);
         try {
-            MailUtils.send(mailAccount,mailAccount.getUser(), "测试邮件", "这是一封测试邮件，无需回复。", false);
+            MailUtils.send(mailAccount, mailAccount.getUser(), "测试邮件", "这是一封测试邮件，无需回复。", false);
         } catch (Exception e) {
-            log.error("测试邮件发送失败",e);
-            throw new ServiceException("测试失败"+e.getMessage());
+            log.error("测试邮件发送失败", e);
+            throw new ServiceException("测试失败" + e.getMessage());
         }
         return true;
     }
@@ -150,11 +192,13 @@ public class SystemSettingServiceImpl implements ISystemSettingService {
         account.setHost((String) emailSetting.get("email_host"));
         account.setPort(Integer.parseInt((String) emailSetting.get("email_port")));
         account.setAuth(true);
-        account.setFrom("Agents Builder Plant Form"+"<"+emailSetting.get("from_email")+">");
+        account.setFrom("Agents Builder Plant Form" + "<" + emailSetting.get("from_email") + ">");
         account.setUser((String) emailSetting.get("from_email"));
         account.setPass((String) emailSetting.get("email_host_password"));
         account.setStarttlsEnable((Boolean) emailSetting.get("email_use_tls"));
         account.setSslEnable((Boolean) emailSetting.get("email_use_ssl"));
         return account;
     }
+
+
 }

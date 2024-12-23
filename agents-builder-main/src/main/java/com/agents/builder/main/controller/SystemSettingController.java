@@ -2,12 +2,11 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.enums.SettingType;
+import com.agents.builder.main.domain.dto.DisplaySettingsDto;
 import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +16,7 @@ import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
-import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.SystemSettingVo;
 import com.agents.builder.main.domain.bo.SystemSettingBo;
 import com.agents.builder.main.service.ISystemSettingService;
@@ -99,6 +95,21 @@ public class SystemSettingController extends BaseController {
     @SaCheckPermission(PermissionConstants.SETTING_UPDATE)
     public R<Void> testEmailSetting(@RequestBody Map<String, Object> emailSetting) {
         return toAjax(systemSettingService.emailTest(emailSetting));
+    }
+
+
+    @Log(title = "", businessType = BusinessType.UPDATE)
+    @PostMapping("/display/update")
+    @SaCheckPermission(PermissionConstants.SETTING_UPDATE)
+    public R<Void> saveOrUpdateDisplaySetting(DisplaySettingsDto dto) {
+        return toAjax(systemSettingService.saveOrUpdateDisplaySetting(dto));
+    }
+
+    @GetMapping("/display/info")
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
+    public R<?> getDisplayInfo() {
+        SystemSettingVo settingVo = systemSettingService.getByType(SettingType.DISPLAY);
+        return R.ok(settingVo==null?null:settingVo.getMeta());
     }
 
     /**

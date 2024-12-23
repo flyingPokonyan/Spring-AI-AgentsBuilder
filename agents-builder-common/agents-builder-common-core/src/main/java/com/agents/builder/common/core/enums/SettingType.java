@@ -10,7 +10,8 @@ public enum SettingType {
     EMAIL(0,"邮箱"),
 
     RSA(1,"私钥秘钥"),
-    ;
+
+    DISPLAY(2, "显示");
 
     private Integer code;
 

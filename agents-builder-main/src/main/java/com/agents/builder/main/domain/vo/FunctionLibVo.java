@@ -78,4 +78,5 @@ public class FunctionLibVo extends BaseEntity implements Serializable {
     private String permissionType;
 
 
+    private String language;
 }

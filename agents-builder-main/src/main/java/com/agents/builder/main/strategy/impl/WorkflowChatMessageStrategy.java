@@ -51,7 +51,7 @@ public class WorkflowChatMessageStrategy extends ChatMessageCommon {
             chainResult = workflowExecutor.execute(new HashMap<>(Map.of("question", chatMessage.getMessage(),
                     "session_id", chatMessage.getChatId().toString(),
                     "isTempChat",chatMessage.getIsTempChat(),
-                    "record_id", chatMessage.getChatId(),
+                    "record_id", chatMessage.getRecordId(),
                     "stream",isStream)), chatMessage.getApp().getWorkFlow(),chatMessage.getUserParams(),chatMessage.getApiParams());
         } catch (Exception e) {
             log.error("工作流执行发生异常",e);

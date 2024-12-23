@@ -63,7 +63,7 @@ public class AiNode extends ChainNode {
         String system = (String) nodeData.get("system");
         Integer dialogueNumber = (Integer) nodeData.get("dialogue_number");
         thisChain = chain;
-        log.info("workflow==> 开始执行Agent节点 data: {}",nodeData);
+        log.info("workflow==> 开始执行AI节点 data: {}",nodeData);
 
         // 获取历史会话
 

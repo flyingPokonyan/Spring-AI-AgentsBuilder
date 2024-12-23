@@ -41,13 +41,13 @@ public class ServiceNodeConverter implements NodeConverter {
         String jsonNode = JSON.toJSONString(node);
         ChainNode chainNode = NODE_CACHE.getIfPresent(jsonNode);
         if (chainNode!=null){
-            log.info("从缓存获取节点信息");
+            log.info("从缓存获取: {} 节点: {}信息", node.getType(), node.getId());
             chainNode.setContext(new HashMap<>());
             return chainNode;
         }
         String id = node.getId();
-        Map<String, Object> properties = node.getProperties();
         String type = node.getType();
+        Map<String, Object> properties = node.getProperties();
         String name = (String) properties.get("stepName");
         Map<String, Object> nodeData = (Map<String, Object>) properties.get("node_data");
         Map<String, Object> config = (Map<String, Object>) properties.get("config");

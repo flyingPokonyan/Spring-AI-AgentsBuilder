@@ -9,6 +9,8 @@ import com.agents.builder.common.core.workflow.node.NodeResult;
 import com.agents.builder.common.script.ScriptExecutor;
 import com.agents.builder.common.script.context.ScriptExecutorContext;
 import com.agents.builder.common.script.enums.ScriptLanguage;
+import com.agents.builder.main.domain.vo.FunctionLibVo;
+import com.agents.builder.main.service.IFunctionLibService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -26,6 +28,7 @@ public class FunctionLibNode extends ChainNode {
 
     private static ScriptExecutorContext scriptExecutorContext = SpringUtils.getBean(ScriptExecutorContext.class);
 
+    private static IFunctionLibService functionLibService = SpringUtils.getBean(IFunctionLibService.class);
 
     public FunctionLibNode(String id, String type, String name, Map<String, Object> nodeData, Map<String, Object> context, Map<String, Object> properties, Map<String, Object> config) {
         super(id, type, name, nodeData, context, properties, config);
@@ -37,8 +40,9 @@ public class FunctionLibNode extends ChainNode {
         log.info("workflow==> 开始执行 Function-Lib 节点 data: {}", nodeData);
         thisChain = chain;
         long startTime = System.currentTimeMillis();
-        String code = (String) nodeData.get("code");
-        String language = (String) nodeData.get("language");
+        Long functionLibId = Long.parseLong(nodeData.get("function_lib_id").toString());
+        FunctionLibVo functionLibVo = functionLibService.queryById(functionLibId);
+
         List<Map<String, Object>> fieldList = (List<Map<String, Object>>) nodeData.get("input_field_list");
 
         Map<String, Object> parameters = fieldList.stream()
@@ -47,9 +51,9 @@ public class FunctionLibNode extends ChainNode {
 
         context.put("params", parameters);
 
-        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(language).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + language));
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(functionLibVo.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + functionLibVo.getLanguage()));
 
-        Object resultObj = scriptExecutor.execute(code, parameters);
+        Object resultObj = scriptExecutor.execute(functionLibVo.getCode(), parameters);
 
 
         Object answer = null;

@@ -22,6 +22,9 @@ public class ChatMessageVo {
 
     private Long id;
 
+    @JsonProperty("chat_record_id")
+    private Long chatRecordId;
+
     private Boolean operate;
 
 }

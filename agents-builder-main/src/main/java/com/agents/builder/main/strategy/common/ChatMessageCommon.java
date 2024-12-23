@@ -105,6 +105,7 @@ public abstract class ChatMessageCommon implements ChatMessageStrategy {
     protected ChatMessageVo buildChatMessageVo(String content, ChatMessage chatMessage, boolean isEnd) {
         ChatMessageVo messageVo = ChatMessageVo.builder()
                 .id(chatMessage.getRecordId())
+                .chatRecordId(chatMessage.getRecordId())
                 .chatId(chatMessage.getChatId())
                 .content(content)
                 .operate(true)

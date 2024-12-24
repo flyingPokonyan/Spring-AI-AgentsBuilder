@@ -16,8 +16,8 @@ import com.agents.builder.main.strategy.common.SearchCommon;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.vectorstore.MilvusVectorStore;
 import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 
 import static com.agents.builder.main.constants.DocMetaData.METADATA_PARAGRAPH_ID;
 import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
-import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.AND;
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.EQ;
 
 @Service
@@ -59,16 +58,16 @@ public class EmbeddingSearch extends SearchCommon {
 
         datasetVoList.forEach(datasetVo ->{
             ModelVo modelVo = modelVoMap.get(datasetVo.getEmbeddingModeId());
-            MilvusVectorStore milvusVectorStore = buildVectorStore(buildEmbeddingModel(modelVo), "text_" + datasetVo.getId(),null);
+            VectorStore vectorStore = buildVectorStore(buildEmbeddingModel(modelVo), "text_" + datasetVo.getId(),null);
 
-            futureList.add(CompletableFuture.supplyAsync(()->similaritySearch(dto, milvusVectorStore), threadPoolTaskExecutor));
+            futureList.add(CompletableFuture.supplyAsync(()->similaritySearch(dto, vectorStore), threadPoolTaskExecutor));
         });
 
         return futureList.stream().flatMap(future-> future.join().stream()).collect(Collectors.toList());
     }
 
-    private List<ParagraphVo> similaritySearch(SearchDto dto, MilvusVectorStore milvusVectorStore) {
-        List<Document> documents = milvusVectorStore.similaritySearch(buildSimilaritySearchRequest(dto));
+    private List<ParagraphVo> similaritySearch(SearchDto dto, VectorStore vectorStore) {
+        List<Document> documents = vectorStore.similaritySearch(buildSimilaritySearchRequest(dto));
         if (CollUtil.isEmpty(documents)){
             return Collections.emptyList();
         }
@@ -107,7 +106,7 @@ public class EmbeddingSearch extends SearchCommon {
         return builder.build(modelVo.getCredential().getApiKey(),modelVo.getCredential().getApiBase(),modelVo.getModelName());
     }
 
-    protected MilvusVectorStore buildVectorStore(EmbeddingModel embeddingModel,String collectionName,String databaseName){
+    protected VectorStore buildVectorStore(EmbeddingModel embeddingModel, String collectionName, String databaseName){
         return vectorStoreBuilder.build(embeddingModel,collectionName,databaseName,false);
     }
 

@@ -5,18 +5,22 @@ import com.agents.builder.common.ai.strategy.context.EmbeddingModelBuilderContex
 import com.agents.builder.common.core.exception.ServiceException;
 import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
+import io.milvus.common.clientenum.ConsistencyLevelEnum;
+import io.milvus.grpc.DataType;
+import io.milvus.grpc.DescribeIndexResponse;
 import io.milvus.param.IndexType;
 import io.milvus.param.MetricType;
 import io.milvus.param.R;
 import io.milvus.param.RpcStatus;
-import io.milvus.param.collection.DropCollectionParam;
-import io.milvus.param.collection.HasCollectionParam;
+import io.milvus.param.collection.*;
+import io.milvus.param.index.CreateIndexParam;
+import io.milvus.param.index.DescribeIndexParam;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.autoconfigure.vectorstore.milvus.MilvusVectorStoreProperties;
 import org.springframework.ai.embedding.BatchingStrategy;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.vectorstore.MilvusVectorStore;
+
 import org.springframework.ai.vectorstore.observation.VectorStoreObservationConvention;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
@@ -42,35 +46,35 @@ public class VectorStoreBuilder {
 
     private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
 
-    private Map<EmbeddingModel,MilvusVectorStore> VECTOR_STORE_CACHE = new ConcurrentHashMap<>();
+    private Map<EmbeddingModel, CustomMilvusVectorStore> VECTOR_STORE_CACHE = new ConcurrentHashMap<>();
 
 
-    public MilvusVectorStore build(String provider, String modelName, String apiBase, String apiKey,String collectionName,String databaseName,boolean initialize) {
+    public CustomMilvusVectorStore build(String provider, String modelName, String apiBase, String apiKey, String collectionName, String databaseName, boolean initialize) {
         EmbeddingModelBuilder embeddingModelBuilder = embeddingModelBuilderContext.getService(provider, () -> new ServiceException("暂不支持该厂商"));
 
-        return build(embeddingModelBuilder.build(apiKey,apiBase,modelName),collectionName,databaseName,initialize);
+        return build(embeddingModelBuilder.build(apiKey, apiBase, modelName), collectionName, databaseName, initialize);
 
     }
 
-    public synchronized MilvusVectorStore build(EmbeddingModel embeddingModel,String collectionName,String databaseName,boolean initialize) {
-        MilvusVectorStore vectorStore = VECTOR_STORE_CACHE.get(embeddingModel);
+    public synchronized CustomMilvusVectorStore build(EmbeddingModel embeddingModel, String collectionName, String databaseName, boolean initialize) {
+        CustomMilvusVectorStore vectorStore = VECTOR_STORE_CACHE.get(embeddingModel);
         if (vectorStore != null) {
             return vectorStore;
         }
-        MilvusVectorStore.MilvusVectorStoreConfig config
-                = MilvusVectorStore.MilvusVectorStoreConfig.builder()
+        CustomMilvusVectorStore.MilvusVectorStoreConfig config
+                = CustomMilvusVectorStore.MilvusVectorStoreConfig.builder()
                 .withCollectionName(Optional.ofNullable(collectionName).orElse(properties.getCollectionName()))
                 .withDatabaseName(Optional.ofNullable(databaseName).orElse(properties.getDatabaseName()))
                 .withIndexType(IndexType.valueOf(properties.getIndexType().name()))
                 .withMetricType(MetricType.valueOf(properties.getMetricType().name()))
                 .withIndexParameters(properties.getIndexParameters())
                 .withEmbeddingDimension(properties.getEmbeddingDimension()).build();
-        MilvusVectorStore milvusVectorStore = new MilvusVectorStore(milvusClient, embeddingModel, config, initialize, batchingStrategy, (ObservationRegistry) observationRegistry.getIfUnique(() -> {
+        CustomMilvusVectorStore milvusVectorStore = new CustomMilvusVectorStore(milvusClient, embeddingModel, config, initialize, batchingStrategy, (ObservationRegistry) observationRegistry.getIfUnique(() -> {
             return ObservationRegistry.NOOP;
         }), (VectorStoreObservationConvention) customObservationConvention.getIfAvailable(() -> {
             return null;
         }));
-        VECTOR_STORE_CACHE.put(embeddingModel,milvusVectorStore);
+        VECTOR_STORE_CACHE.put(embeddingModel, milvusVectorStore);
 
         return milvusVectorStore;
     }
@@ -83,16 +87,23 @@ public class VectorStoreBuilder {
         VECTOR_STORE_CACHE.remove(embeddingModel);
     }
 
-    public void initialize(EmbeddingModel embeddingModel,String collectionName,String databaseName) {
+    public void initialize(EmbeddingModel embeddingModel, String collectionName, String databaseName) {
         try {
-            MilvusVectorStore vectorStore = build(embeddingModel, collectionName, databaseName, true);
+            CustomMilvusVectorStore vectorStore = build(embeddingModel, collectionName, databaseName, true);
             VECTOR_STORE_CACHE.put(embeddingModel, vectorStore);
             vectorStore.afterPropertiesSet();
         } catch (Exception e) {
-            log.error("初始化向量库失败",e);
+            log.error("初始化向量库失败", e);
             throw new ServiceException("初始化向量库失败");
         }
     }
+
+
+
+
+
+
+
 
     public void deleteCollection(String collectionName) {
         Boolean exist = this.milvusClient
@@ -108,8 +119,8 @@ public class VectorStoreBuilder {
                 .withCollectionName(collectionName)
                 .withDatabaseName(properties.getDatabaseName()).build());
 
-        if (rpcStatusR.getException()!= null){
-            log.error("删除向量库失败",rpcStatusR.getException());
+        if (rpcStatusR.getException() != null) {
+            log.error("删除向量库失败", rpcStatusR.getException());
             throw new ServiceException("删除向量库失败");
         }
     }

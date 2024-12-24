@@ -9,6 +9,7 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Set;
 
@@ -75,43 +76,32 @@ public class ApplicationAccessTokenBo extends BaseEntity {
     @JsonProperty("access_token_reset")
     private Boolean accessTokenReset = false;
 
+    private Boolean show_history;
 
-    @JsonProperty("show_history")
-    private Boolean showHistory;
-
-    @JsonProperty("draggable")
     private Boolean draggable;
 
-    @JsonProperty("show_guide")
-    private Boolean showGuide;
+    private Boolean show_guide;
 
-    @JsonProperty("avatar")
-    private String avatar;
+    private Object avatar;
 
     @JsonProperty("avatar_url")
     private String avatarUrl;
 
-    @JsonProperty("float_icon")
-    private String floatIcon;
+    private Object float_icon;
 
     @JsonProperty("float_icon_url")
     private String floatIconUrl;
 
-    @JsonProperty("user_avatar")
-    private String userAvatar;
+    private Object user_avatar;
 
     @JsonProperty("user_avatar_url")
     private String userAvatarUrl;
 
-    @JsonProperty("disclaimer")
     private Boolean disclaimer;
 
-    @JsonProperty("disclaimer_value")
-    private String disclaimerValue;
+    private String disclaimer_value;
 
-    @JsonProperty("custom_theme")
-    private ApplicationAccessToken.CustomTheme customTheme;
+    private String custom_theme;
 
-    @JsonProperty("float_location")
-    private ApplicationAccessToken.FloatLocation floatLocation;
+    private String float_location;
 }

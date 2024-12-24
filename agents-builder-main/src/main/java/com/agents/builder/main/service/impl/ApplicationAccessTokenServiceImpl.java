@@ -4,11 +4,15 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.UUID;
+import cn.hutool.core.util.StrUtil;
 import com.agents.builder.common.core.exception.ChatLimitException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.core.utils.file.FileUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.oss.core.OssClient;
+import com.agents.builder.common.oss.entity.UploadResult;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.main.domain.ApplicationAccessToken;
@@ -16,11 +20,15 @@ import com.agents.builder.main.domain.bo.ApplicationAccessTokenBo;
 import com.agents.builder.main.domain.vo.ApplicationAccessTokenVo;
 import com.agents.builder.main.mapper.ApplicationAccessTokenMapper;
 import com.agents.builder.main.service.IApplicationAccessTokenService;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collection;
 import java.util.Date;
@@ -38,6 +46,8 @@ import java.util.Map;
 public class ApplicationAccessTokenServiceImpl implements IApplicationAccessTokenService {
 
     private final ApplicationAccessTokenMapper baseMapper;
+
+    private final OssClient ossClient;
 
     /**
      * 查询
@@ -92,8 +102,38 @@ public class ApplicationAccessTokenServiceImpl implements IApplicationAccessToke
      * 修改
      */
     @Override
+    @SneakyThrows
     public ApplicationAccessTokenVo updateByBo(ApplicationAccessTokenBo bo) {
+        String baseUrl = "embed/";
+        if (bo.getAvatar()!=null && !(bo.getAvatar() instanceof String)){
+            MultipartFile avatar = (MultipartFile) bo.getAvatar();
+            UploadResult result = ossClient.upload(avatar.getInputStream(), baseUrl+ FileUtils.getMd5(avatar.getInputStream()), avatar.getContentType());
+            bo.setAvatarUrl(result.getUrl());
+        }
+
+        if (bo.getFloat_icon()!=null  && !(bo.getFloat_icon() instanceof String)){
+            MultipartFile icon = (MultipartFile) bo.getFloat_icon();
+            UploadResult result = ossClient.upload(icon.getInputStream(), baseUrl+ FileUtils.getMd5(icon.getInputStream()), icon.getContentType());
+            bo.setFloatIconUrl(result.getUrl());
+        }
+
+        if (bo.getUser_avatar()!=null  && !(bo.getUser_avatar() instanceof String)){
+            MultipartFile userAvatar = (MultipartFile) bo.getUser_avatar();
+            UploadResult result = ossClient.upload(userAvatar.getInputStream(), baseUrl+ FileUtils.getMd5(userAvatar.getInputStream()), userAvatar.getContentType());
+            bo.setUserAvatarUrl(result.getUrl());
+        }
+
         ApplicationAccessToken update = MapstructUtils.convert(bo, ApplicationAccessToken.class);
+        if (StrUtil.isNotBlank(bo.getCustom_theme())) {
+            update.setCustomTheme(JSONObject.parseObject(bo.getCustom_theme(),ApplicationAccessToken.CustomTheme.class));
+        }
+        update.setDisclaimerValue(bo.getDisclaimer_value());
+        if (StrUtil.isNotBlank(bo.getFloat_location())) {
+            update.setFloatLocation(JSONObject.parseObject(bo.getFloat_location(),ApplicationAccessToken.FloatLocation.class));
+        }
+        update.setShowHistory(bo.getShow_history());
+        update.setShowGuide(bo.getShow_guide());
+        update.setShowSource(bo.getShowSource());
         validEntityBeforeSave(update);
         baseMapper.updateById(update);
         return queryById(update.getApplicationId());

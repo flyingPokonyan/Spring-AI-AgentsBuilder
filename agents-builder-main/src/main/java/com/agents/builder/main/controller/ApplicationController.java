@@ -125,7 +125,11 @@ public class ApplicationController extends BaseController {
     @CheckTargetOperate(value = "#id",operateType = OperateType.USE)
     public R<?> getSetting(@NotNull(message = "主键不能为空")
                                     @PathVariable Long id) {
-        return R.ok(applicationAccessTokenService.queryById(id));
+        ApplicationAccessTokenVo accessTokenVo = applicationAccessTokenService.queryById(id);
+        accessTokenVo.setAvatar(accessTokenVo.getAvatarUrl());
+        accessTokenVo.setUserAvatar(accessTokenVo.getUserAvatarUrl());
+        accessTokenVo.setFloatIcon(accessTokenVo.getFloatIconUrl());
+        return R.ok(accessTokenVo);
     }
 
     @PutMapping("/{id}/setting")

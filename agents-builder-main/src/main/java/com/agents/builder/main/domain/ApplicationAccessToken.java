@@ -68,19 +68,10 @@ public class ApplicationAccessToken extends BaseEntity {
     private Boolean showGuide;
 
 
-    private String avatar;
-
-
     private String avatarUrl;
 
 
-    private String floatIcon;
-
-
     private String floatIconUrl;
-
-
-    private String userAvatar;
 
 
     private String userAvatarUrl;
@@ -99,11 +90,11 @@ public class ApplicationAccessToken extends BaseEntity {
 
     @Data
     public static class CustomTheme {
-        @JsonProperty("theme_color")
-        private String themeColor;
 
-        @JsonProperty("header_font_color")
-        private String headerFontColor;
+        private String theme_color;
+
+
+        private String header_font_color;
     }
 
     @Data
@@ -114,19 +105,16 @@ public class ApplicationAccessToken extends BaseEntity {
 
         @Data
         public static class Y {
-            @JsonProperty("type")
+
             private String type = "bottom";
 
-            @JsonProperty("value")
             private Integer value = 0;
         }
 
         @Data
         public static class X {
-            @JsonProperty("type")
             private String type = "right";
 
-            @JsonProperty("value")
             private Integer value = 0;
 
         }

@@ -3,6 +3,7 @@ package com.agents.builder.main.controller;
 import java.util.List;
 import java.util.Map;
 
+import cn.dev33.satoken.annotation.SaIgnore;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.enums.SettingType;
 import com.agents.builder.main.domain.dto.DisplaySettingsDto;
@@ -106,10 +107,25 @@ public class SystemSettingController extends BaseController {
     }
 
     @GetMapping("/display/info")
+    @SaIgnore
     @SaCheckPermission(PermissionConstants.SETTING_READ)
     public R<?> getDisplayInfo() {
         SystemSettingVo settingVo = systemSettingService.getByType(SettingType.DISPLAY);
         return R.ok(settingVo==null?null:settingVo.getMeta());
+    }
+
+    @GetMapping("/auth/types")
+    @SaIgnore
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
+    public R<?> getAuthTypes() {
+        return R.ok();
+    }
+
+    @GetMapping("/qr_type")
+    @SaIgnore
+    @SaCheckPermission(PermissionConstants.SETTING_READ)
+    public R<?> getQrType() {
+        return R.ok();
     }
 
     /**

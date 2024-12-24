@@ -85,20 +85,22 @@ public class ApplicationAccessTokenVo extends BaseEntity implements Serializable
     @JsonProperty("show_guide")
     private Boolean showGuide;
 
-    @JsonProperty("avatar")
+
     private String avatar;
 
     @JsonProperty("avatar_url")
     private String avatarUrl;
 
+    @JsonProperty("user_avatar")
+    private String userAvatar;
+
     @JsonProperty("float_icon")
     private String floatIcon;
+
 
     @JsonProperty("float_icon_url")
     private String floatIconUrl;
 
-    @JsonProperty("user_avatar")
-    private String userAvatar;
 
     @JsonProperty("user_avatar_url")
     private String userAvatarUrl;

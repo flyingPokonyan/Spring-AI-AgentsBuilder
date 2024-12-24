@@ -10,6 +10,7 @@ import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import jakarta.validation.constraints.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -143,5 +144,7 @@ public class ApplicationBo extends BaseEntity {
 
     @JsonProperty("clean_time")
     private Integer cleanTime;
+
+    private MultipartFile file;
 
 }

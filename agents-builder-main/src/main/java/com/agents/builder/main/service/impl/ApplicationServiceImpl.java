@@ -10,11 +10,14 @@ import com.agents.builder.common.core.exception.StreamException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.ServletUtils;
 import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.core.utils.file.FileUtils;
 import com.agents.builder.common.core.workflow.LfNode;
 import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.core.workflow.enums.NodeType;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.oss.core.OssClient;
+import com.agents.builder.common.oss.entity.UploadResult;
 import com.agents.builder.common.redis.utils.RedisUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.constants.ChatConstants;
@@ -35,6 +38,7 @@ import com.agents.builder.main.strategy.context.ChatMessageContext;
 import com.agents.builder.main.strategy.context.SearchContext;
 import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -44,6 +48,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 
 import java.io.File;
@@ -87,6 +92,8 @@ public class ApplicationServiceImpl implements IApplicationService {
     private final ITeamMemberPermissionService teamMemberPermissionService;
 
     private final UserMapper userMapper;
+
+    private final OssClient ossClient;
 
 
     /**
@@ -460,6 +467,15 @@ public class ApplicationServiceImpl implements IApplicationService {
         List<Long> appIds = userTargetPermissions.stream().filter(item -> !appId.equals(item.getTarget()) && item.getOperate().get("USE") || item.getOperate().get("MANAGE")).map(TeamMemberPermissionVo::getTarget).collect(Collectors.toList());
 
         return baseMapper.selectVoBatchIds(appIds);
+    }
+
+    @Override
+    @SneakyThrows
+    public Boolean editIcon(Long id, MultipartFile file) {
+        UploadResult result = ossClient.upload(file.getInputStream(), "icon/" + FileUtils.getMd5(file.getInputStream()), file.getContentType());
+        return baseMapper.update(new LambdaUpdateWrapper<Application>()
+                .set(Application::getIcon, result.getUrl())
+                .eq(Application::getId, id)) > 0;
     }
 
     private List<Application> getByUser(Long userId) {

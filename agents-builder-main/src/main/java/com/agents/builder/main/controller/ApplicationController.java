@@ -266,12 +266,11 @@ public class ApplicationController extends BaseController {
 
 
     @Log(title = "", businessType = BusinessType.UPDATE)
-    @RepeatSubmit()
     @PutMapping("/{id}/edit_icon")
     @SaCheckPermission(PermissionConstants.APPLICATION_UPDATE)
     @CheckTargetOperate(value = "#id",operateType = OperateType.MANAGE)
-    public R<Void> editIcon(@PathVariable Long id,@Validated(EditGroup.class)  ApplicationBo bo) {
-        return toAjax(applicationService.updateByBo(bo));
+    public R<Void> editIcon(@PathVariable Long id, ApplicationBo bo) {
+        return toAjax(applicationService.editIcon(id,bo.getFile()));
     }
 
     /**

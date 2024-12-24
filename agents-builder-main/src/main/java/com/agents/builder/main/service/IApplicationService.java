@@ -11,6 +11,7 @@ import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.main.domain.vo.ChatMessageVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
 import reactor.core.publisher.Flux;
 
 import java.util.Collection;
@@ -73,4 +74,6 @@ public interface IApplicationService {
     Boolean deleteByUser(Long userId);
 
     List<ApplicationVo> getAvailableAppList(Long appId);
+
+    Boolean editIcon(Long id, MultipartFile file);
 }

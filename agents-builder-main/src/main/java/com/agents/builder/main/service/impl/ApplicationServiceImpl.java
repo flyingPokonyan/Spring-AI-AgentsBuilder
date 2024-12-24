@@ -272,23 +272,37 @@ public class ApplicationServiceImpl implements IApplicationService {
         if (token.getWhiteActive() && !whiteList.contains(ServletUtils.getClientIP())) {
             throw new ServiceException("非法访问，请联系管理员添加白名单");
         }
-        String floatIcon = dto.getProtocol() + "://" + dto.getHost() + "/ui/favicon.ico";
+
 
         String content = FileUtil.readString(file, StandardCharsets.UTF_8);
 
-        String template = render(content, Map.of("is_auth", "true",
-                "protocol", dto.getProtocol(),
-                "query", Optional.ofNullable(dto.getQuery()).orElse(""),
-                "host", dto.getHost(),
-                "token", dto.getToken(),
-                "white_list_str", whiteList == null ? "" : whiteList.stream().collect(Collectors.joining(System.lineSeparator())),
-                "white_active", token.getWhiteActive().toString(),
-                "float_icon", floatIcon,
-                "is_draggable", "false",
-                "show_guide", "false"));
+        String template = render(content,getParamsMap(token, dto));
 
         response.setContentType("text/javascript;charset=UTF-8");
         response.getWriter().write(template);
+    }
+
+    private Map<String, String> getParamsMap(ApplicationAccessToken token, EmbedDto dto) {
+        String floatIcon = dto.getProtocol() + "://" + dto.getHost() + "/ui/favicon.ico";
+        Set<String> whiteList = token.getWhiteList();
+        Map<String, String> map = new HashMap<>();
+        map.put("is_auth", "true");
+        map.put("protocol", dto.getProtocol());
+        map.put("query", Optional.ofNullable(dto.getQuery()).orElse(""));
+        map.put("host", dto.getHost());
+        map.put("token", dto.getToken());
+        map.put("white_list_str", whiteList == null ? "" : whiteList.stream().collect(Collectors.joining(System.lineSeparator())));
+        map.put("white_active", token.getWhiteActive().toString());
+        map.put("float_icon", Optional.ofNullable(token.getFloatIconUrl()).orElse(floatIcon));
+        map.put("is_draggable", token.getDraggable().toString());
+        map.put("show_history", token.getShowHistory().toString());
+        map.put("show_guide", token.getShowGuide().toString());
+        ApplicationAccessToken.FloatLocation floatLocation = token.getFloatLocation();
+        map.put("x_type", floatLocation.getX().getType());
+        map.put("y_type", floatLocation.getY().getType());
+        map.put("x_value", floatLocation.getX().getValue().toString());
+        map.put("y_value", floatLocation.getY().getValue().toString());
+        return map;
     }
 
     private String render(String content, Map<String, String> variables) {

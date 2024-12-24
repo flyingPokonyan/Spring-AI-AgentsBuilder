@@ -59,8 +59,8 @@ public class ThreadPoolConfig {
     @Bean("workFlowExecutor")
     public ThreadPoolTaskExecutor workFlowExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(core * core);
-        executor.setMaxPoolSize(core * core * 2);
+        executor.setCorePoolSize(core * 2);
+        executor.setMaxPoolSize(core * 4);
         executor.setQueueCapacity(256);
         executor.setKeepAliveSeconds(60);
         executor.setThreadNamePrefix("work-flow-");

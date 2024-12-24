@@ -1,6 +1,7 @@
 package com.agents.builder.common.ai.vector;
 
-import com.alibaba.fastjson.JSONObject;
+
+import com.alibaba.fastjson2.JSONObject;
 import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
 import io.milvus.common.clientenum.ConsistencyLevelEnum;
@@ -33,7 +34,6 @@ import org.springframework.ai.model.EmbeddingUtils;
 import org.springframework.ai.observation.conventions.VectorStoreProvider;
 import org.springframework.ai.observation.conventions.VectorStoreSimilarityMetric;
 import org.springframework.ai.vectorstore.MilvusFilterExpressionConverter;
-import org.springframework.ai.vectorstore.MilvusVectorStore;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.filter.FilterExpressionConverter;
 import org.springframework.ai.vectorstore.observation.AbstractObservationVectorStore;
@@ -70,6 +70,8 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
     public static final String METADATA_FIELD_NAME = "metadata";
 
     public static final String EMBEDDING_FIELD_NAME = "embedding";
+
+    public static final String KEYWORDS_FIELD_NAME = "keywords";
 
     // Metadata, automatically assigned by Milvus.
     public static final String DISTANCE_FIELD_NAME = "distance";
@@ -366,7 +368,7 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                     JSONObject metadata = (JSONObject) rowRecord.get(METADATA_FIELD_NAME);
                     // inject the distance into the metadata.
                     metadata.put(DISTANCE_FIELD_NAME, 1 - getResultSimilarity(rowRecord));
-                    return new Document(docId, content, metadata.getInnerMap());
+                    return new Document(docId, content, metadata.to(Map.class));
                 })
                 .toList();
     }
@@ -432,6 +434,10 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                     .withDataType(DataType.FloatVector)
                     .withDimension(this.embeddingDimensions())
                     .build();
+//            FieldType keywordFieldType = FieldType.newBuilder()
+//                    .withName(KEYWORDS_FIELD_NAME)
+//                    .withDataType(DataType.SparseFloatVector)
+//                    .build();
 
             CreateCollectionParam createCollectionReq = CreateCollectionParam.newBuilder()
                     .withDatabaseName(this.config.databaseName)
@@ -443,6 +449,7 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                     .addFieldType(contentFieldType)
                     .addFieldType(metadataFieldType)
                     .addFieldType(embeddingFieldType)
+//                    .addFieldType(keywordFieldType)
                     .build();
 
             R<RpcStatus> collectionStatus = this.milvusClient.createCollection(createCollectionReq);
@@ -458,7 +465,7 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                         .build());
 
         if (indexDescriptionResponse.getData() == null) {
-            R<RpcStatus> indexStatus = this.milvusClient.createIndex(CreateIndexParam.newBuilder()
+            R<RpcStatus> embedIndexStatus = this.milvusClient.createIndex(CreateIndexParam.newBuilder()
                     .withDatabaseName(this.config.databaseName)
                     .withCollectionName(this.config.collectionName)
                     .withFieldName(EMBEDDING_FIELD_NAME)
@@ -468,9 +475,23 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                     .withSyncMode(Boolean.FALSE)
                     .build());
 
-            if (indexStatus.getException() != null) {
-                throw new RuntimeException("Failed to create Index", indexStatus.getException());
+//            R<RpcStatus> keywordsIndexStatus = this.milvusClient.createIndex(CreateIndexParam.newBuilder()
+//                    .withDatabaseName(this.config.databaseName)
+//                    .withCollectionName(this.config.collectionName)
+//                    .withFieldName(KEYWORDS_FIELD_NAME)
+//                    .withIndexType(IndexType.SPARSE_INVERTED_INDEX)
+//                    .withMetricType(MetricType.IP)
+//                    .withExtraParam(this.config.indexParameters)
+//                    .withSyncMode(Boolean.FALSE)
+//                    .build());
+
+            if (embedIndexStatus.getException() != null) {
+                throw new RuntimeException("Failed to create Index", embedIndexStatus.getException());
             }
+//
+//            if (keywordsIndexStatus.getException() != null) {
+//                throw new RuntimeException("Failed to create Index", keywordsIndexStatus.getException());
+//            }
         }
 
         R<RpcStatus> loadCollectionStatus = this.milvusClient.loadCollection(LoadCollectionParam.newBuilder()

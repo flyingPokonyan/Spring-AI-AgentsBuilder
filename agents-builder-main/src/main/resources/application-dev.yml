@@ -120,10 +120,11 @@ redisson:
     subscriptionConnectionPoolSize: 50
 
 system-config-resource:
+  base-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data
   jython-path: D:\jython2.7.3
-  embed-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\embed.js
-  default-workflow-js-path: D:\IDEAWorkSpace\bisuiness\AgentsBuilder\data\default_workflow.json
-
+  embed-js-path: ${system-config-resource.base-path}\embed.js
+  default-workflow-js-path: ${system-config-resource.base-path}\default_workflow.json
+  code-email-template-path: ${system-config-resource.base-path}\email_template.html
 oss:
   enabled: true
   access-key: minioadmin

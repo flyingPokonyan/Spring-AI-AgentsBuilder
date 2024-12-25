@@ -1,15 +1,19 @@
 package com.agents.builder.main.controller;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import cn.dev33.satoken.annotation.SaIgnore;
 import cn.dev33.satoken.secure.BCrypt;
 import cn.hutool.core.lang.Assert;
+import com.agents.builder.common.core.constant.CacheConstants;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.constant.UserConstants;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.EmailType;
 import com.agents.builder.common.core.enums.UserType;
+import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.vo.UserTargetVo;
 import com.agents.builder.main.service.impl.LoginService;
@@ -92,6 +96,32 @@ public class UserController extends BaseController {
         return R.ok(userService.getUserTargetList(targetType));
     }
 
+
+
+    @PostMapping("/user/current/send_email")
+    @SaCheckPermission(PermissionConstants.USER_READ)
+    @RepeatSubmit(interval = 60, timeUnit = TimeUnit.SECONDS,message = "1分钟内已发送过邮件请勿重复发送")
+    public R<?> sendEmail() {
+        return R.ok(userService.sendCodeEmail(EmailType.RESET_PASSWORD));
+    }
+
+    @PostMapping("/user/current/reset_password")
+    @SaCheckPermission(PermissionConstants.USER_READ)
+    @RepeatSubmit()
+    public R<?> resetPassword(@RequestBody UserBo user) {
+        user.setId(LoginHelper.getUserId());
+        Assert.notEmpty(user.getPassword());
+        Assert.notEmpty(user.getRePassword());
+        Assert.equals(user.getPassword(),user.getRePassword());
+        Assert.notNull(user.getCode());
+        Integer cacheCode = RedissonUtils.getCacheObject(CacheConstants.CODE_EMAIL_PREFIX + EmailType.RESET_PASSWORD.getType() + ":" + user.getId());
+        Assert.notNull(cacheCode,"验证码已过期");
+        Assert.equals(cacheCode,user.getCode(),"验证码有误");
+        userService.checkUserAllowed(user.getId());
+        userService.checkUserDataScope(user.getId());
+        user.setPassword(BCrypt.hashpw(user.getPassword()));
+        return toAjax(userService.resetUserPwd(user.getId(), user.getPassword()));
+    }
 
     /**
      * 查询列表

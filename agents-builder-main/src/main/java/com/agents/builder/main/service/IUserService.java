@@ -1,13 +1,13 @@
 package com.agents.builder.main.service;
 
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.EmailType;
 import com.agents.builder.main.domain.vo.UserTargetVo;
 import com.agents.builder.main.domain.vo.UserVo;
 import com.agents.builder.main.domain.bo.UserBo;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -57,4 +57,6 @@ public interface IUserService {
     void checkUserDataScope(Long userId);
 
     List<UserTargetVo> getUserTargetList(String targetType);
+
+    Boolean sendCodeEmail(EmailType emailType);
 }

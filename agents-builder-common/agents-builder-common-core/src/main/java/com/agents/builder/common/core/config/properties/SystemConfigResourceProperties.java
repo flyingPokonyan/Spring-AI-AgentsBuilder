@@ -24,4 +24,6 @@ public class SystemConfigResourceProperties {
 
     private String defaultWorkflowJsPath;
 
+    private String codeEmailTemplatePath;
+
 }

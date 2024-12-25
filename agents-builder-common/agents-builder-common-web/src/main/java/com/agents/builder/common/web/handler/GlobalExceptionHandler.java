@@ -158,27 +158,7 @@ public class GlobalExceptionHandler {
         return R.fail(String.format("请求参数类型不匹配，参数[%s]要求类型为：'%s'，但输入值为：'%s'", e.getName(), e.getRequiredType().getName(), e.getValue()));
     }
 
-    /**
-     * 拦截未知的运行时异常
-     */
-    @ExceptionHandler(RuntimeException.class)
-    @ResponseBody
-    public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',发生未知异常.", requestURI, e);
-        return R.fail("该功能正在维护中，请稍后再试...");
-    }
 
-    /**
-     * 系统异常
-     */
-    @ExceptionHandler(Exception.class)
-    @ResponseBody
-    public R<Void> handleException(Exception e, HttpServletRequest request) {
-        String requestURI = request.getRequestURI();
-        log.error("请求地址'{}',发生系统异常.", requestURI, e);
-        return R.fail("该功能正在维护中，请稍后再试...");
-    }
 
     /**
      * 自定义验证异常
@@ -205,12 +185,44 @@ public class GlobalExceptionHandler {
     /**
      * 自定义验证异常
      */
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseBody
+    public R<Void> illegalArgumentException(IllegalArgumentException e) {
+        log.error(e.getMessage());
+        return R.fail(e.getMessage());
+    }
+
+    /**
+     * 自定义验证异常
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseBody
     public R<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         log.error(e.getMessage());
         String message = e.getBindingResult().getFieldError().getDefaultMessage();
         return R.fail(message);
+    }
+
+    /**
+     * 拦截未知的运行时异常
+     */
+    @ExceptionHandler(RuntimeException.class)
+    @ResponseBody
+    public R<Void> handleRuntimeException(RuntimeException e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}',发生未知异常.", requestURI, e);
+        return R.fail("该功能正在维护中，请稍后再试...");
+    }
+
+    /**
+     * 系统异常
+     */
+    @ExceptionHandler(Exception.class)
+    @ResponseBody
+    public R<Void> handleException(Exception e, HttpServletRequest request) {
+        String requestURI = request.getRequestURI();
+        log.error("请求地址'{}',发生系统异常.", requestURI, e);
+        return R.fail("该功能正在维护中，请稍后再试...");
     }
 
 }

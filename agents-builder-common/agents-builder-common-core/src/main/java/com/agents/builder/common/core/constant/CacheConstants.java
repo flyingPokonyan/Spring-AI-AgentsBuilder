@@ -28,4 +28,5 @@ public interface CacheConstants {
 
     String AGENT_NODE_CMP_KEY = "agent_workflow:node_cmp";
 
+    String CODE_EMAIL_PREFIX = "code_email:";
 }

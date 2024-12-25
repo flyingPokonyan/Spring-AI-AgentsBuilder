@@ -81,4 +81,6 @@ public class UserBo extends BaseEntity {
     @JsonProperty("email_or_username")
     private String email_or_username;
 
+    private Integer code;
+
 }

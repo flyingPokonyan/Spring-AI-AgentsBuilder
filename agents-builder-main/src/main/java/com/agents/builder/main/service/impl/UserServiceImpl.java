@@ -3,20 +3,27 @@ package com.agents.builder.main.service.impl;
 import cn.dev33.satoken.secure.BCrypt;
 import cn.dev33.satoken.stp.SaLoginModel;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
+import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
+import com.agents.builder.common.core.constant.CacheConstants;
 import com.agents.builder.common.core.constant.Constants;
 import com.agents.builder.common.core.domain.model.LoginUser;
 import com.agents.builder.common.core.domain.model.PasswordLoginBody;
+import com.agents.builder.common.core.enums.EmailType;
 import com.agents.builder.common.core.enums.LoginType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.service.UserService;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.MessageUtils;
 import com.agents.builder.common.core.utils.StringUtils;
+import com.agents.builder.common.mail.utils.MailUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
+import com.agents.builder.common.redis.utils.RedissonUtils;
 import com.agents.builder.common.satoken.utils.LoginHelper;
 import com.agents.builder.main.domain.User;
 import com.agents.builder.main.domain.bo.UserBo;
@@ -32,9 +39,12 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Service业务层处理
@@ -61,6 +71,8 @@ public class UserServiceImpl implements IUserService, UserService {
     private final ITeamService teamService;
 
     private final ITeamMemberService teamMemberService;
+
+    private final SystemConfigResourceProperties systemConfigResourceProperties;
 
 
 
@@ -183,6 +195,9 @@ public class UserServiceImpl implements IUserService, UserService {
 
     @Override
     public void checkUserAllowed(Long userId) {
+        if (LoginHelper.isSuperAdmin()){
+            return;
+        }
         if (ObjectUtil.isNotNull(userId) && LoginHelper.isSuperAdmin(userId)) {
             throw new ServiceException("不允许操作超级管理员用户");
         }
@@ -214,6 +229,30 @@ public class UserServiceImpl implements IUserService, UserService {
         return List.of(UserTargetVo.builder().id("all").username("全部").build(),
                 UserTargetVo.builder().id(LoginHelper.getUserId().toString()).username("我的").build()
                 );
+    }
+
+    @Override
+    public Boolean sendCodeEmail(EmailType emailType) {
+        Long userId = LoginHelper.getLoginUser().getUserId();
+        User user = baseMapper.selectById(userId);
+        String codeEmailTemplatePath = systemConfigResourceProperties.getCodeEmailTemplatePath();
+        if (StringUtils.isBlank(codeEmailTemplatePath)) {
+            throw new ServiceException("请先配置邮件模板路径");
+        }
+        if (StringUtils.isBlank(user.getEmail())) {
+            throw new ServiceException("请先配置邮箱");
+        }
+        int code = RandomUtil.getRandom().nextInt(100000,1000000);
+
+        String template = FileUtil.readString(codeEmailTemplatePath, StandardCharsets.UTF_8);
+
+        try {
+            MailUtils.send(user.getEmail(), emailType.getDesc(), template.replace("${code}", String.valueOf(code)), true);
+            RedissonUtils.setCacheObject(CacheConstants.CODE_EMAIL_PREFIX + emailType.getType()+ ":"+ userId, code, Duration.ofMinutes(30));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private UserVo loadUserByUsername(String username) {

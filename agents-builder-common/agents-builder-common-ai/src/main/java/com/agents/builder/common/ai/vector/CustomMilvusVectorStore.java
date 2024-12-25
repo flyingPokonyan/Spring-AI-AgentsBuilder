@@ -1,7 +1,7 @@
 package com.agents.builder.common.ai.vector;
 
 
-import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson.JSONObject;
 import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
 import io.milvus.common.clientenum.ConsistencyLevelEnum;
@@ -368,7 +368,7 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
                     JSONObject metadata = (JSONObject) rowRecord.get(METADATA_FIELD_NAME);
                     // inject the distance into the metadata.
                     metadata.put(DISTANCE_FIELD_NAME, 1 - getResultSimilarity(rowRecord));
-                    return new Document(docId, content, metadata.to(Map.class));
+                    return new Document(docId, content, metadata.getInnerMap());
                 })
                 .toList();
     }

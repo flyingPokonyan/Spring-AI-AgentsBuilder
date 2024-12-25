@@ -150,6 +150,7 @@ security:
     - /profile
     - /application/authentication
     - /application/embed
+    - /display/info
 
 mybatis-plus:
   # 不支持多包, 如有需要可在注解配置 或 提升扫包等级

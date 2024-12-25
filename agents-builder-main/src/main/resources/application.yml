@@ -27,6 +27,7 @@ server:
     context-path: /api
 
 
+
   # undertow 配置
   undertow:
     # HTTP post内容的最大大小。当值为-1时，默认值为大小是无限的
@@ -36,6 +37,7 @@ server:
     buffer-size: 512
     # 是否分配的直接内存
     direct-buffers: true
+
     threads:
       # 设置IO线程数, 它主要执行非阻塞的任务,它们会负责多个连接, 默认设置每个CPU核心一个线程
       io: 8
@@ -74,9 +76,9 @@ spring:
   servlet:
     multipart:
       # 单个文件大小
-      max-file-size: 50MB
+      max-file-size: 100MB
       # 设置总上传的文件大小
-      max-request-size: 50MB
+      max-request-size: 200MB
   mvc:
     format:
       date-time: yyyy-MM-dd HH:mm:ss

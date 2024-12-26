@@ -125,6 +125,10 @@ system-config-resource:
   embed-js-path: ${system-config-resource.base-path}\embed.js
   default-workflow-js-path: ${system-config-resource.base-path}\default_workflow.json
   code-email-template-path: ${system-config-resource.base-path}\email_template.html
+  qa-excel-template-path: ${system-config-resource.base-path}\qa_template.xlsx
+  qa-csv-template-path: ${system-config-resource.base-path}\qa_template.csv
+  table-excel-template-path: ${system-config-resource.base-path}\table_template.xlsx
+  table-csv-template-path: ${system-config-resource.base-path}\table_template.csv
 oss:
   enabled: true
   access-key: minioadmin

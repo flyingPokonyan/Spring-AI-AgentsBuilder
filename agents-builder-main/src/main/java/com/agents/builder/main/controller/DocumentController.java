@@ -2,10 +2,12 @@ package com.agents.builder.main.controller;
 
 import java.util.List;
 
+import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
 import com.agents.builder.common.core.constant.PermissionConstants;
 import com.agents.builder.common.core.domain.model.KVObj;
 import com.agents.builder.common.core.enums.OperateTargetType;
 import com.agents.builder.common.core.enums.OperateType;
+import com.agents.builder.common.core.utils.file.FileUtils;
 import com.agents.builder.common.satoken.annotation.CheckTargetOperate;
 import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
@@ -20,10 +22,7 @@ import com.agents.builder.common.web.annotation.Log;
 import com.agents.builder.common.web.core.BaseController;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.core.domain.R;
-import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.main.service.IDocumentService;
@@ -42,6 +41,8 @@ import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 public class DocumentController extends BaseController {
 
     private final IDocumentService documentService;
+
+    private final SystemConfigResourceProperties systemConfigResourceProperties;
 
     /**
      * 查询列表
@@ -91,6 +92,26 @@ public class DocumentController extends BaseController {
     @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<KVObj>>getSplitPattern() {
         return R.ok(documentService.getSplitPattern());
+    }
+
+    @GetMapping("/document/template/export")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
+    public void qaTemplateExport(@RequestParam(required = false,defaultValue = "excel") String type,HttpServletResponse response) {
+        if ("csv".equals(type)){
+            FileUtils.exportExcel(response, systemConfigResourceProperties.getQaCsvTemplatePath(),"qa_template.csv","text/cxv");
+        }else {
+            FileUtils.exportExcel(response, systemConfigResourceProperties.getQaExcelTemplatePath(),"qa_template.xlsx","application/vnd.ms-excel");
+        }
+    }
+
+    @GetMapping("/document/table_template/export")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
+    public void tableTemplateExport(@RequestParam(required = false,defaultValue = "excel") String type,HttpServletResponse response) {
+        if ("csv".equals(type)){
+            FileUtils.exportExcel(response, systemConfigResourceProperties.getTableCsvTemplatePath(),"table_template.csv","text/cxv");
+        }else {
+            FileUtils.exportExcel(response, systemConfigResourceProperties.getTableExcelTemplatePath(),"table_template.xlsx","application/vnd.ms-excel");
+        }
     }
 
 

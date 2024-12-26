@@ -1,9 +1,11 @@
 package com.agents.builder.common.core.utils.file;
 
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.util.StrUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.SneakyThrows;
 import org.apache.commons.codec.binary.Hex;
 
 import java.io.IOException;
@@ -28,7 +30,7 @@ public class FileUtils extends FileUtil {
      */
     public static void setAttachmentResponseHeader(HttpServletResponse response, String realFileName) {
         String percentEncodedFileName = percentEncode(realFileName);
-        String contentDispositionValue = "attachment; filename=%s;filename*=utf-8''%s".formatted(percentEncodedFileName, percentEncodedFileName);
+        String contentDispositionValue = "attachment; filename=%s;".formatted(percentEncodedFileName);
         response.addHeader("Access-Control-Expose-Headers", "Content-Disposition,download-filename");
         response.setHeader("Content-disposition", contentDispositionValue);
         response.setHeader("download-filename", percentEncodedFileName);
@@ -73,5 +75,14 @@ public class FileUtils extends FileUtil {
                 e.printStackTrace();
             }
         }
+    }
+
+    @SneakyThrows
+    public static void exportExcel(HttpServletResponse response, String filePath, String fileName, String contentType) {
+        FileUtils.setAttachmentResponseHeader(response, fileName);
+        response.setContentType(contentType);
+        response.getOutputStream().write(FileUtil.readBytes(filePath));
+        response.getOutputStream().flush();
+        response.getOutputStream().close();
     }
 }

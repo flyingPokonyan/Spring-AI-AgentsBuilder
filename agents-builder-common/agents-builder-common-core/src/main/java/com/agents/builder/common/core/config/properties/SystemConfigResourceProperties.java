@@ -26,4 +26,11 @@ public class SystemConfigResourceProperties {
 
     private String codeEmailTemplatePath;
 
+    private String qaExcelTemplatePath;
+
+    private String qaCsvTemplatePath;
+
+    private String tableExcelTemplatePath;
+
+    private String tableCsvTemplatePath;
 }

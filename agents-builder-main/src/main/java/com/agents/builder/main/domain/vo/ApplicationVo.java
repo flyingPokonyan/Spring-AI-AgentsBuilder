@@ -3,6 +3,7 @@ package com.agents.builder.main.domain.vo;
 import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.main.domain.Application;
+import com.agents.builder.main.domain.ApplicationAccessToken;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -170,5 +171,49 @@ public class ApplicationVo extends BaseEntity implements Serializable {
 
     @JsonProperty("clean_time")
     private Integer cleanTime;
+
+
+    @JsonProperty("show_source")
+    private Boolean showSource;
+
+    @JsonProperty("show_history")
+    private Boolean showHistory;
+
+    @JsonProperty("draggable")
+    private Boolean draggable;
+
+    @JsonProperty("show_guide")
+    private Boolean showGuide;
+
+    private String avatar;
+
+    @JsonProperty("avatar_url")
+    private String avatarUrl;
+
+    @JsonProperty("user_avatar")
+    private String userAvatar;
+
+    @JsonProperty("float_icon")
+    private String floatIcon;
+
+
+    @JsonProperty("float_icon_url")
+    private String floatIconUrl;
+
+
+    @JsonProperty("user_avatar_url")
+    private String userAvatarUrl;
+
+    @JsonProperty("disclaimer")
+    private Boolean disclaimer;
+
+    @JsonProperty("disclaimer_value")
+    private String disclaimerValue;
+
+    @JsonProperty("custom_theme")
+    private ApplicationAccessToken.CustomTheme customTheme;
+
+    @JsonProperty("float_location")
+    private ApplicationAccessToken.FloatLocation floatLocation;
 
 }

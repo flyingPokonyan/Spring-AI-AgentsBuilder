@@ -12,7 +12,6 @@ import com.agents.builder.main.domain.dto.SearchDto;
 import com.agents.builder.main.domain.vo.*;
 import com.agents.builder.main.service.IModelService;
 import lombok.RequiredArgsConstructor;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.*;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +24,6 @@ import com.agents.builder.common.core.domain.R;
 import com.agents.builder.common.core.validate.AddGroup;
 import com.agents.builder.common.core.validate.EditGroup;
 import com.agents.builder.common.web.enums.BusinessType;
-import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.main.domain.bo.DatasetBo;
 import com.agents.builder.main.service.IDatasetService;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
@@ -90,7 +88,7 @@ public class DatasetController extends BaseController {
     @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<ModelVo>> getModel() {
         ModelBo modelBo = new ModelBo();
-        modelBo.setModelType(ModelType.LLM.getKey());
+        modelBo.setModel_type(ModelType.LLM.getKey());
         return R.ok(modelService.queryList(modelBo));
     }
 

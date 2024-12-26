@@ -1,9 +1,11 @@
 package com.agents.builder.main.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import com.agents.builder.common.core.config.properties.SystemConfigResourceProperties;
+import com.agents.builder.common.core.constant.Constants;
 import com.agents.builder.common.core.enums.OperateTargetType;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.exception.StreamException;
@@ -341,6 +343,15 @@ public class ApplicationServiceImpl implements IApplicationService {
                 throw new ServiceException("无权访问，不在白名单范围内");
             }
         }
+        Boolean temp = null;
+        try {
+            temp = (Boolean) StpUtil.getStpLogic().getExtra(Constants.TEMP_TOKEN);
+        } catch (Exception e) {
+            return loginService.loginApplication(token.getCreateBy(), token);
+        }
+        if (temp != null && temp){
+            return StpUtil.getTokenValue();
+        }
         return loginService.loginApplication(token.getCreateBy(), token);
     }
 
@@ -348,6 +359,8 @@ public class ApplicationServiceImpl implements IApplicationService {
     public ApplicationVo getProfile() {
         ApplicationVo applicationVo = queryById(LoginHelper.getLoginUser().getAppId());
         applicationVo.setWorkFlow(null);
+        ApplicationAccessTokenVo accessTokenVo = accessTokenService.queryById(LoginHelper.getLoginUser().getAppId());
+        BeanUtil.copyProperties(accessTokenVo, applicationVo);
         return applicationVo;
     }
 

@@ -4,15 +4,12 @@ import com.agents.builder.common.mybatis.core.domain.BaseEntity;
 import com.agents.builder.main.domain.Model;
 import com.alibaba.excel.annotation.ExcelIgnoreUnannotated;
 import com.alibaba.excel.annotation.ExcelProperty;
-import com.agents.builder.common.core.excel.annotation.ExcelDictFormat;
-import com.agents.builder.common.core.excel.convert.ExcelDictConvert;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Date;
 import java.util.Map;
 
 
@@ -46,8 +43,7 @@ public class ModelVo extends BaseEntity implements Serializable {
      *
      */
     @ExcelProperty(value = "")
-    @JsonProperty("model_type")
-    private String modelType;
+    private String model_type;
 
     /**
      *

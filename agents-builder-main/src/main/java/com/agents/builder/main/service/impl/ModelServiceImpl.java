@@ -82,7 +82,7 @@ public class ModelServiceImpl implements IModelService {
         Map<String, Object> params = bo.getParams();
         LambdaQueryWrapper<Model> lqw = Wrappers.lambdaQuery();
         lqw.eq(StringUtils.isNotBlank(bo.getName()), Model::getName, bo.getName());
-        lqw.eq(StringUtils.isNotBlank(bo.getModelType()), Model::getModelType, bo.getModelType());
+        lqw.eq(StringUtils.isNotBlank(bo.getModel_type()), Model::getModel_type, bo.getModel_type());
         lqw.like(StringUtils.isNotBlank(bo.getModelName()), Model::getModelName, bo.getModelName());
         lqw.eq(StringUtils.isNotBlank(bo.getProvider()), Model::getProvider, bo.getProvider());
         lqw.eq(bo.getStatus()!=null, Model::getStatus, bo.getStatus());
@@ -120,7 +120,7 @@ public class ModelServiceImpl implements IModelService {
      * 保存前的数据校验
      */
     private void validEntityBeforeSave(Model entity){
-        if (ModelType.EMBEDDING.getKey().equals(entity.getModelType())){
+        if (ModelType.EMBEDDING.getKey().equals(entity.getModel_type())){
             EmbeddingModelBuilder service = embeddingModelBuilderContext.getService(entity.getProvider(), () -> new ServiceException("未找到对应的模型构建器"));
             EmbeddingModel embeddingModel = service.build(entity.getCredential().getApiKey(), entity.getCredential().getApiBase(), entity.getModelName());
             try {
@@ -175,7 +175,7 @@ public class ModelServiceImpl implements IModelService {
         if (CollUtil.isEmpty(modelIdList))return Collections.emptyList();
         return baseMapper.selectVoList(new LambdaQueryWrapper<Model>()
                 .in(Model::getId, modelIdList)
-                .eq(StringUtils.isNotBlank(type),Model::getModelType, type)
+                .eq(StringUtils.isNotBlank(type),Model::getModel_type, type)
                 .eq(Model::getStatus, StrStatus.SUCCESS.getKey()));
     }
 

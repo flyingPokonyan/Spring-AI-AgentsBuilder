@@ -37,7 +37,7 @@ public class Model extends BaseEntity {
     /**
      *
      */
-    private String modelType;
+    private String model_type;
 
     /**
      *

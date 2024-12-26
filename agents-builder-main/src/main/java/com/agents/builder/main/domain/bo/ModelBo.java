@@ -2,13 +2,10 @@ package com.agents.builder.main.domain.bo;
 
 import com.agents.builder.main.domain.Model;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
-import com.agents.builder.common.core.validate.AddGroup;
-import com.agents.builder.common.core.validate.EditGroup;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import jakarta.validation.constraints.*;
 
 import java.util.Map;
 
@@ -36,8 +33,7 @@ public class ModelBo extends BaseEntity {
     /**
      *
      */
-    @JsonProperty("model_type")
-    private String modelType;
+    private String model_type;
 
     /**
      *

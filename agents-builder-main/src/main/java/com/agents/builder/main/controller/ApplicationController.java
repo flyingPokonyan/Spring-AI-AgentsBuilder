@@ -197,7 +197,7 @@ public class ApplicationController extends BaseController {
     @SaCheckPermission(PermissionConstants.APPLICATION_READ)
     public R<List<ModelVo>> getModel(@PathVariable Long appId) {
         ModelBo modelBo = new ModelBo();
-        modelBo.setModelType(ModelType.LLM.getKey());
+        modelBo.setModel_type(ModelType.LLM.getKey());
         return R.ok(modelService.queryList(modelBo));
     }
 

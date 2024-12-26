@@ -141,7 +141,7 @@ public class ParagraphServiceImpl implements IParagraphService {
                 problemList.add(MapstructUtils.convert(problemBo, Problem.class));
             });
 
-            embedDocumentList.addAll(DocConvert.problem2EmbedDoc(bo.getProblemList()));
+            embedDocumentList.addAll(DocConvert.problemBo2EmbedDoc(bo.getProblemList()));
 
             buildProblemAndMappings(mappingList, bo.getProblemList());
         }
@@ -197,7 +197,7 @@ public class ParagraphServiceImpl implements IParagraphService {
 
         List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(paragraphList);
 
-        embedDocumentList.addAll(DocConvert.problem2EmbedDoc(problemBoList));
+        embedDocumentList.addAll(DocConvert.problemBo2EmbedDoc(problemBoList));
 
         embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
 
@@ -224,7 +224,7 @@ public class ParagraphServiceImpl implements IParagraphService {
         List<Paragraph> paragraphList = baseMapper.selectBatchIds(paragraphIds);
         List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(paragraphList);
         List<ProblemBo> problemList = problemParagraphMappingService.getProblemByParagraphId(paragraphList.stream().map(Paragraph::getId).collect(Collectors.toList()));
-        embedDocumentList.addAll(DocConvert.problem2EmbedDoc(problemList));
+        embedDocumentList.addAll(DocConvert.problemBo2EmbedDoc(problemList));
         return embedDocumentList;
     }
 
@@ -440,7 +440,7 @@ public class ParagraphServiceImpl implements IParagraphService {
         problemParagraphMappingBo.setId(mappingId);
         problemParagraphMappingService.insertByBo(problemParagraphMappingBo);
 
-        List<EmbedDocument> embedDocumentList = DocConvert.problem2EmbedDoc(List.of(bo));
+        List<EmbedDocument> embedDocumentList = DocConvert.problemBo2EmbedDoc(List.of(bo));
 
         embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
 
@@ -472,7 +472,7 @@ public class ParagraphServiceImpl implements IParagraphService {
 
 
         EmbeddingUtil.getVectorStoreByDatasetId(datasetId)
-                .add(DocConvert.convertDocuments(DocConvert.problem2EmbedDoc(problemList)));
+                .add(DocConvert.convertDocuments(DocConvert.problemBo2EmbedDoc(problemList)));
 
         problemParagraphMappingService.insertBatch(paragraphMappings);
 

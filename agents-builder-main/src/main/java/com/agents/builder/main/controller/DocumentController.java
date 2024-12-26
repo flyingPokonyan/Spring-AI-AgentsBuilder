@@ -72,6 +72,21 @@ public class DocumentController extends BaseController {
         return R.ok(documentService.split(dto));
     }
 
+
+    @PostMapping("/{datasetId}/document/table")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
+    public R<List<DocumentVo>> table(@PathVariable Long datasetId,SplitDto dto) {
+        dto.setDatasetId(datasetId);
+        return R.ok(documentService.importTable(dto));
+    }
+
+    @PostMapping("/{datasetId}/document/qa")
+    @SaCheckPermission(PermissionConstants.DATASET_READ)
+    public R<List<DocumentVo>> qa(@PathVariable Long datasetId,SplitDto dto) {
+        dto.setDatasetId(datasetId);
+        return R.ok(documentService.importQa(dto));
+    }
+
     @GetMapping("/document/split_pattern")
     @SaCheckPermission(PermissionConstants.DATASET_READ)
     public R<List<KVObj>>getSplitPattern() {

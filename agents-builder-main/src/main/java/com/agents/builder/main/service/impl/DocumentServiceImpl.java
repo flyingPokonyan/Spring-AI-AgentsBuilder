@@ -3,30 +3,33 @@ package com.agents.builder.main.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.lang.Assert;
-import com.agents.builder.common.ai.strategy.context.ChatModelBuilderContext;
+import cn.hutool.core.util.StrUtil;
 import com.agents.builder.common.core.domain.model.KVObj;
 import com.agents.builder.common.core.enums.EntityStatus;
+import com.agents.builder.common.core.excel.utils.ExcelUtil;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
-import com.agents.builder.main.domain.Document;
-import com.agents.builder.main.domain.EmbedDocument;
-import com.agents.builder.main.domain.Paragraph;
+import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
+import com.agents.builder.common.rocketMQ.service.MQProducer;
+import com.agents.builder.common.web.enums.BusinessType;
+import com.agents.builder.main.domain.*;
 import com.agents.builder.main.domain.bo.DocumentBo;
 import com.agents.builder.main.domain.bo.ParagraphBo;
 import com.agents.builder.main.domain.dto.DocGenerateRelatedDto;
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;
-import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.mapper.DocumentMapper;
-import com.agents.builder.main.mapper.ModelMapper;
+import com.agents.builder.main.mapper.ProblemMapper;
+import com.agents.builder.main.mapper.ProblemParagraphMappingMapper;
 import com.agents.builder.main.service.IDocumentService;
 import com.agents.builder.main.service.IParagraphService;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import com.agents.builder.main.strategy.context.DocSplitContext;
 import com.agents.builder.main.util.DocConvert;
+import com.agents.builder.main.util.DocUtil;
 import com.agents.builder.main.util.EmbeddingUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -34,10 +37,12 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
-import org.springframework.ai.chat.model.ChatModel;
+import lombok.SneakyThrows;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,8 +63,11 @@ public class DocumentServiceImpl implements IDocumentService {
 
     private final IParagraphService paragraphService;
 
+    private final MQProducer mqProducer;
 
+    private final ProblemMapper problemMapper;
 
+    private final ProblemParagraphMappingMapper problemParagraphMapper;
     /**
      * 查询
      */
@@ -166,6 +174,135 @@ public class DocumentServiceImpl implements IDocumentService {
                 new KVObj("回车","\\n"),
                 new KVObj("空行",System.lineSeparator()));
     }
+
+    @Override
+    @SneakyThrows
+    @Transactional
+    public List<DocumentVo> importTable(SplitDto dto) {
+        List<Document> documentList = new ArrayList<>();
+        List<Paragraph> paragraphList = new ArrayList<>();
+        for (MultipartFile file : dto.getFile()) {
+            Map<String, List<Map<String, Object>>> multiSheetResults = ExcelUtil.importExcelMultiSheetToMap(file.getInputStream());
+            multiSheetResults.forEach((sheetName, rows) -> {
+                long documentId = IdWorker.getId();
+                paragraphList.addAll(tableRowToParagraph(rows, dto.getDatasetId(), documentId));
+
+                documentList.add(getDocument(dto.getDatasetId(), file.getOriginalFilename()+"-"+Optional.ofNullable(sheetName).orElse(""), documentId));
+            });
+        }
+        paragraphService.insertBatch(paragraphList);
+        baseMapper.insertBatch(documentList);
+        // 向量化
+        List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(paragraphList);
+
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(), true);
+
+        return documentList.stream().map(item-> MapstructUtils.convert(item, DocumentVo.class)).collect(Collectors.toList());
+    }
+
+    @NotNull
+    private Document getDocument(Long datasetId, String fileName, long documentId) {
+        Document document = new Document();
+        document.setId(documentId);
+        document.setDatasetId(datasetId);
+        document.setName(fileName);
+        return document;
+    }
+
+    @Override
+    @SneakyThrows
+    @Transactional
+    public List<DocumentVo> importQa(SplitDto dto) {
+        List<Document> documentList = new ArrayList<>();
+        List<Paragraph> paragraphList = new ArrayList<>();
+        List<Problem> problemList = new ArrayList<>();
+        List<ProblemParagraphMapping> problemParagraphMappingList = new ArrayList<>();
+        for (MultipartFile file : dto.getFile()) {
+            Map<String, List<QA>> multiSheetResults = ExcelUtil.importExcelMultiSheet(file.getInputStream(), QA.class);
+            multiSheetResults.forEach((sheetName, rows) -> {
+                long documentId = IdWorker.getId();
+                documentList.add(getDocument(dto.getDatasetId(), file.getOriginalFilename()+"-"+Optional.ofNullable(sheetName).orElse(""), documentId));
+                paragraphList.addAll(qaRowToParagraph(rows, dto.getDatasetId(), documentId));
+                problemList.addAll(qaRowToProblem(rows,dto.getDatasetId(),problemParagraphMappingList,documentId));
+            });
+        }
+        paragraphService.insertBatch(paragraphList);
+        baseMapper.insertBatch(documentList);
+        problemMapper.insertBatch(problemList);
+        problemParagraphMapper.insertBatch(problemParagraphMappingList);
+        // 向量化分段
+        List<EmbedDocument> embedDocumentList = DocConvert.paragraph2EmbedDoc(paragraphList);
+
+        embedDocumentList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocumentList, UUID.randomUUID().toString(), true);
+
+        // 向量化关联问题
+        List<EmbedDocument> embedProblemList = DocConvert.problem2EmbedDoc(problemList);
+        embedProblemList.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
+        mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedProblemList, UUID.randomUUID().toString(), true);
+
+        return documentList.stream().map(item-> MapstructUtils.convert(item, DocumentVo.class)).collect(Collectors.toList());
+    }
+
+    private List<Problem> qaRowToProblem(List<QA> rows, Long datasetId,List<ProblemParagraphMapping> problemParagraphMappingList,Long documentId) {
+        if (CollUtil.isEmpty(rows))return Collections.emptyList();
+        return rows.stream().flatMap(row->{
+            if (StrUtil.isNotBlank(row.getQuestions())){
+                return Arrays.stream(row.getQuestions().split("\n")).map(question->{
+                    long problemId = IdWorker.getId();
+                    long mappingId = IdWorker.getId();
+                    Problem problem = new Problem();
+                    problem.setId(problemId);
+                    problem.setDatasetId(datasetId);
+                    problem.setContent(question.trim());
+                    problem.setMappingId(mappingId);
+                    problem.setParagraphId(row.getId());
+
+
+                    ProblemParagraphMapping problemParagraphMapping = new ProblemParagraphMapping();
+                    problemParagraphMapping.setId(mappingId);
+                    problemParagraphMapping.setProblemId(problemId);
+                    problemParagraphMapping.setParagraphId(row.getId());
+                    problemParagraphMapping.setDatasetId(datasetId);
+                    problemParagraphMapping.setDocumentId(documentId);
+                    problemParagraphMappingList.add(problemParagraphMapping);
+                    return problem;
+                });
+            }
+            return null;
+        }).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    private List<Paragraph> qaRowToParagraph(List<QA> rows, Long datasetId, long documentId) {
+        if (CollUtil.isEmpty(rows))return Collections.emptyList();
+        return rows.stream().map(row->{
+            long paragraphId = IdWorker.getId();
+            row.setId(paragraphId);
+            Paragraph paragraph = new Paragraph();
+            paragraph.setId(paragraphId);
+            paragraph.setContent(row.getContent());
+            paragraph.setDatasetId(datasetId);
+            paragraph.setDocumentId(documentId);
+            paragraph.setTitle(row.getTitle());
+            return paragraph;
+        }).collect(Collectors.toList());
+    }
+
+    private List<Paragraph> tableRowToParagraph(List<Map<String, Object>> rows, Long datasetId, Long documentId) {
+        if (CollUtil.isEmpty(rows))return Collections.emptyList();
+        return rows.stream().map(row->{
+            Paragraph paragraph = new Paragraph();
+            paragraph.setContent(DocUtil.mapToStr(row));
+            paragraph.setDatasetId(datasetId);
+            paragraph.setDocumentId(documentId);
+            paragraph.setTitle("-");
+            return paragraph;
+        }).collect(Collectors.toList());
+    }
+
 
     /**
      * 保存前的数据校验

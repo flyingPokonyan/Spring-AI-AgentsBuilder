@@ -69,4 +69,8 @@ public interface IDocumentService {
     Boolean batchGenerateRelated(DocGenerateRelatedDto dto);
 
     List<KVObj> getSplitPattern();
+
+    List<DocumentVo> importTable(SplitDto dto);
+
+    List<DocumentVo> importQa(SplitDto dto);
 }

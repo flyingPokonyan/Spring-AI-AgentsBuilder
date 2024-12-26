@@ -86,4 +86,6 @@ public class DocumentBo extends BaseEntity {
     @JsonProperty("id_list")
     private List<Long> idList;
 
+    private Object dep;
+
 }

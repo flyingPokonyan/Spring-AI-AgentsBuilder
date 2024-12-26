@@ -28,4 +28,6 @@ public class SplitDto {
 
     private List<String> patterns;
 
+    private Long datasetId;
+
 }

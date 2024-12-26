@@ -42,5 +42,10 @@ public class Problem extends BaseEntity {
      */
     private Long datasetId;
 
+    @TableField(exist = false)
+    private Long mappingId;
+
+    @TableField(exist = false)
+    private Long paragraphId;
 
 }

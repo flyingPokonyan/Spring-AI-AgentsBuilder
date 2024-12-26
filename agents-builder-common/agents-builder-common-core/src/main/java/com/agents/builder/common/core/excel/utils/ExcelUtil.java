@@ -8,13 +8,14 @@ import com.agents.builder.common.core.excel.core.*;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.core.utils.file.FileUtils;
 import com.alibaba.excel.EasyExcel;
+import com.alibaba.excel.ExcelReader;
 import com.alibaba.excel.ExcelWriter;
+import com.alibaba.excel.read.metadata.ReadSheet;
 import com.alibaba.excel.write.builder.ExcelWriterSheetBuilder;
 import com.alibaba.excel.write.metadata.WriteSheet;
 import com.alibaba.excel.write.metadata.fill.FillConfig;
 import com.alibaba.excel.write.metadata.fill.FillWrapper;
 import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
-import com.agents.builder.common.core.excel.core.*;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
@@ -25,6 +26,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -46,6 +48,33 @@ public class ExcelUtil {
         return EasyExcel.read(is).head(clazz).autoCloseStream(false).sheet().doReadSync();
     }
 
+    public static Map<String,List<Map<String,Object>>> importExcelMultiSheetToMap(InputStream is) {
+        Map<String,List<Map<String,Object>>> map = new HashMap<>();
+        try (ExcelReader excelReader = EasyExcel.read(is).build()) {
+            excelReader.excelExecutor().sheetList().forEach(sheet -> {
+                MapExcelListener listener = new MapExcelListener();
+                ReadSheet readSheet = EasyExcel.readSheet(sheet.getSheetNo()).registerReadListener(listener).build();
+                excelReader.read(readSheet);
+                map.put(sheet.getSheetName(),listener.getResult().getList());
+            });
+
+        }
+        return map;
+    }
+
+    public static <T> Map<String,List<T>> importExcelMultiSheet(InputStream is, Class<T> clazz) {
+        Map<String,List<T>> map = new HashMap<>();
+        try (ExcelReader excelReader = EasyExcel.read(is).build()) {
+            excelReader.excelExecutor().sheetList().forEach(sheet -> {
+                DefaultExcelListener listener = new DefaultExcelListener<>(false);
+                ReadSheet readSheet = EasyExcel.readSheet(sheet.getSheetNo()).head(clazz).registerReadListener(listener).build();
+                excelReader.read(readSheet);
+                map.put(sheet.getSheetName(),listener.getExcelResult().getList());
+            });
+
+        }
+        return map;
+    }
 
     /**
      * 使用校验监听器 异步导入 同步返回
@@ -60,6 +89,9 @@ public class ExcelUtil {
         EasyExcel.read(is, clazz, listener).sheet().doRead();
         return listener.getExcelResult();
     }
+
+
+
 
     /**
      * 使用自定义监听器 异步导入 自定义返回
@@ -377,5 +409,6 @@ public class ExcelUtil {
     public static String encodingFilename(String filename) {
         return IdUtil.fastSimpleUUID() + "_" + filename + ".xlsx";
     }
+
 
 }

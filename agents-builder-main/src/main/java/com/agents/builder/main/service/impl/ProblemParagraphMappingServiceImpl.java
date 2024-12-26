@@ -3,7 +3,6 @@ package com.agents.builder.main.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
-import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.TableDataInfo;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
 import com.agents.builder.common.rocketMQ.config.RocketMQConstants;
@@ -13,7 +12,6 @@ import com.agents.builder.common.web.enums.BusinessType;
 import com.agents.builder.main.domain.EmbedDocument;
 import com.agents.builder.main.domain.Problem;
 import com.agents.builder.main.domain.bo.ProblemBo;
-import com.agents.builder.main.domain.vo.ProblemVo;
 import com.agents.builder.main.mapper.ProblemMapper;
 import com.agents.builder.main.util.DocConvert;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -29,7 +27,6 @@ import com.agents.builder.main.mapper.ProblemParagraphMappingMapper;
 import com.agents.builder.main.service.IProblemParagraphMappingService;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Service业务层处理
@@ -193,7 +190,7 @@ public class ProblemParagraphMappingServiceImpl implements IProblemParagraphMapp
     }
 
     private void addProblemVector(ProblemBo problemBo) {
-        List<EmbedDocument> embedDocuments = DocConvert.problem2EmbedDoc(List.of(problemBo));
+        List<EmbedDocument> embedDocuments = DocConvert.problemBo2EmbedDoc(List.of(problemBo));
         embedDocuments.forEach(embedDocument -> embedDocument.setOptType(BusinessType.INSERT));
         mqProducer.sendSecureMsg(RocketMQConstants.DOC_EMBED_TOPIC, embedDocuments, UUID.randomUUID().toString(),true);
     }

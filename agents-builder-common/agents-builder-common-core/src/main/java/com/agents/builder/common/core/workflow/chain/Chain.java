@@ -12,6 +12,7 @@ import com.agents.builder.common.core.workflow.node.NodeResult;
 import com.agents.builder.common.core.workflow.node.NodeResultFuture;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -83,8 +84,8 @@ public class Chain {
             nodeContext.add(currentNode);
             status = ChainStatus.ERROR;
             String msg = "节点："+ currentNode.getName()+" 执行发生异常";
-            streamResponse = Flux.just(new ChatResponse(List.of(new Generation(msg+ ExceptionUtil.stacktraceToOneLineString(e) + System.lineSeparator()))));
-            return new NodeResultFuture(new NodeResult(Map.of(), Map.of(), Flux.just(new ChatResponse(List.of(new Generation(msg)))), isSimpleResult(currentNode)?msg:null), e, 200);
+            streamResponse = Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage(msg+ ExceptionUtil.stacktraceToOneLineString(e) + System.lineSeparator())))));
+            return new NodeResultFuture(new NodeResult(Map.of(), Map.of(), Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage(msg))))), isSimpleResult(currentNode)?msg:null), e, 200);
         }
     }
 

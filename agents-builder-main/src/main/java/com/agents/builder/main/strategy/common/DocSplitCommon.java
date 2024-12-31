@@ -5,6 +5,7 @@ import com.agents.builder.main.constants.DocMetaData;
 import com.agents.builder.main.domain.vo.DocumentVo;
 import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.service.IModelService;
+import com.agents.builder.main.spliter.MdTreeSplitter;
 import com.agents.builder.main.strategy.DocSplitStrategy;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -56,6 +57,17 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
         documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getContent())));
         DocumentVo documentVo = new DocumentVo();
         documentVo.setName(file.getOriginalFilename());
+        documentVo.setContent(document2ParagraphVo(documentList));
+        return documentVo;
+    }
+
+    @NotNull
+    protected DocumentVo splitMdDocuments(String fileName, List<Document> documents) {
+        MdTreeSplitter treeSplitter = new MdTreeSplitter();
+        List<Document> documentList = treeSplitter.split(documents);
+        documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getContent())));
+        DocumentVo documentVo = new DocumentVo();
+        documentVo.setName(fileName);
         documentVo.setContent(document2ParagraphVo(documentList));
         return documentVo;
     }

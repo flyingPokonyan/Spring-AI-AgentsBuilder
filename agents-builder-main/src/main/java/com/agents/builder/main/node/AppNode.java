@@ -14,6 +14,7 @@ import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.service.IApplicationChatService;
 import com.agents.builder.main.service.IApplicationService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -67,7 +68,7 @@ public class AppNode extends ChainNode {
                 "result", answer,
                 "answer",answer,
                 "start_time", startTime
-        ), Map.of(), streamChatMessageVo.map(vo->new ChatResponse(List.of(new Generation(vo.getContent())))),chain.isSimpleResult(this)?answer:null);
+        ), Map.of(), streamChatMessageVo.map(vo->new ChatResponse(List.of(new Generation(new AssistantMessage(vo.getContent()))))),chain.isSimpleResult(this)?answer:null);
     }
 
     @Override

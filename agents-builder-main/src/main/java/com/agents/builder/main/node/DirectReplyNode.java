@@ -6,6 +6,7 @@ import com.agents.builder.common.core.workflow.node.NodeResult;
 import com.alibaba.fastjson2.JSON;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
@@ -44,7 +45,7 @@ public class DirectReplyNode extends ChainNode {
             result = setGolabalProperties(content);
         }
         return new NodeResult(Map.of("answer",result,
-                "start_time",startTime),Map.of(), Flux.just(new ChatResponse(List.of(new Generation(result)))),chain.isSimpleResult(this)?result:null);
+                "start_time",startTime),Map.of(), Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage(result))))),chain.isSimpleResult(this)?result:null);
     }
 
 

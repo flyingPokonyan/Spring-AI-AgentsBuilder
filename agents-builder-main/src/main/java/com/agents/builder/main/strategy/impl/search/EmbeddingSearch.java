@@ -27,8 +27,9 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import static com.agents.builder.common.ai.vector.CustomMilvusVectorStore.DISTANCE_FIELD_NAME;
 import static com.agents.builder.main.constants.DocMetaData.METADATA_PARAGRAPH_ID;
-import static org.springframework.ai.vectorstore.MilvusVectorStore.DISTANCE_FIELD_NAME;
+
 import static org.springframework.ai.vectorstore.filter.Filter.ExpressionType.EQ;
 
 @Service
@@ -79,7 +80,7 @@ public class EmbeddingSearch extends SearchCommon {
         List<ParagraphVo> paragraphVoList = paragraphService.selectVoBatchIds(scoreMap.keySet());
 
         return paragraphVoList.stream().filter(paragraph->paragraph.getIsActive()).map(item -> {
-            BigDecimal decimal = BigDecimal.valueOf((1 - scoreMap.get(item.getId())));
+            BigDecimal decimal = BigDecimal.valueOf((scoreMap.get(item.getId())));
             item.setSimilarity(decimal.setScale(2, RoundingMode.HALF_UP).doubleValue());
             return item;
         }).sorted(Comparator.comparing(ParagraphVo::getSimilarity).reversed()).collect(Collectors.toList());

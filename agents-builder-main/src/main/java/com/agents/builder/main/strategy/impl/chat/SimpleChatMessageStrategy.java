@@ -60,7 +60,7 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
         ChatModel chatModel = buildChatModel(modelVo);
 
         this.chatClient = ChatClient.builder(chatModel)
-                .defaultFunctions("getDevice")
+                .defaultFunctions("getCurrentTime")
                 .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
 
 

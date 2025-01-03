@@ -13,6 +13,7 @@ import com.agents.builder.main.domain.vo.FunctionLibVo;
 import com.agents.builder.main.service.IFunctionLibService;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
@@ -63,7 +64,7 @@ public class FunctionLibNode extends ChainNode {
         }
 
         return new NodeResult(Map.of("result", resultObj
-                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
+                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage(answer.toString()))))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
     }
 
     @Override

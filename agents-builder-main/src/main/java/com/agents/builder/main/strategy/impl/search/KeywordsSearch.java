@@ -23,7 +23,7 @@ public class KeywordsSearch extends SearchCommon {
     public List<ParagraphVo> search(SearchDto dto) {
         Assert.notEmpty(dto.getDatasetIdList(),"知识库id不能为空");
         if (dto.getSimilarity()==null){
-            dto.setSimilarity(0.005);
+            dto.setSimilarity(0.0);
         }
        return paragraphMapper.match(dto.getQuery_text(),dto.getDatasetIdList(),dto.getTop_number(), dto.getSimilarity()* 100);
     }

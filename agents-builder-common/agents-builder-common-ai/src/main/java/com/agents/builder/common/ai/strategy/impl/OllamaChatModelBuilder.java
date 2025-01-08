@@ -21,6 +21,6 @@ public class OllamaChatModelBuilder extends BaseChatModelBuilder {
     @Override
     public ChatModel getChatModel(String apiKey, String baseUrl,String modelName) {
         return OllamaChatModel.builder().ollamaApi(new OllamaApi(baseUrl))
-                .defaultOptions(OllamaOptions.builder().withModel(modelName).build()).build();
+                .defaultOptions(OllamaOptions.builder().model(modelName).build()).build();
     }
 }

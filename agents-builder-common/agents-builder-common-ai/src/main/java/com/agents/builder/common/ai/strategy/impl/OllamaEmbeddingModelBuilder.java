@@ -18,7 +18,7 @@ public class OllamaEmbeddingModelBuilder extends BaseEmbeddingModelBuilder {
     @Override
     protected EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl,String modelName) {
         return OllamaEmbeddingModel.builder().ollamaApi(new OllamaApi(baseUrl))
-                .defaultOptions(OllamaOptions.builder().withModel(modelName).build())
+                .defaultOptions(OllamaOptions.builder().model(modelName).build())
                 .build();
     }
 }

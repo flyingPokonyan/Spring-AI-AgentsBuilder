@@ -88,10 +88,11 @@ public class EmbeddingSearch extends SearchCommon {
 
 
     private SearchRequest buildSimilaritySearchRequest(SearchDto dto) {
-        return SearchRequest.query(dto.getQuery_text())
+        return SearchRequest.builder()
+                .query(dto.getQuery_text())
 //                .withFilterExpression(buildExpression())
-                .withTopK(dto.getTop_number())
-                .withSimilarityThreshold(dto.getSimilarity());
+                .topK(dto.getTop_number())
+                .similarityThreshold(dto.getSimilarity()).build();
     }
 
     private Filter.Expression buildExpression() {

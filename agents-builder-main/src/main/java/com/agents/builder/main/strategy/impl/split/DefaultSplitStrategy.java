@@ -39,7 +39,7 @@ public class DefaultSplitStrategy extends DocSplitCommon {
 
     private List<Document> convert2Md(List<Document> documents) {
         return documents.stream().map(document -> {
-            String content = document.getContent();
+            String content = document.getText();
             //将每一行分成string字段
             String[] split = content.split("\\r\\n");
 

@@ -31,7 +31,7 @@ public class TextSplitStrategy extends DocSplitCommon {
     public DocumentVo split(MultipartFile file,SplitDto dto) {
         CustomizeSplitter customizeSplitter = new CustomizeSplitter(dto.getPatterns(),dto.getLimit(),dto.getWithFilter());
         TextReader textReader = new TextReader(file.getResource());
-        List<String> blockList = customizeSplitter.splitText(textReader.read().get(0).getContent());
+        List<String> blockList = customizeSplitter.splitText(textReader.read().get(0).getText());
 
         List<ParagraphVo> paragraphVoList = blockList.stream().map(block -> {
             ParagraphVo paragraphVo = new ParagraphVo();

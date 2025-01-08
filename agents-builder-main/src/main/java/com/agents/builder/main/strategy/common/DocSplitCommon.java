@@ -37,7 +37,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
     protected List<ParagraphVo> document2ParagraphVo(List<Document> documentList) {
         return documentList.stream().map(document -> {
             ParagraphVo paragraphVo = new ParagraphVo();
-            paragraphVo.setContent(document.getContent());
+            paragraphVo.setContent(document.getText());
             paragraphVo.setTitle((String) document.getMetadata().get(DocMetaData.METADATA_TITLE));
             return paragraphVo;
         }).collect(Collectors.toList());
@@ -54,7 +54,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
 
     @NotNull
     protected DocumentVo setDocBaseInfo(MultipartFile file, List<Document> documentList) {
-        documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getContent())));
+        documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getText())));
         DocumentVo documentVo = new DocumentVo();
         documentVo.setName(file.getOriginalFilename());
         documentVo.setContent(document2ParagraphVo(documentList));
@@ -65,7 +65,7 @@ public abstract class DocSplitCommon implements DocSplitStrategy {
     protected DocumentVo splitMdDocuments(String fileName, List<Document> documents) {
         MdTreeSplitter treeSplitter = new MdTreeSplitter();
         List<Document> documentList = treeSplitter.split(documents);
-        documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getContent())));
+        documentList.forEach(document -> document.getMetadata().put(DocMetaData.METADATA_TITLE,getTitle(document.getText())));
         DocumentVo documentVo = new DocumentVo();
         documentVo.setName(fileName);
         documentVo.setContent(document2ParagraphVo(documentList));

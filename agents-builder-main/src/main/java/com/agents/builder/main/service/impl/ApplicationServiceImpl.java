@@ -349,6 +349,10 @@ public class ApplicationServiceImpl implements IApplicationService {
         } catch (Exception e) {
             return loginService.loginApplication(token.getCreateBy(), token);
         }
+        String extraToken = (String) StpUtil.getStpLogic().getExtra(Constants.ACCESS_TOKEN);
+        if (!accessToken.equals(extraToken)){
+            return loginService.loginApplication(token.getCreateBy(), token);
+        }
         if (temp != null && temp){
             return StpUtil.getTokenValue();
         }

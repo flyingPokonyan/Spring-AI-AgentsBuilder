@@ -46,7 +46,7 @@ public class FunctionNode extends ChainNode {
 
         context.put("params", params);
 
-        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(language).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + language));
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(language).orElse(ScriptLanguage.JAVA.getKey()), () -> new ServiceException("暂不支持脚本语言" + language));
 
         Object resultObj = scriptExecutor.execute(code, params);
 

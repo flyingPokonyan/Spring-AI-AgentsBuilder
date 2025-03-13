@@ -124,7 +124,7 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
     public Object debug(FunctionDebugDto dto) {
         Map<String, Object> params = getParams(dto.getInputFieldList(),dto.getDebugFieldList());
 
-        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(dto.getLanguage()).orElse(ScriptLanguage.JAVA.getKey()), () -> new ServiceException("暂不支持脚本语言" + dto.getLanguage()));
 
         try {
             return scriptExecutor.execute(dto.getCode(), params);

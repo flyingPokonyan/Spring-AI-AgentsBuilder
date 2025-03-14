@@ -40,6 +40,7 @@ public class HttpTool {
         }
         Integer timeout = (Integer) params.get("timeout");
 
+
         HttpResponse resp = null;
         if ("get".equalsIgnoreCase(method)){
             resp = HttpRequest.get(url).form(urlParams)

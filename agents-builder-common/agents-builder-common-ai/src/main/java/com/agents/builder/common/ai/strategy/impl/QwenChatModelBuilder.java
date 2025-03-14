@@ -26,6 +26,6 @@ public class QwenChatModelBuilder extends BaseChatModelBuilder {
 
     @Override
     public ChatModel getChatModel(String apiKey, String baseUrl,String modelName) {
-        return new OpenAiChatModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), OpenAiChatOptions.builder().withModel(modelName).build());
+        return new OpenAiChatModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), OpenAiChatOptions.builder().model(modelName).build());
     }
 }

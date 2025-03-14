@@ -21,7 +21,7 @@ public class QwenEmbeddingModelBuilder extends BaseEmbeddingModelBuilder {
 
 
     public EmbeddingModel getEmbeddingModel(String apiKey, String baseUrl,String modelName) {
-        return new OpenAiEmbeddingModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), MetadataMode.EMBED, OpenAiEmbeddingOptions.builder().withDimensions(milvusVectorStoreProperties.getEmbeddingDimension()).withModel(modelName).build());
+        return new OpenAiEmbeddingModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), MetadataMode.EMBED, OpenAiEmbeddingOptions.builder().dimensions(milvusVectorStoreProperties.getEmbeddingDimension()).model(modelName).build());
     }
 
     @Override

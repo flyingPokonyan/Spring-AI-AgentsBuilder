@@ -1,4 +1,4 @@
-package com.agents.builder.main.strategy.impl;
+package com.agents.builder.main.strategy.impl.split;
 
 import com.agents.builder.main.domain.dto.SplitDto;
 import com.agents.builder.main.domain.vo.DocumentVo;

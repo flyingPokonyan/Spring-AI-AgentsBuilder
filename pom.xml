@@ -31,7 +31,7 @@
         <janino.version>3.1.12</janino.version>
         <aspose.words.version>21.11</aspose.words.version>
         <aspose.pdf.version>24.5</aspose.pdf.version>
-        <spring-ai.version>1.0.0-M3</spring-ai.version>
+        <spring-ai.version>1.0.0-SNAPSHOT</spring-ai.version>
         <easy-excel.version>3.3.3</easy-excel.version>
         <qlexpress.version>3.3.2</qlexpress.version>
         <dom4j.version>2.1.4</dom4j.version>
@@ -41,7 +41,7 @@
         <dynamic-ds.version>4.2.0</dynamic-ds.version>
         <alibaba-ttl.version>2.14.4</alibaba-ttl.version>
         <bytebuddy.version>1.14.10</bytebuddy.version>
-        <jackson.version>2.16.0</jackson.version>
+        <jackson.version>2.17.1</jackson.version>
         <fastjson.version>1.2.83</fastjson.version>
         <fastjson2.version>2.0.47</fastjson2.version>
         <ip2region.version>2.7.0</ip2region.version>

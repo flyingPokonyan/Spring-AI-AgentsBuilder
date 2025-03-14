@@ -1,4 +1,4 @@
-package com.agents.builder.main.strategy.impl;
+package com.agents.builder.main.strategy.impl.chat;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.enums.StrStatus;
@@ -60,7 +60,7 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
         ChatModel chatModel = buildChatModel(modelVo);
 
         this.chatClient = ChatClient.builder(chatModel)
-                .defaultFunctions("getDevice")
+                .defaultFunctions("getCurrentTime")
                 .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
 
 

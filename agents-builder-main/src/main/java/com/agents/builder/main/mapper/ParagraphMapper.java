@@ -17,4 +17,6 @@ import java.util.List;
 public interface ParagraphMapper extends BaseMapperPlus<Paragraph, ParagraphVo> {
 
     List<ParagraphVo> selectVoByIds(@Param("ids") Collection<Long> ids);
+
+    List<ParagraphVo> match(@Param("keywords") String keywords, @Param("datasetIds")List<Long> datasetIds,@Param("topN") Integer topN,@Param("similarity") Double similarity);
 }

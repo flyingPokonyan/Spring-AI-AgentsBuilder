@@ -1,4 +1,4 @@
-package com.agents.builder.main.strategy.impl;
+package com.agents.builder.main.strategy.impl.chat;
 
 import com.agents.builder.common.core.workflow.WorkflowExecutor;
 import com.agents.builder.common.core.workflow.chain.ChainResult;

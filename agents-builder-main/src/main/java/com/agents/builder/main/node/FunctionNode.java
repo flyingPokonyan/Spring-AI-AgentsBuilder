@@ -11,6 +11,7 @@ import com.agents.builder.common.script.context.ScriptExecutorContext;
 import com.agents.builder.common.script.enums.ScriptLanguage;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import reactor.core.publisher.Flux;
@@ -60,7 +61,7 @@ public class FunctionNode extends ChainNode {
         // todo 结果解析
 
         return new NodeResult(Map.of("result", Optional.ofNullable(resultObj).orElse("null")
-                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
+                , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(new AssistantMessage(answer.toString()))))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
     }
 
 

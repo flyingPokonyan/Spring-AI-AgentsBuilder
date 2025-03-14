@@ -2,6 +2,7 @@ package com.agents.builder.main.strategy.impl.chat;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.enums.StrStatus;
+import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.main.advisor.ServiceChatMemoryAdvisor;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ChatMessage;
@@ -12,6 +13,7 @@ import com.agents.builder.main.domain.vo.ParagraphVo;
 import com.agents.builder.main.enums.AppType;
 import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
+import com.agents.builder.main.tools.SystemTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.stereotype.Service;
@@ -57,11 +59,8 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
             return buildReply("模型不可用或不存在", chatMessage, true,isStream,clazz);
         }
 
-        ChatModel chatModel = buildChatModel(modelVo);
-
-        this.chatClient = ChatClient.builder(chatModel)
-                .defaultFunctions("getCurrentTime")
-                .defaultOptions(app.getModelParamsSetting().getChatOptions()).build();
+        this.chatClient = ChatClient.builder(buildChatModel(modelVo))
+                .defaultTools(new SystemTools()).build();
 
 
         if (app.getProblemOptimization()) {
@@ -76,6 +75,7 @@ public class SimpleChatMessageStrategy extends ChatMessageCommon {
 
         List<ParagraphVo> finalSimilarityDocList = similarityDocList;
         ChatClient.ChatClientRequestSpec chatClientRequest = chatClient.prompt()
+                .options(app.getModelParamsSetting().getChatOptions())
                 .system(app.getModelSetting().getSystem())
                 .advisors(advisorSpec -> {
                     advisorSpec.params(getBaseParams(chatMessage));

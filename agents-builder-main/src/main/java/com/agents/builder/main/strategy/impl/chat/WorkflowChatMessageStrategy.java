@@ -64,17 +64,17 @@ public class WorkflowChatMessageStrategy extends ChatMessageCommon {
         return isStream ? buildReply(new MessageAggregator().aggregate(chainResult.getStreamResponse(), chatResponse -> {
             List<String> answer = chatResponse.getResults()
                     .stream()
-                    .map(g -> g.getOutput().getContent())
+                    .map(g -> g.getOutput().getText())
                     .toList();
 
             saveChatRecord(chatMessage, finalChainResult, answer.get(0));
 
-        }).map(response -> buildChatMessageVo(response.getResult().getOutput().getContent(),chatMessage,false)),chatMessage,false,clazz)
-                : buildReply(handleResponseAfter(chatMessage,chainResult).getResult().getOutput().getContent(),chatMessage,true,isStream,clazz);
+        }).map(response -> buildChatMessageVo(response.getResult().getOutput().getText(),chatMessage,false)),chatMessage,false,clazz)
+                : buildReply(handleResponseAfter(chatMessage,chainResult).getResult().getOutput().getText(),chatMessage,true,isStream,clazz);
     }
 
     private ChatResponse handleResponseAfter(ChatMessage chatMessage,ChainResult chainResult) {
-        saveChatRecord(chatMessage, chainResult, chainResult.getResponse().getResult().getOutput().getContent());
+        saveChatRecord(chatMessage, chainResult, chainResult.getResponse().getResult().getOutput().getText());
         return chainResult.getResponse();
     }
 

@@ -192,7 +192,7 @@ public abstract class ChainNode {
 
     protected List<DetailMessage> convertDetailMessage(List<Message> messages) {
         if (CollUtil.isEmpty(messages)) return Collections.emptyList();
-        return messages.stream().map(message -> new DetailMessage(message.getMessageType().getValue(), message.getContent()))
+        return messages.stream().map(message -> new DetailMessage(message.getMessageType().getValue(), message.getText()))
                 .collect(Collectors.toList());
     }
 

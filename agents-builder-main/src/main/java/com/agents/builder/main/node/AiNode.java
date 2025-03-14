@@ -93,17 +93,17 @@ public class AiNode extends ChainNode {
             streamAnswer = request.stream().chatResponse();
             streamAnswer.map(res->{
                 Usage usage = res.getMetadata().getUsage();
-                promptTokenList.add(usage.getPromptTokens());
+                promptTokenList.add(new Long(usage.getPromptTokens()));
                 generationTokenList.add(usage.getGenerationTokens());
-                totalTokenList.add(usage.getTotalTokens());
+                totalTokenList.add(new Long(usage.getTotalTokens()));
                 return res;
             });
         } else {
             ChatResponse chatResponse = request.call().chatResponse();
-            answer = chatResponse.getResult().getOutput().getContent();
-            promptTokenList.add(chatResponse.getMetadata().getUsage().getPromptTokens());
+            answer = chatResponse.getResult().getOutput().getText();
+            promptTokenList.add(new Long(chatResponse.getMetadata().getUsage().getPromptTokens()));
             generationTokenList.add(chatResponse.getMetadata().getUsage().getGenerationTokens());
-            totalTokenList.add(chatResponse.getMetadata().getUsage().getTotalTokens());
+            totalTokenList.add(new Long(chatResponse.getMetadata().getUsage().getTotalTokens()));
         }
 
 

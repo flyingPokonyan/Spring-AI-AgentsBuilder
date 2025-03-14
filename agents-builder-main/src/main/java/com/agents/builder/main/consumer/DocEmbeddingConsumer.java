@@ -95,14 +95,14 @@ public class DocEmbeddingConsumer implements RocketMQListener<List<EmbedDocument
             case UPDATE:
                 log.info("更新文档");
                 List<String> documentIds = bizDocuments.stream().map(item -> item.getEmbedId()).collect(Collectors.toList());
-                vectorStore.delete(documentIds).orElseThrow(() -> new ServiceException("向量库文档删除失败"));
+                vectorStore.delete(documentIds);
                 List<Document> documents1 = DocConvert.convertDocuments(bizDocuments);
                 vectorStore.add(documents1);
                 break;
             case DELETE:
                 log.info("删除文档");
                 List<String> documentIds1 = bizDocuments.stream().map(item -> item.getEmbedId()).collect(Collectors.toList());
-                vectorStore.delete(documentIds1).orElseThrow(() -> new ServiceException("向量库文档删除失败"));
+                vectorStore.delete(documentIds1);
                 break;
             default:
                 log.error("向量化文档未知操作");

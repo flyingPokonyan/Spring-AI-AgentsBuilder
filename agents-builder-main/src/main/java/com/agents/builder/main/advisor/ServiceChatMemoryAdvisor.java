@@ -64,8 +64,8 @@ public class ServiceChatMemoryAdvisor extends MessageChatMemoryAdvisor {
 
         Usage usage = advisedResponse.response().getMetadata().getUsage();
         Long generationTokens = usage.getGenerationTokens();
-        Long promptTokens = usage.getPromptTokens();
-        Long totalTokens = usage.getTotalTokens();
+        Long promptTokens = new Long(usage.getPromptTokens());
+        Long totalTokens = new Long(usage.getTotalTokens());
         List<Message> assistantMessages = advisedResponse.response().getResults().stream().map((g) -> {
             Message message = g.getOutput();
             Map<String, Object> metadata = message.getMetadata();

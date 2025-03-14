@@ -226,24 +226,16 @@ public class CustomMilvusVectorStore extends AbstractObservationVectorStore impl
     }
 
     @Override
-    public Optional<Boolean> doDelete(List<String> idList) {
+    public void doDelete(List<String> idList) {
         Assert.notNull(idList, "Document id list must not be null");
-
-        String deleteExpression = String.format("%s in [%s]", this.idFieldName,
-                idList.stream().map(id -> "'" + id + "'").collect(Collectors.joining(",")));
-
-        R<MutationResult> status = this.milvusClient.delete(DeleteParam.newBuilder()
-                .withDatabaseName(this.databaseName)
-                .withCollectionName(this.collectionName)
-                .withExpr(deleteExpression)
-                .build());
-
-        long deleteCount = status.getData().getDeleteCnt();
-        if (deleteCount != idList.size()) {
+        String deleteExpression = String.format("%s in [%s]", this.idFieldName, idList.stream().map((id) -> {
+            return "'" + id + "'";
+        }).collect(Collectors.joining(",")));
+        R<MutationResult> status = this.milvusClient.delete(DeleteParam.newBuilder().withDatabaseName(this.databaseName).withCollectionName(this.collectionName).withExpr(deleteExpression).build());
+        long deleteCount = ((MutationResult)status.getData()).getDeleteCnt();
+        if (deleteCount != (long)idList.size()) {
             logger.warn(String.format("Deleted only %s entries from requested %s ", deleteCount, idList.size()));
         }
-
-        return Optional.of(status.getStatus() == R.Status.Success.getCode());
     }
 
     @Override

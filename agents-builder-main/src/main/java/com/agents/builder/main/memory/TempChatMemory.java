@@ -70,7 +70,7 @@ public class TempChatMemory implements ChatMemory {
         ApplicationChatRecord chatRecords = ApplicationChatRecord.builder()
                 .id((Long) userMsg.getMetadata().get(CHAT_RECORD_ID))
                 .problemText(question)
-                .answerText(aiMessage.getContent())
+                .answerText(aiMessage.getText())
                 .chatId(Long.parseLong(conversationId))
                 .messageTokens((Long) aiMessage.getMetadata().get(MESSAGE_TOKENS))
                 .applicationId(appId)

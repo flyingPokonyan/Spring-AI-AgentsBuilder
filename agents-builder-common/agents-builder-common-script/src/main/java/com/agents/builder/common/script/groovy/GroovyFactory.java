@@ -2,7 +2,7 @@ package com.agents.builder.common.script.groovy;
 
 
 
-import com.agents.builder.common.script.common.FunctionExecuter;
+import com.agents.builder.common.script.common.FunctionExecutor;
 import groovy.lang.GroovyClassLoader;
 
 import java.math.BigInteger;
@@ -40,15 +40,15 @@ public class GroovyFactory {
 	 * @return
 	 * @throws Exception
 	 */
-	public FunctionExecuter loadNewInstance(String codeSource) throws Exception{
+	public FunctionExecutor loadNewInstance(String codeSource) throws Exception{
 		if (codeSource!=null && codeSource.trim().length()>0) {
 			Class<?> clazz = getCodeSourceClass(codeSource);
 			if (clazz != null) {
 				Object instance = clazz.newInstance();
 				if (instance!=null) {
-					if (instance instanceof FunctionExecuter) {
+					if (instance instanceof FunctionExecutor) {
 						this.injectService(instance);
-						return (FunctionExecuter) instance;
+						return (FunctionExecutor) instance;
 					} else {
 						throw new IllegalArgumentException(">>>>>>>>>>> xxl-glue, loadNewInstance error, "
 								+ "cannot convert from instance["+ instance.getClass() +"] to WarningJudgeHandler");

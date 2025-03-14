@@ -1,8 +1,14 @@
 package com.agents.builder.common.script.common;
 
+import com.agents.builder.common.script.groovy.tools.HttpTool;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.util.Map;
 
-public abstract class FunctionExecuter {
+public abstract class FunctionExecutor {
+
+    @Autowired
+    protected HttpTool httpTool;
 
     public abstract Object execute(Map<String, Object> params) throws Exception;
 

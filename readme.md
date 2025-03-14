@@ -11,6 +11,11 @@
 
 SQL脚本请star后加群领取731259954
 
+## 注意事项
+
+- 项目构建下载maven依赖时，请将maven settings.xml里面配置的镜像源都注释
+- 函数库默认使用groovy脚本
+
 ## UI 展示
 
 <table style="border-collapse: collapse; border: 1px solid black;">
@@ -28,7 +33,7 @@ SQL脚本请star后加群领取731259954
 
 - 前端：[Vue.js](https://cn.vuejs.org/)
 - 后端：SpringBoot3.3.0
-- SpringAI：SpringAI
+- AI框架：SpringAI、SpringAI Alibaba
 - 向量数据库：Milvus
 - 大模型：各种本地私有或者公共大模型
 

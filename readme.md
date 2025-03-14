@@ -7,7 +7,7 @@
 
 ## 郑重声明
 
-本项目非MaxKB官方！！！，本项目可无缝对接MaxKB 1.7 版本前端
+本项目非MaxKB官方！！！，本项目可无缝对接MaxKB 1.7 版本前端，MaxKB官方：https://maxkb.cn/
 
 
 ## UI 展示

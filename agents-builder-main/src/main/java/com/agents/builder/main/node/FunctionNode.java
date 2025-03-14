@@ -59,7 +59,7 @@ public class FunctionNode extends ChainNode {
 
         // todo 结果解析
 
-        return new NodeResult(Map.of("result", resultObj
+        return new NodeResult(Map.of("result", Optional.ofNullable(resultObj).orElse("null")
                 , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
     }
 

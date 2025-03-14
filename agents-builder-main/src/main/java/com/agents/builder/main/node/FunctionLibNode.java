@@ -62,7 +62,7 @@ public class FunctionLibNode extends ChainNode {
             answer = resultObj;
         }
 
-        return new NodeResult(Map.of("result", resultObj
+        return new NodeResult(Map.of("result", Optional.ofNullable(resultObj).orElse("无结果")
                 , "start_time", startTime), Map.of(), answer != null ? Flux.just(new ChatResponse(List.of(new Generation(answer.toString())))) : null,chain.isSimpleResult(this)?resultObj.toString():null);
     }
 

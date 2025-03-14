@@ -2,6 +2,7 @@ package com.agents.builder.main.domain;
 
 import com.agents.builder.common.core.workflow.LogicFlow;
 import com.agents.builder.common.mybatis.core.domain.BaseEntity;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.handlers.FastjsonTypeHandler;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
@@ -10,6 +11,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.chat.prompt.DefaultChatOptions;
+import org.springframework.ai.chat.prompt.DefaultChatOptionsBuilder;
+import org.springframework.ai.openai.OpenAiChatOptions;
 
 import java.io.Serial;
 import java.util.List;
@@ -191,52 +195,13 @@ public class Application extends BaseEntity {
 
         @JsonIgnore
         public ChatOptions getChatOptions() {
-            return new ChatOptions() {
-                @Override
-                public String getModel() {
-                    return null;
-                }
+            return DashScopeChatOptions.builder()
+                    .withMaxToken(maxTokens)
+                    .withTemperature(temperature)
+                    .withTopP(topP)
+                    .withTopK(topK)
+                    .build();
 
-                @Override
-                public Double getFrequencyPenalty() {
-                    return null;
-                }
-
-                @Override
-                public Integer getMaxTokens() {
-                    return maxTokens;
-                }
-
-                @Override
-                public Double getPresencePenalty() {
-                    return null;
-                }
-
-                @Override
-                public List<String> getStopSequences() {
-                    return null;
-                }
-
-                @Override
-                public Double getTemperature() {
-                    return temperature;
-                }
-
-                @Override
-                public Integer getTopK() {
-                    return topK;
-                }
-
-                @Override
-                public Double getTopP() {
-                    return topP;
-                }
-
-                @Override
-                public ChatOptions copy() {
-                    return null;
-                }
-            };
         }
     }
 

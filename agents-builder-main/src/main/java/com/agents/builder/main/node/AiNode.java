@@ -12,6 +12,7 @@ import com.agents.builder.common.core.workflow.node.NodeResult;
 import com.agents.builder.main.domain.Application;
 import com.agents.builder.main.domain.vo.ModelVo;
 import com.agents.builder.main.service.IModelService;
+import com.agents.builder.main.tools.SystemTools;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import lombok.extern.slf4j.Slf4j;
@@ -51,7 +52,8 @@ public class AiNode extends ChainNode {
         Application.ModelParamsSetting modelParamsSetting = JSONObject.parseObject(JSON.toJSONString(nodeData.get("model_params_setting")),Application.ModelParamsSetting.class);
 
         return ChatClient.builder(chatModel)
-                .defaultOptions(modelParamsSetting.getChatOptions()).build();
+                .defaultOptions(modelParamsSetting.getChatOptions())
+                .defaultTools(new SystemTools()).build();
     }
 
 

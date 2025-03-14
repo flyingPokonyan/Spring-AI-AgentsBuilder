@@ -2,7 +2,6 @@ package com.agents.builder.main.strategy.impl.chat;
 
 import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.enums.StrStatus;
-import com.agents.builder.common.core.utils.SpringUtils;
 import com.agents.builder.main.advisor.ServiceChatMemoryAdvisor;
 import com.agents.builder.main.constants.ChatConstants;
 import com.agents.builder.main.domain.ChatMessage;
@@ -15,7 +14,6 @@ import com.agents.builder.main.memory.AiMessageChatMemory;
 import com.agents.builder.main.strategy.common.ChatMessageCommon;
 import com.agents.builder.main.tools.SystemTools;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 

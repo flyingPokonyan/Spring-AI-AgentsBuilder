@@ -2,6 +2,9 @@ package com.agents.builder.common.ai.strategy.impl;
 
 import com.agents.builder.common.ai.enums.LlmProvider;
 import com.agents.builder.common.ai.strategy.common.BaseChatModelBuilder;
+import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
@@ -12,8 +15,6 @@ import java.util.Optional;
 
 @Service
 public class QwenChatModelBuilder extends BaseChatModelBuilder {
-
-    private static final String DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode";
 
 
 
@@ -26,6 +27,6 @@ public class QwenChatModelBuilder extends BaseChatModelBuilder {
 
     @Override
     public ChatModel getChatModel(String apiKey, String baseUrl,String modelName) {
-        return new OpenAiChatModel(new OpenAiApi(Optional.ofNullable(baseUrl).orElse(DEFAULT_BASE_URL), apiKey), OpenAiChatOptions.builder().model(modelName).build());
+        return new DashScopeChatModel(new DashScopeApi(apiKey), DashScopeChatOptions.builder().withModel(modelName).build());
     }
 }

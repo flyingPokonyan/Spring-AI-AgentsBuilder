@@ -9,6 +9,7 @@
 
 本项目非MaxKB官方！！！，本项目可无缝对接MaxKB 1.7 版本前端，MaxKB官方：https://maxkb.cn/
 
+SQL脚本请star后加群领取731259954
 
 ## UI 展示
 
@@ -35,7 +36,7 @@
 
 ## 交流群
 <br/>
-加群备注：AI <br/>
+加群备注：gitee/github用户名 <br/>
 QQ群:
 <div>
 <img style="width: 300px;" src= "./images/qq_chat.jpg" />

@@ -51,7 +51,7 @@ public class FunctionLibNode extends ChainNode {
 
         context.put("params", parameters);
 
-        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(functionLibVo.getLanguage()).orElse(ScriptLanguage.PYTHON.getKey()), () -> new ServiceException("暂不支持脚本语言" + functionLibVo.getLanguage()));
+        ScriptExecutor scriptExecutor = scriptExecutorContext.getService(Optional.ofNullable(functionLibVo.getLanguage()).orElse(ScriptLanguage.JAVA.getKey()), () -> new ServiceException("暂不支持脚本语言" + functionLibVo.getLanguage()));
 
         Object resultObj = scriptExecutor.execute(functionLibVo.getCode(), parameters);
 

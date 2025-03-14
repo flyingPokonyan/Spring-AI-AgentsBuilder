@@ -1,6 +1,7 @@
 package com.agents.builder.common.script.groovy.tools;
 
 
+import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
@@ -16,6 +17,11 @@ import java.util.Optional;
 public class HttpTool {
 
     public Object execute(Map<String, Object> params) {
+        params.keySet().forEach(key->{
+            if (params.get(key) instanceof String){
+                params.put(key,StrUtil.isBlank((String) params.get(key)) ? null : (String) params.get(key));
+            }
+        });
         log.info("HttpTool execute ==== params: {}",params);
         String method = Optional.ofNullable((String)params.get("method")).orElse("get");
         String url = (String) params.get("url");
@@ -47,6 +53,7 @@ public class HttpTool {
                     .body((String) params.get("jsonbody"))
                     .timeout(Optional.ofNullable(timeout).orElse(5000))
                     .headerMap(headers,true)
+                    .addHeaders(Map.of("Content-Type", "application/json"))
                     .execute();
         }else {
             log.info("不支持的请求方式");

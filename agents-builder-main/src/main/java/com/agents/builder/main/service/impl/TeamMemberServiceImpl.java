@@ -208,6 +208,9 @@ public class TeamMemberServiceImpl implements ITeamMemberService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> memberIds = getByUserId(userId).stream().map(TeamMember::getId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(memberIds)){
+            return true;
+        }
         return deleteWithValidByIds(memberIds, true);
     }
 

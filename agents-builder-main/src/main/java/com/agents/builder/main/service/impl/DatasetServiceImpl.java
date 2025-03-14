@@ -201,6 +201,9 @@ public class DatasetServiceImpl implements IDatasetService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> datasetIds = getByUser(userId).stream().map(Dataset::getId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(datasetIds)){
+            return true;
+        }
         return deleteWithValidByIds(datasetIds,true);
     }
 

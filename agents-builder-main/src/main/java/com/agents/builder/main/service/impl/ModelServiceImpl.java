@@ -202,6 +202,9 @@ public class ModelServiceImpl implements IModelService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> modelIds = getByUser(userId).stream().map(Model::getId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(modelIds)){
+            return true;
+        }
         return deleteWithValidByIds(modelIds,true);
     }
 

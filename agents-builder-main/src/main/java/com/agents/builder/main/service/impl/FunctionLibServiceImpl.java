@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.exception.ServiceException;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
@@ -148,6 +149,9 @@ public class FunctionLibServiceImpl implements IFunctionLibService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> functionIds = getByUser(userId).stream().map(FunctionLib::getId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(functionIds)){
+            return true;
+        }
         return deleteWithValidByIds(functionIds,true);
     }
 

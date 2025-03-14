@@ -1,5 +1,6 @@
 package com.agents.builder.main.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import com.agents.builder.common.core.utils.MapstructUtils;
 import com.agents.builder.common.core.utils.StringUtils;
 import com.agents.builder.common.mybatis.core.page.PageQuery;
@@ -114,6 +115,9 @@ public class TeamServiceImpl implements ITeamService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> teamIds = getByUser(userId).stream().map(Team::getUserId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(teamIds)){
+            return true;
+        }
         return deleteWithValidByIds(teamIds,true);
     }
 

@@ -467,6 +467,9 @@ public class ApplicationServiceImpl implements IApplicationService {
     @Override
     public Boolean deleteByUser(Long userId) {
         List<Long> appIdList = getByUser(userId).stream().map(Application::getId).collect(Collectors.toList());
+        if (CollUtil.isEmpty(appIdList)){
+            return true;
+        }
         return deleteWithValidByIds(appIdList, true);
     }
 

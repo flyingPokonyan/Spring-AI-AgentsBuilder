@@ -46,7 +46,7 @@ public class VectorStoreBuilder {
 
     private final EmbeddingModelBuilderContext embeddingModelBuilderContext;
 
-    private Map<EmbeddingModel, CustomMilvusVectorStore> VECTOR_STORE_CACHE = new ConcurrentHashMap<>();
+    private Map<String, CustomMilvusVectorStore> VECTOR_STORE_CACHE = new ConcurrentHashMap<>();
 
 
     public CustomMilvusVectorStore build(String provider, String modelName, String apiBase, String apiKey, String collectionName, String databaseName, boolean initialize) {
@@ -57,7 +57,7 @@ public class VectorStoreBuilder {
     }
 
     public synchronized CustomMilvusVectorStore build(EmbeddingModel embeddingModel, String collectionName, String databaseName, boolean initialize) {
-        CustomMilvusVectorStore vectorStore = VECTOR_STORE_CACHE.get(embeddingModel);
+        CustomMilvusVectorStore vectorStore = VECTOR_STORE_CACHE.get(embeddingModel.hashCode() + collectionName + databaseName);
         if (vectorStore != null) {
             return vectorStore;
         }
@@ -74,7 +74,7 @@ public class VectorStoreBuilder {
         }), (VectorStoreObservationConvention) customObservationConvention.getIfAvailable(() -> {
             return null;
         }));
-        VECTOR_STORE_CACHE.put(embeddingModel, milvusVectorStore);
+        VECTOR_STORE_CACHE.put(embeddingModel.hashCode() + collectionName + databaseName, milvusVectorStore);
 
         return milvusVectorStore;
     }
@@ -83,14 +83,10 @@ public class VectorStoreBuilder {
         VECTOR_STORE_CACHE.clear();
     }
 
-    public void removeCache(EmbeddingModel embeddingModel) {
-        VECTOR_STORE_CACHE.remove(embeddingModel);
-    }
-
     public void initialize(EmbeddingModel embeddingModel, String collectionName, String databaseName) {
         try {
             CustomMilvusVectorStore vectorStore = build(embeddingModel, collectionName, databaseName, true);
-            VECTOR_STORE_CACHE.put(embeddingModel, vectorStore);
+            VECTOR_STORE_CACHE.put(embeddingModel.hashCode() + collectionName + databaseName, vectorStore);
             vectorStore.afterPropertiesSet();
         } catch (Exception e) {
             log.error("初始化向量库失败", e);
